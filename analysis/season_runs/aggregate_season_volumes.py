@@ -53,11 +53,13 @@ def hour_columns(header: list[str]) -> tuple[dict[int, int], dict[int, int]]:
     return vuln, nonvuln
 
 
-def read_day_summary(run_dirs: list[Path], max_day: int | None = None) -> list[dict[str, str]]:
+def read_day_summary(run_dirs: list[Path], max_day: int | None = None,
+                     weights: list[int] | None = None) -> list[dict[str, str]]:
     """Every row of every daySummary file, in file order, up to ``max_day``. With several run
-    directories a row's ``job`` names its directory too, so the replicates stay apart."""
+    directories a row's ``job`` names its directory too, so the replicates stay apart. With
+    ``weights`` each row carries its directory's weight, which totals over the rows must apply."""
     rows: list[dict[str, str]] = []
-    for run_dir in run_dirs:
+    for index, run_dir in enumerate(run_dirs):
         for path in sorted((run_dir / "daySummary").glob("*.csv")):
             with path.open(newline="") as handle:
                 for row in csv.DictReader(handle):
@@ -68,20 +70,30 @@ def read_day_summary(run_dirs: list[Path], max_day: int | None = None) -> list[d
                         continue
                     if len(run_dirs) > 1:
                         row["job"] = f"{run_dir.name}/{row.get('job', '')}"
+                    if weights is not None:
+                        row["weight"] = str(weights[index])
                     rows.append(row)
     return rows
 
 
-def aggregate(run_dirs: list[Path], max_day: int | None = None) -> dict:
+def aggregate(run_dirs: list[Path], max_day: int | None = None,
+              weights: list[int] | None = None) -> dict:
+    """Sums every day-job's hourly volumes per edge. With ``weights`` (one integer per run
+    directory) each directory's counts are multiplied by its weight and ``dayJobs`` is the sum of
+    the weights, so counts / ``dayJobs`` stays the mean day: a weekday at 5 and a Sunday at 2 give
+    the week's mean day in whole numbers."""
+    weights = weights or [1] * len(run_dirs)
+    if len(weights) != len(run_dirs):
+        sys.exit("one weight per run directory")
     files = []
-    for run_dir in run_dirs:
+    for run_dir, weight in zip(run_dirs, weights):
         found = sorted(p for p in (run_dir / "streetVolumes").glob("*.csv")
                        if VOLUME_NAME.match(p.name))
         if not found:
             sys.exit(f"no street volume files under {run_dir / 'streetVolumes'}")
-        files += [(run_dir, p) for p in found]
+        files += [(run_dir, p, weight) for p in found]
     if max_day is not None:
-        files = [(d, p) for d, p in files
+        files = [(d, p, w) for d, p, w in files
                  if int(VOLUME_NAME.match(p.name).group("day")) <= max_day]
 
     vuln_totals: dict[int, list[int]] = defaultdict(lambda: [0] * HOURS)
@@ -89,7 +101,7 @@ def aggregate(run_dirs: list[Path], max_day: int | None = None) -> dict:
     jobs: set[str] = set()
     days: set[str] = set()
 
-    for run_dir, path in files:
+    for run_dir, path, weight in files:
         meta = VOLUME_NAME.match(path.name)
         jobs.add(f"{run_dir.name}/{meta.group('job')}" if len(run_dirs) > 1 else meta.group("job"))
         days.add(meta.group("day"))
@@ -108,13 +120,13 @@ def aggregate(run_dirs: list[Path], max_day: int | None = None) -> dict:
                     if value:
                         if vuln_row is None:
                             vuln_row = vuln_totals[edge_id]
-                        vuln_row[hour] += value
+                        vuln_row[hour] += value * weight
                 for hour, col in nonvuln_cols.items():
                     value = int(row[col])
                     if value:
                         if nonvuln_row is None:
                             nonvuln_row = nonvuln_totals[edge_id]
-                        nonvuln_row[hour] += value
+                        nonvuln_row[hour] += value * weight
 
     edges = sorted(set(vuln_totals) | set(nonvuln_totals))
     zero = [0] * HOURS
@@ -132,7 +144,7 @@ def aggregate(run_dirs: list[Path], max_day: int | None = None) -> dict:
         "edges": edges,
         "vulnerable": vuln_flat,
         "nonVulnerable": nonvuln_flat,
-        "dayJobs": len(files),
+        "dayJobs": sum(w for _, _, w in files),
         "jobs": sorted(jobs),
         "days": len(days),
         "maxDay": max_day,

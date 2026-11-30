@@ -24,16 +24,23 @@ START = re.compile(r"^Day(\d+) (\d{1,2}):(\d{2})$")
 GROUPS = ("vulnerable", "nonVulnerable")
 
 
-def summarise(outputs: Path, max_day: int | None) -> dict:
-    files = sorted(outputs.glob("trip_diagnostic*.csv"))
+def summarise(outputs: Path | list[Path], max_day: int | None,
+              weights: list[int] | None = None) -> dict:
+    """Legs, metres and lux by population. ``outputs`` may be several runs' directories; with
+    ``weights`` (one integer per directory) a run's legs count that many times, so a weekday at 5
+    and a Sunday at 2 give the week's mean day in whole numbers."""
+    dirs = [outputs] if isinstance(outputs, Path) else list(outputs)
+    weights = weights or [1] * len(dirs)
+    files = [(path, weight) for folder, weight in zip(dirs, weights)
+             for path in sorted(folder.glob("trip_diagnostic*.csv"))]
     if not files:
-        raise SystemExit(f"no trip_diagnostic*.csv in {outputs}")
+        raise SystemExit(f"no trip_diagnostic*.csv in {', '.join(map(str, dirs))}")
     legs = {g: [0] * HOURS for g in GROUPS}
     metres = {g: 0.0 for g in GROUPS}
     lux_sum = {g: [0.0] * HOURS for g in GROUPS}
     lux_legs = {g: [0] * HOURS for g in GROUPS}
     skipped = 0
-    for path in files:
+    for path, weight in files:
         with path.open(newline="") as handle:
             for row in csv.DictReader(handle):
                 match = START.match(row["start_time"].strip())
@@ -44,12 +51,12 @@ def summarise(outputs: Path, max_day: int | None) -> dict:
                 if max_day is not None and day > max_day:
                     continue
                 group = "vulnerable" if row["vulnerable"].strip().lower() == "true" else "nonVulnerable"
-                legs[group][hour] += 1
-                metres[group] += float(row["distance_m"] or 0.0)
+                legs[group][hour] += weight
+                metres[group] += weight * float(row["distance_m"] or 0.0)
                 lux = row.get("mean_lux", "").strip()
                 if lux and lux.lower() != "nan":
-                    lux_sum[group][hour] += float(lux)
-                    lux_legs[group][hour] += 1
+                    lux_sum[group][hour] += weight * float(lux)
+                    lux_legs[group][hour] += weight
 
     total = {g: sum(legs[g]) for g in GROUPS}
     all_legs = sum(total.values())
