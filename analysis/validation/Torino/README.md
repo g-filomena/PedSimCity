@@ -5,9 +5,18 @@ Torino, on a shared 216 m quadkey grid in EPSG:3003 over the API's nine time ban
 
 Method, results and caveats are in `METHODS_VALIDATION.md`.
 
+## The night validation series (November 2026)
+
+Protocol: `src/main/java/pedsim/night/CALIBRATION_VALIDATION.md`. Scripts: `night_sweep.py` (designs,
+runs, Morris), `night_score.py` (every measure, and the street-length baseline), `night_calibrate.py`,
+`night_validation_rule.py` (the Validation rule), `night_twins.py`; `night_prepare_data.py`, `night_videos.py` and
+`night_images.py` draw the figures. What each stage ran is in `stages/<stage>/`, what it found in
+`results/<stage>/` - see `../README.md` for the layout shared by every city. The results site takes
+its numbers from `results/validation/` and `results/twins/`.
+
 ## Where the observed data comes from
 
-Not from here. Download and aggregation live in `Scripts/vodafoneAPI/`, outside this repo, along
+Not from here. Download and aggregation live in `Scripts/pedestrianValidation/torino_vodafone/`, outside this repo, along
 with the credentials, the job definitions and the 125 days of daily CSVs. The interface between
 the two is one file, `data/torino_presence.gpkg`, copied in — so this folder needs neither API
 access nor a sibling path on disk.
@@ -23,7 +32,7 @@ extract_simulation.py   sim/edges.gpkg + sim/edge_volume.csv -> data/torino_simu
 unique_agents.py        sim/trips.csv                        -> agents_<band> in sim_cells
 sensitivity.py          both GeoPackages + the city network  -> sensitivity.csv, cell_exposure.csv
 animate_sim.py          both GeoPackages                     -> figures/torino_sim.mp4
-vfgrid.py, vfstyle.py   shared with Scripts/vodafoneAPI/ (copies, see above)
+vfgrid.py, vfstyle.py   shared with Scripts/pedestrianValidation/torino_vodafone/ (copies, see above)
 
 sim/     the validated re-run of 3 Sep 2026: edges, per-edge-per-hour volumes, trips
 data/    torino_presence.gpkg (observed, copied in) and torino_simulation.gpkg (derived)

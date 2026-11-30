@@ -1,0 +1,101 @@
+run_id,seed,trips,scenarios,weighted,params,arm,fold,route_lengths
+val_default_s0_L,201,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s0_L,201,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s0_L,201,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s1_L,202,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s1_L,202,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s1_L,202,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s2_L,203,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s2_L,203,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s2_L,203,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s3_L,204,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s3_L,204,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s3_L,204,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s4_L,205,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s4_L,205,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s4_L,205,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s5_L,206,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s5_L,206,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s5_L,206,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s6_L,207,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s6_L,207,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s6_L,207,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s7_L,208,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s7_L,208,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s7_L,208,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s8_L,209,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s8_L,209,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s8_L,209,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s9_L,210,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s9_L,210,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s9_L,210,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s10_L,211,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s10_L,211,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s10_L,211,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s11_L,212,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s11_L,212,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s11_L,212,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s12_L,213,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s12_L,213,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s12_L,213,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s13_L,214,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s13_L,214,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s13_L,214,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s14_L,215,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s14_L,215,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s14_L,215,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s15_L,216,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s15_L,216,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s15_L,216,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s16_L,217,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s16_L,217,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s16_L,217,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s17_L,218,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s17_L,218,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s17_L,218,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s18_L,219,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s18_L,219,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s18_L,219,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_default_s19_L,220,8000,"LOCAL_LANDMARKS_ANGULAR,LOCAL_LANDMARKS_DISTANCE,ROAD_DISTANCE",True,{},default,,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_all_s19_L,220,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 93.368, ""localLandmarkThresholdCommunity"": 0.5962, ""salientNodesPercentile"": 0.8534, ""wayfindingEasinessThresholdCommunity"": 0.9365}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_all_s19_L,220,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1916}",calibrated,all,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f0_s0_L,201,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 96.3577, ""localLandmarkThresholdCommunity"": 0.5983, ""salientNodesPercentile"": 0.8424, ""wayfindingEasinessThresholdCommunity"": 0.9074}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f0_s1_L,202,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 96.3577, ""localLandmarkThresholdCommunity"": 0.5983, ""salientNodesPercentile"": 0.8424, ""wayfindingEasinessThresholdCommunity"": 0.9074}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f0_s2_L,203,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 96.3577, ""localLandmarkThresholdCommunity"": 0.5983, ""salientNodesPercentile"": 0.8424, ""wayfindingEasinessThresholdCommunity"": 0.9074}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f0_s3_L,204,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 96.3577, ""localLandmarkThresholdCommunity"": 0.5983, ""salientNodesPercentile"": 0.8424, ""wayfindingEasinessThresholdCommunity"": 0.9074}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f0_s4_L,205,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 96.3577, ""localLandmarkThresholdCommunity"": 0.5983, ""salientNodesPercentile"": 0.8424, ""wayfindingEasinessThresholdCommunity"": 0.9074}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f1_s0_L,201,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 91.3832, ""localLandmarkThresholdCommunity"": 0.5959, ""salientNodesPercentile"": 0.86, ""wayfindingEasinessThresholdCommunity"": 0.9505}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f1_s1_L,202,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 91.3832, ""localLandmarkThresholdCommunity"": 0.5959, ""salientNodesPercentile"": 0.86, ""wayfindingEasinessThresholdCommunity"": 0.9505}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f1_s2_L,203,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 91.3832, ""localLandmarkThresholdCommunity"": 0.5959, ""salientNodesPercentile"": 0.86, ""wayfindingEasinessThresholdCommunity"": 0.9505}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f1_s3_L,204,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 91.3832, ""localLandmarkThresholdCommunity"": 0.5959, ""salientNodesPercentile"": 0.86, ""wayfindingEasinessThresholdCommunity"": 0.9505}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f1_s4_L,205,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 91.3832, ""localLandmarkThresholdCommunity"": 0.5959, ""salientNodesPercentile"": 0.86, ""wayfindingEasinessThresholdCommunity"": 0.9505}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f2_s0_L,201,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 20.4862, ""localLandmarkThresholdCommunity"": 0.3467, ""salientNodesPercentile"": 0.9662, ""wayfindingEasinessThresholdCommunity"": 0.9443}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f2_s1_L,202,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 20.4862, ""localLandmarkThresholdCommunity"": 0.3467, ""salientNodesPercentile"": 0.9662, ""wayfindingEasinessThresholdCommunity"": 0.9443}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f2_s2_L,203,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 20.4862, ""localLandmarkThresholdCommunity"": 0.3467, ""salientNodesPercentile"": 0.9662, ""wayfindingEasinessThresholdCommunity"": 0.9443}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f2_s3_L,204,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 20.4862, ""localLandmarkThresholdCommunity"": 0.3467, ""salientNodesPercentile"": 0.9662, ""wayfindingEasinessThresholdCommunity"": 0.9443}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f2_s4_L,205,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 20.4862, ""localLandmarkThresholdCommunity"": 0.3467, ""salientNodesPercentile"": 0.9662, ""wayfindingEasinessThresholdCommunity"": 0.9443}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f3_s0_L,201,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 99.5322, ""localLandmarkThresholdCommunity"": 0.5982, ""salientNodesPercentile"": 0.8508, ""wayfindingEasinessThresholdCommunity"": 0.9795}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f3_s1_L,202,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 99.5322, ""localLandmarkThresholdCommunity"": 0.5982, ""salientNodesPercentile"": 0.8508, ""wayfindingEasinessThresholdCommunity"": 0.9795}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f3_s2_L,203,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 99.5322, ""localLandmarkThresholdCommunity"": 0.5982, ""salientNodesPercentile"": 0.8508, ""wayfindingEasinessThresholdCommunity"": 0.9795}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f3_s3_L,204,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 99.5322, ""localLandmarkThresholdCommunity"": 0.5982, ""salientNodesPercentile"": 0.8508, ""wayfindingEasinessThresholdCommunity"": 0.9795}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_ANGULAR_f3_s4_L,205,8000,LOCAL_LANDMARKS_ANGULAR,True,"{""distanceNodeLandmark"": 99.5322, ""localLandmarkThresholdCommunity"": 0.5982, ""salientNodesPercentile"": 0.8508, ""wayfindingEasinessThresholdCommunity"": 0.9795}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f0_s0_L,201,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.0429}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f0_s1_L,202,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.0429}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f0_s2_L,203,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.0429}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f0_s3_L,204,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.0429}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f0_s4_L,205,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.0429}",fold,0,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f1_s0_L,201,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.3}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f1_s1_L,202,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.3}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f1_s2_L,203,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.3}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f1_s3_L,204,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.3}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f1_s4_L,205,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.3}",fold,1,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f2_s0_L,201,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.2562}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f2_s1_L,202,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.2562}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f2_s2_L,203,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.2562}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f2_s3_L,204,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.2562}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f2_s4_L,205,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.2562}",fold,2,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f3_s0_L,201,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1886}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f3_s1_L,202,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1886}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f3_s2_L,203,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1886}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f3_s3_L,204,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1886}",fold,3,walkLengths
+val_LOCAL_LANDMARKS_DISTANCE_f3_s4_L,205,8000,LOCAL_LANDMARKS_DISTANCE,True,"{""perceptionErrorSD"": 0.1886}",fold,3,walkLengths

@@ -1,0 +1,2 @@
+set_id,season,wed,sun,seed,factors
+smoke_night,winter,smoke_night,,7,"{""darknessWeight"": 2.0, ""parkWaterWeight"": 3.0, ""enclosureWeight"": 0.5, ""emptyStreetWeight"": 1.5, ""darknessRatio"": 0.25, ""parkWaterRatio"": 0.75, ""enclosureRatio"": 1.0, ""emptyStreetRatio"": 0.0, ""minReassuranceLux"": 6.0, ""maxReassuranceLux"": 30.0, ""distanceWeight"": 0.0018, ""walkShareHalfDistance"": 2000.0}"

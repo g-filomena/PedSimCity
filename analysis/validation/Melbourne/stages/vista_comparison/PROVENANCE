@@ -1,0 +1,17 @@
+commit 2779e930c29e03acf6b92e5b73743e3bd6bbaca0
+date 2026-11-15T23:32:37+00:00
+java java version "21.0.6" 2025-01-21 LTS
+ee94e5a20944e25a9a9526e6ffb237289cb6d19b7555b24dfffedd231004ab6c  /mnt/home/gabriele/.m2-prerelease/uk/ac/liv/gdsl/GeoMason-light/2.3.0/GeoMason-light-2.3.0.jar
+3a13e96c9abd91de00df26bca0d329df3779fbbea77ab760dcd027be4c2e2049  lib/mason-21.jar
+4fb49b0826eae5588d8a2a12bebdf3c7  Melbourne/Melbourne_barriers.gpkg
+fb08c0acbbdbfcaf35fe0260e177b62d  Melbourne/Melbourne_buildings.gpkg
+b94217a2e62909ed93e0f96badc4958c  Melbourne/Melbourne_edgesDual.gpkg
+9ad76a5d0fde01b3f3e04b092ebf4014  Melbourne/Melbourne_edges.gpkg
+501ec1b1d1e057cb236612bc868a5b0c  Melbourne/Melbourne_nodesDual.gpkg
+9d07700ea0d6a914c5dfbd031a81d37e  Melbourne/Melbourne_nodes.gpkg
+98444086139e2212d491f97401588626  Melbourne/Melbourne_obstructions.gpkg
+8e47a57954e98749c498ddb840af790b  Melbourne/Melbourne_POIs.gpkg
+e248da093c4bdb787d36ba8e7494bf48  Melbourne/Melbourne_provenance.json
+22ddf2067c80f0c7c79c05ed95d7505e  Melbourne/Melbourne_sight_lines2D.gpkg
+5097eea3e2d1fe45ff77989a1839668a  Melbourne/Melbourne_walkLengths.csv
+96fe4f6a5a159e15a022866b64e60125  Melbourne/Melbourne_walkLengths.provenance.json

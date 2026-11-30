@@ -1,0 +1,10 @@
+val_default_winter_s1: scored
+val_default_summer_s0: scored
+val_default_summer_s4: scored
+val_default_spring_s3: scored
+val_default_autumn_s2: scored
+val_calibrated_winter_s1: scored
+val_calibrated_spring_s0: scored
+val_calibrated_spring_s4: scored
+val_calibrated_summer_s3: scored
+val_calibrated_autumn_s2: scored

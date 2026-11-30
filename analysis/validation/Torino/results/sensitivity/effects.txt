@@ -1,0 +1,97 @@
+              metric                factor  n  mu_star        mu    sigma
+centre_ratio_day_sim        distanceWeight 10 0.835450 -0.835450 0.188853
+centre_ratio_day_sim walkShareHalfDistance 10 0.593112 -0.593112 0.127090
+centre_ratio_day_sim     emptyStreetWeight 10 0.137371  0.137371 0.099266
+centre_ratio_day_sim        darknessWeight 10 0.083870  0.000791 0.108090
+centre_ratio_day_sim       enclosureWeight 10 0.065334 -0.035892 0.063560
+centre_ratio_day_sim     maxReassuranceLux 10 0.061395  0.040249 0.057181
+centre_ratio_day_sim       parkWaterWeight 10 0.061207  0.018107 0.073960
+centre_ratio_day_sim        parkWaterRatio 10 0.054951 -0.012733 0.084244
+centre_ratio_day_sim     minReassuranceLux 10 0.051846  0.001720 0.061152
+centre_ratio_day_sim        enclosureRatio 10 0.035133 -0.026096 0.040301
+centre_ratio_day_sim      emptyStreetRatio 10 0.031984  0.027124 0.040882
+centre_ratio_day_sim         darknessRatio 10 0.020908 -0.003234 0.037486
+      cuebiq_rho_day     minReassuranceLux 10 0.001391  0.000476 0.001619
+      cuebiq_rho_day       enclosureWeight 10 0.001017  0.000423 0.001203
+      cuebiq_rho_day        distanceWeight 10 0.000962 -0.000151 0.001283
+      cuebiq_rho_day walkShareHalfDistance 10 0.000916 -0.000151 0.001296
+      cuebiq_rho_day        darknessWeight 10 0.000882 -0.000027 0.001168
+      cuebiq_rho_day     maxReassuranceLux 10 0.000870 -0.000011 0.001144
+      cuebiq_rho_day        enclosureRatio 10 0.000824 -0.000524 0.001055
+      cuebiq_rho_day       parkWaterWeight 10 0.000811  0.000291 0.001054
+      cuebiq_rho_day     emptyStreetWeight 10 0.000755 -0.000077 0.001002
+      cuebiq_rho_day        parkWaterRatio 10 0.000592 -0.000143 0.000950
+      cuebiq_rho_day      emptyStreetRatio 10 0.000575 -0.000107 0.000928
+      cuebiq_rho_day         darknessRatio 10 0.000468 -0.000053 0.000912
+           dim10_gap         darknessRatio 10 0.024339  0.024339 0.032461
+           dim10_gap     minReassuranceLux 10 0.013384 -0.005903 0.015121
+           dim10_gap     emptyStreetWeight 10 0.008622  0.002795 0.010581
+           dim10_gap        darknessWeight 10 0.008542 -0.003449 0.011060
+           dim10_gap        distanceWeight 10 0.007659  0.000450 0.009576
+           dim10_gap       enclosureWeight 10 0.007193 -0.004596 0.007668
+           dim10_gap     maxReassuranceLux 10 0.007057  0.000739 0.008150
+           dim10_gap        enclosureRatio 10 0.006232  0.003988 0.008213
+           dim10_gap        parkWaterRatio 10 0.005347  0.000677 0.007923
+           dim10_gap walkShareHalfDistance 10 0.004740  0.000116 0.006378
+           dim10_gap       parkWaterWeight 10 0.002985 -0.001811 0.004116
+           dim10_gap      emptyStreetRatio 10 0.002723  0.000085 0.004183
+            dim5_gap         darknessRatio 10 0.005677  0.005677 0.007885
+            dim5_gap     emptyStreetWeight 10 0.004964  0.001555 0.006546
+            dim5_gap     maxReassuranceLux 10 0.004069  0.002622 0.004555
+            dim5_gap        darknessWeight 10 0.003950 -0.002599 0.003893
+            dim5_gap        distanceWeight 10 0.003621  0.000828 0.005113
+            dim5_gap        parkWaterRatio 10 0.003498  0.000731 0.005243
+            dim5_gap     minReassuranceLux 10 0.003442  0.002154 0.004246
+            dim5_gap      emptyStreetRatio 10 0.003259 -0.003259 0.004132
+            dim5_gap       enclosureWeight 10 0.003118 -0.001845 0.003822
+            dim5_gap walkShareHalfDistance 10 0.002942  0.000344 0.003647
+            dim5_gap       parkWaterWeight 10 0.002651 -0.000139 0.003570
+            dim5_gap        enclosureRatio 10 0.002319 -0.000254 0.003385
+         rho_diurnal walkShareHalfDistance 10 0.035000  0.035000 0.024152
+         rho_diurnal     emptyStreetWeight 10 0.010000  0.010000 0.021082
+         rho_diurnal        enclosureRatio 10 0.010000  0.000000 0.023570
+         rho_diurnal        distanceWeight 10 0.005000 -0.005000 0.015811
+         rho_diurnal     maxReassuranceLux 10 0.005000 -0.005000 0.015811
+         rho_diurnal        parkWaterRatio 10 0.005000  0.005000 0.015811
+         rho_diurnal      emptyStreetRatio 10 0.005000  0.005000 0.015811
+         rho_diurnal        darknessWeight 10 0.000000  0.000000 0.000000
+         rho_diurnal       parkWaterWeight 10 0.000000  0.000000 0.000000
+         rho_diurnal       enclosureWeight 10 0.000000  0.000000 0.000000
+         rho_diurnal         darknessRatio 10 0.000000  0.000000 0.000000
+         rho_diurnal     minReassuranceLux 10 0.000000  0.000000 0.000000
+       rho_total_day        distanceWeight 10 0.009817 -0.009817 0.002023
+       rho_total_day walkShareHalfDistance 10 0.003602  0.003602 0.002059
+       rho_total_day       parkWaterWeight 10 0.002103 -0.000848 0.002731
+       rho_total_day        darknessWeight 10 0.001843 -0.000975 0.002080
+       rho_total_day     maxReassuranceLux 10 0.001682  0.000476 0.001979
+       rho_total_day     minReassuranceLux 10 0.001669  0.000227 0.001936
+       rho_total_day     emptyStreetWeight 10 0.001224 -0.000717 0.001686
+       rho_total_day       enclosureWeight 10 0.000972  0.000310 0.001095
+       rho_total_day      emptyStreetRatio 10 0.000792 -0.000321 0.001163
+       rho_total_day        parkWaterRatio 10 0.000784 -0.000263 0.001336
+       rho_total_day        enclosureRatio 10 0.000540 -0.000157 0.000784
+       rho_total_day         darknessRatio 10 0.000527 -0.000328 0.000853
+     rho_total_night     emptyStreetWeight 10 0.036310 -0.036310 0.023782
+     rho_total_night       enclosureWeight 10 0.019524 -0.017713 0.016539
+     rho_total_night        distanceWeight 10 0.018386 -0.009791 0.023676
+     rho_total_night walkShareHalfDistance 10 0.017058 -0.000802 0.021380
+     rho_total_night     minReassuranceLux 10 0.015665  0.000161 0.020293
+     rho_total_night       parkWaterWeight 10 0.015621 -0.007595 0.018816
+     rho_total_night     maxReassuranceLux 10 0.015287  0.002103 0.019278
+     rho_total_night      emptyStreetRatio 10 0.010199 -0.002231 0.016135
+     rho_total_night        darknessWeight 10 0.009373  0.001071 0.012688
+     rho_total_night        enclosureRatio 10 0.007520 -0.006211 0.008262
+     rho_total_night        parkWaterRatio 10 0.005748 -0.000587 0.008713
+     rho_total_night         darknessRatio 10 0.002200  0.002023 0.003774
+    women_change_sim      emptyStreetRatio 10 0.061359  0.061359 0.056285
+    women_change_sim     emptyStreetWeight 10 0.056263 -0.027143 0.073235
+    women_change_sim walkShareHalfDistance 10 0.013961 -0.007924 0.017143
+    women_change_sim        distanceWeight 10 0.013159  0.004019 0.018523
+    women_change_sim     maxReassuranceLux 10 0.010516 -0.006434 0.010350
+    women_change_sim        enclosureRatio 10 0.010301  0.004625 0.016140
+    women_change_sim         darknessRatio 10 0.009265  0.009265 0.014523
+    women_change_sim        parkWaterRatio 10 0.009157 -0.006178 0.011780
+    women_change_sim     minReassuranceLux 10 0.007779 -0.002811 0.010361
+    women_change_sim       parkWaterWeight 10 0.007699  0.002592 0.008673
+    women_change_sim       enclosureWeight 10 0.007101 -0.002134 0.008869
+    women_change_sim        darknessWeight 10 0.006358 -0.005754 0.006653

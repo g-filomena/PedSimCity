@@ -1,6 +1,6 @@
-"""History matching of the night model against Vodafone, on a Latin hypercube of runs (stage B3).
+"""History matching of the night model against Vodafone, on a Latin hypercube of runs (the Calibration stage).
 
-    python night_calibrate.py scores_B3.csv --factors darknessWeight,emptyStreetWeight,... --out calib/
+    python night_calibrate.py results/calibration/scores.csv --factors darknessWeight,emptyStreetWeight,... --out calib/
 
 For each season and each matched output it fits a Gaussian-process emulator over the factors (on
 [0, 1], Matern 5/2 plus a white-noise term that absorbs the seed variance), checks it by

@@ -1,0 +1,15 @@
+INFO: [RUN] cityImage simulation, headless.
+INFO: cityImage mode 'Testing Specific Route Choice Models': 1 scenarios x 1000 trips each, 1 job(s)
+INFO: route trace enabled: /mnt/home/gabriele/runs/pub_melbourne/smoke_L_true.trace
+INFO: Buildings successfully imported.
+INFO: Sight lines successfully imported.
+INFO: Barriers successfully imported.
+INFO: network circuity measured on 300 pairs between 200 and 3000 m: 1.267
+INFO: Environment prepared. About to start simulation (base seed 1)
+INFO: Executing Job nr.: 0
+INFO: OD matrix weighted by floor area: 4053 of 15258 nodes carry buildings, 59.1 km2 in total
+INFO: OD route lengths drawn from Melbourne_walkLengths.csv: 2308 observed lengths
+INFO: Day nr 1: Pedestrian volumes successfully exported.
+INFO: [cityImage] job 0: pedestrian volumes and routes exported.
+INFO: Replicates:
+  job 0 (seed 1): 1000 legs, 580313 m planned, 580313 m walked, 0 agents

@@ -1,0 +1,8 @@
+start 2026-11-27T11:41:48+00:00: ~/perf/twins, 16 arms x 5 seeds
+enclosure-missing warnings: 0+0+0+0+0+0+0+0+0+0
+FAILED gap
+relaunch 2026-11-27T11:45:04+00:00: the first attempt found LFS pointers for Torino in ~/perf/twins (every run failed at populate); Torino resources now smudged from e4187e6
+start 2026-11-27T11:45:04+00:00: ~/perf/twins, 16 arms x 5 seeds
+enclosure-missing warnings: 0+0+0+0+0+0+0+0+0+0
+done 2026-11-27T13:03:36+00:00 (twins16.txt)
+DONE

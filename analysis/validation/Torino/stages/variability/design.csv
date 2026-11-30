@@ -1,0 +1,16 @@
+run_id,season,day,date,seed,share,factors
+noise_p05_s0,winter,wed,2025-02-12,20261115,0.05,{}
+noise_p05_s1,winter,wed,2025-02-12,20261116,0.05,{}
+noise_p05_s2,winter,wed,2025-02-12,20261117,0.05,{}
+noise_p05_s3,winter,wed,2025-02-12,20261118,0.05,{}
+noise_p05_s4,winter,wed,2025-02-12,20261119,0.05,{}
+noise_p10_s0,winter,wed,2025-02-12,20261115,0.1,{}
+noise_p10_s1,winter,wed,2025-02-12,20261116,0.1,{}
+noise_p10_s2,winter,wed,2025-02-12,20261117,0.1,{}
+noise_p10_s3,winter,wed,2025-02-12,20261118,0.1,{}
+noise_p10_s4,winter,wed,2025-02-12,20261119,0.1,{}
+noise_p20_s0,winter,wed,2025-02-12,20261115,0.2,{}
+noise_p20_s1,winter,wed,2025-02-12,20261116,0.2,{}
+noise_p20_s2,winter,wed,2025-02-12,20261117,0.2,{}
+noise_p20_s3,winter,wed,2025-02-12,20261118,0.2,{}
+noise_p20_s4,winter,wed,2025-02-12,20261119,0.2,{}

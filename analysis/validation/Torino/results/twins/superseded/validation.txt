@@ -1,0 +1,10 @@
+ERROR 1: PROJ: proj_create_from_database: Open of /mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/share/proj failed
+                  same_route        extra_m        lt5_gap_pct        lt10_gap_pct        park_water_gap_pct       
+                        mean    sem    mean    sem        mean    sem         mean    sem               mean    sem
+arm        season                                                                                                  
+calibrated summer      0.774  0.005  11.005  0.217      -7.306  1.140       -5.703  0.508            -11.577  1.259
+           winter      0.744  0.005  11.980  0.373      -5.572  0.740       -6.122  0.392            -10.448  1.422
+default    summer      0.827  0.003   6.960  0.624      -6.741  0.971       -5.299  0.406            -11.054  1.229
+           winter      0.814  0.003   7.835  0.436      -7.008  1.558       -5.911  0.233             -8.115  1.079
+zero       summer      1.000  0.000   0.000  0.000       0.000  0.000        0.000  0.000              0.000  0.000
+           winter      1.000  0.000   0.000  0.000       0.000  0.000        0.000  0.000              0.000  0.000

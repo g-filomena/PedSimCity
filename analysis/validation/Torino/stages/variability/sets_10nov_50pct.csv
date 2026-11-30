@@ -1,0 +1,13 @@
+set_id,season,wed,sun,seed
+val_feb,winter,val_feb_wed,val_feb_sun,base
+val_feb_s20261111,winter,val_feb_wed_s20261111,val_feb_sun_s20261111,_s20261111
+val_feb_s20261112,winter,val_feb_wed_s20261112,val_feb_sun_s20261112,_s20261112
+val_apr,spring,val_apr_wed,val_apr_sun,base
+val_apr_s20261111,spring,val_apr_wed_s20261111,val_apr_sun_s20261111,_s20261111
+val_apr_s20261112,spring,val_apr_wed_s20261112,val_apr_sun_s20261112,_s20261112
+val_jul,summer,val_jul_wed,val_jul_sun,base
+val_jul_s20261111,summer,val_jul_wed_s20261111,val_jul_sun_s20261111,_s20261111
+val_jul_s20261112,summer,val_jul_wed_s20261112,val_jul_sun_s20261112,_s20261112
+val_oct,autumn,val_oct_wed,val_oct_sun,base
+val_oct_s20261111,autumn,val_oct_wed_s20261111,val_oct_sun_s20261111,_s20261111
+val_oct_s20261112,autumn,val_oct_wed_s20261112,val_oct_sun_s20261112,_s20261112

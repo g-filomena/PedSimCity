@@ -1,0 +1,48 @@
+INFO: [RUN] learning simulation, headless.
+INFO: No city configuration at Barcelona/Barcelona.properties; using built-in defaults.
+INFO: Buildings successfully imported.
+INFO: Sight lines successfully imported.
+INFO: Barriers successfully imported.
+INFO: Optional layer censusData not present (Barcelona/Barcelona_censusData.gpkg).
+INFO: POIs successfully imported.
+INFO: Optional layer employment not present (Barcelona/Barcelona_employment.gpkg).
+INFO: network circuity measured on 300 pairs between 200 and 3000 m: 1.174
+INFO: city position from the network (EPSG:25831): 41.3836, 2.1723 degrees
+INFO: poiClassifier: classified 28216 tagged features; nodes per purpose: {WORK=1989, EDUCATION=608, SHOPPING=4170, ERRANDS=1862, DINING=3695, NIGHTLIFE=1144, LEISURE=3942, SIGHTSEEING=214}
+INFO: No transit stops at Barcelona/Barcelona_transit_stops.csv - journeys not walked stay off-street.
+INFO: No inbound commuters table - the city's population is its residents only.
+INFO: car parks: 0 structures, 0 spaces; 0 nodes in the limited-traffic zone
+INFO: No Barcelona/Barcelona_accommodation.csv.
+INFO: No Barcelona/Barcelona_sights.csv.
+INFO: Environment prepared. About to start simulation (base seed 20261401)
+INFO: Executing Job nr.: 0
+INFO: Creating 40 Agents. Building Their Cognitive Maps
+INFO: 0 workplaces drawn uniformly, no dataset having placed them
+INFO: 40 agents created
+INFO: women: 60.0% of agents
+INFO: ---------- Beginning day Nr 1
+INFO: day 2026-06-01: 0 commute legs (0 of them on the street, walked or by public transport) of a 82-leg budget; 0.911 discretionary chains per person at 2.24 legs each
+INFO: Day nr 1: Pedestrian volumes successfully exported.
+INFO: learning pairs day 1: level 0 over 11 pairs, 19 legs: learner route 2.20% longer than its shadow's, learner 25.14% and shadow 22.45% longer than the shortest path, known edges learner 6570 shadow 6520, share of the route on main roads learner 11.3% shadow 9.3%, familiarity of the route: learner 96.0% (3.6% of its metres on unfamiliar streets, 10.5% of legs with one) shadow 98.1% (1.5%, 5.3%)
+INFO: learning pairs day 1: level 800 over 11 pairs, 23 legs: learner route 0.00% longer than its shadow's, learner 13.46% and shadow 13.46% longer than the shortest path, known edges learner 8517 shadow 8500, share of the route on main roads learner 10.5% shadow 10.5%, familiarity of the route: learner 96.8% (3.2% of its metres on unfamiliar streets, 8.7% of legs with one) shadow 96.6% (3.5%, 13.0%)
+INFO: learning groups day 1: INTEGRATOR 6 learners, known edges 8859 (beyond the community's 6280) [by level: 0: 0 learners, NaN; 800: 6 learners, 6280;]; NON_INTEGRATOR 10 learners, known edges 7646 (beyond the community's 5265) [by level: 0: 6 learners, 4611; 800: 4 learners, 6246;]; IMPRECISE 6 learners, known edges 6057 (beyond the community's 4410) [by level: 0: 5 learners, 4802; 800: 1 learners, 2454;];
+INFO: learning agents day 1: 33:NON_INTEGRATOR:800:4795 37:INTEGRATOR:800:5954 36:NON_INTEGRATOR:0:4708 9:NON_INTEGRATOR:800:6531 32:IMPRECISE:0:5739 22:NON_INTEGRATOR:0:2111 30:IMPRECISE:0:5532 19:INTEGRATOR:800:5274 12:NON_INTEGRATOR:0:2987 1:INTEGRATOR:800:7166 34:IMPRECISE:0:4965 15:NON_INTEGRATOR:800:7791 0:IMPRECISE:0:4652 6:IMPRECISE:0:3120 2:NON_INTEGRATOR:0:5078 31:INTEGRATOR:800:7235 35:IMPRECISE:800:2454 10:NON_INTEGRATOR:0:3902 38:NON_INTEGRATOR:0:8882 11:NON_INTEGRATOR:800:5866 25:INTEGRATOR:800:7697 21:INTEGRATOR:800:4354
+INFO: learning growth day 1: streets known beyond the community's, all learners 116793; within 300 m of an anchor 15.8%; mean distance from the nearest anchor 725 m
+INFO: learning day 1: known network (edges, mean; of them beyond the community's) learners 7544 (5309) over 22, others NaN (NaN) over 0; learners' recognition: local-landmark threshold 0.61 at vividness 0.23 (23 queries), easiness threshold 0.81 at vividness 0.21 (98 queries); route efficiency (straight line / walked) learners 0.7668 over 41 trips, others NaN over 0; learners by memory profile (integrators / non-integrators / imprecise) 6 / 10 / 6
+INFO: Day nr 1: Cognitive Maps Data successfully exported.
+INFO: Day nr 1: Landmarks Cognitive Maps Data successfully exported.
+INFO: day 2026-06-01: 8 of 42 legs set off in darkness
+INFO: day 2026-06-01: 75.9% of discretionary trips walked | by length <=500m 88.9% n=9 | <=1000m 80.0% n=10 | <=2000m 66.7% n=9 | <=5000m 0.0% n=1 | >5000m - n=0 | by ring <=1500m out 77.8% n=9 mean 944m | <=4000m out 75.0% n=20 mean 790m | >4000m out - n=0
+INFO: day 2026-06-01: 0 legs by public transport (0 of them commutes), walked to and from a stop; 0 legs by car to the limited-traffic zone (0 commutes), walked from the car park; 7 legs not walked left no one on the street
+INFO: day 2026-06-01: 0 workers went out for lunch, 0 went home for it, 0 drew lunch at home with no time for it and ate at work; 0 legs by tourists' taxis
+INFO: day 1 discretionary purpose mix: SHOPPING 23.3% | ERRANDS 16.7% | DINING 10.0% | NIGHTLIFE 10.0% | LEISURE 30.0% | STROLL 10.0%  (30 draws)
+INFO: Day 1: planned 38406 m, walked 38406 m on completed legs (0 route lengths unusable), revisit 1.00x (worst leg 1.0x), 0 band widenings, 0 fallbacks to any node, 0/45 angular routes served as shortest path; 0 landmark routes served as shortest path; 0 routes found only beyond the agent's known network (0 angular); 0 known networks left in pieces
+INFO: Day 1: legs by route choice: 8 shortest, 5 simplest, with 16 local landmarks, 3 regions, 6 barrier sub-goals, 13 distant landmarks
+INFO: 107 known networks, side streets x1.10
+INFO: [TripRouteRecorder] Saving 42 trips to outputs/lhs_smoke/test_trips.csv
+INFO: [TripRouteRecorder] Successfully saved test_trips file.
+INFO: [TripDiagnostic] Writing 42 trips to outputs/lhs_smoke/trip_diagnostic.csv
+INFO: [TripDiagnostic] Saved successfully → trip_diagnostic.csv
+INFO: [Engine] HTML dashboard export disabled (exportHtmlDashboard=false).
+INFO: Replicates:
+  job 0 (seed 20261401): 42 legs, 38406 m planned, 38406 m walked, 40 agents

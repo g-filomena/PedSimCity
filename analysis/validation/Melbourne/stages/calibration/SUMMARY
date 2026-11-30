@@ -1,0 +1,66 @@
+A2L-DL start 2026-11-26T20:59:25+00:00: ~/pub3
+20 runs -> design_A2L_DL.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+20 run-scenario scores -> scores_A2L_DL.csv
+A2L with DISTANT_LANDMARKS re-run, weighted=False
+                              mean     std  count
+scenario                                         
+LOCAL_LANDMARKS_DISTANCE    0.2846  0.0332     10
+LOCAL_LANDMARKS_ANGULAR     0.2772  0.0173     10
+LANDMARKS_DISTANCE          0.2598  0.0320     10
+ROAD_DISTANCE               0.2482  0.0294     10
+REGION_ANGULAR              0.2396  0.0235     10
+LANDMARKS_ANGULAR           0.2366  0.0116     10
+ANGULAR_CHANGE              0.1948  0.0172     10
+REGION_DISTANCE             0.1929  0.0198     10
+DISTANT_LANDMARKS_DISTANCE  0.1828  0.0202     10
+BARRIER_ANGULAR             0.1498  0.0155     10
+DISTANT_LANDMARKS_ANGULAR   0.1483  0.0200     10
+REGION_BARRIER_ANGULAR      0.1481  0.0206     10
+BARRIER_DISTANCE            0.0997  0.0245     10
+REGION_BARRIER_DISTANCE     0.0490  0.0180     10
+DISTANT_LANDMARKS           0.0118  0.0300     10
+A2L with DISTANT_LANDMARKS re-run, weighted=True
+                              mean     std  count
+scenario                                         
+LOCAL_LANDMARKS_DISTANCE    0.3467  0.0172     10
+LOCAL_LANDMARKS_ANGULAR     0.3335  0.0079     10
+LANDMARKS_DISTANCE          0.3072  0.0260     10
+ROAD_DISTANCE               0.2792  0.0171     10
+REGION_ANGULAR              0.2690  0.0185     10
+LANDMARKS_ANGULAR           0.2683  0.0064     10
+ANGULAR_CHANGE              0.2519  0.0107     10
+REGION_DISTANCE             0.2318  0.0180     10
+DISTANT_LANDMARKS_DISTANCE  0.2315  0.0109     10
+REGION_BARRIER_ANGULAR      0.2148  0.0069     10
+BARRIER_ANGULAR             0.2082  0.0140     10
+BARRIER_DISTANCE            0.1763  0.0155     10
+REGION_BARRIER_DISTANCE     0.1603  0.0177     10
+DISTANT_LANDMARKS_ANGULAR   0.1562  0.0138     10
+DISTANT_LANDMARKS           0.0262  0.0138     10
+top two (floor-area): LOCAL_LANDMARKS_DISTANCE,LOCAL_LANDMARKS_ANGULAR
+A2L-DL done 2026-11-26T21:07:09+00:00
+A4 start 2026-11-26T21:07:09+00:00: ~/pub2; LOCAL_LANDMARKS_ANGULAR over localLandmarkThresholdCommunity,distanceNodeLandmark,salientNodesPercentile,wayfindingEasinessThresholdCommunity; LOCAL_LANDMARKS_DISTANCE over perceptionErrorSD
+300 runs -> design_A4_LLA.csv
+300 runs -> design_A4_LLD.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+600 run-scenario scores -> scores_A4.csv
+LOCAL_LANDMARKS_ANGULAR fold 0: {'localLandmarkThresholdCommunity': 0.5983, 'distanceNodeLandmark': 96.3577, 'salientNodesPercentile': 0.8424, 'wayfindingEasinessThresholdCommunity': 0.9074}  fit 0.388 (default 0.349)  held out 0.387 (default 0.348)
+LOCAL_LANDMARKS_ANGULAR fold 1: {'localLandmarkThresholdCommunity': 0.5959, 'distanceNodeLandmark': 91.3832, 'salientNodesPercentile': 0.86, 'wayfindingEasinessThresholdCommunity': 0.9505}  fit 0.304 (default 0.261)  held out 0.521 (default 0.477)
+LOCAL_LANDMARKS_ANGULAR fold 2: {'localLandmarkThresholdCommunity': 0.3467, 'distanceNodeLandmark': 20.4862, 'salientNodesPercentile': 0.9662, 'wayfindingEasinessThresholdCommunity': 0.9443}  fit 0.425 (default 0.362)  held out 0.240 (default 0.280)
+LOCAL_LANDMARKS_ANGULAR fold 3: {'localLandmarkThresholdCommunity': 0.5982, 'distanceNodeLandmark': 99.5322, 'salientNodesPercentile': 0.8508, 'wayfindingEasinessThresholdCommunity': 0.9795}  fit 0.410 (default 0.374)  held out 0.265 (default 0.228)
+LOCAL_LANDMARKS_ANGULAR fold all: {'localLandmarkThresholdCommunity': 0.5962, 'distanceNodeLandmark': 93.368, 'salientNodesPercentile': 0.8534, 'wayfindingEasinessThresholdCommunity': 0.9365}  fit 0.371 (default 0.333)
+               scenario                            parameter     S1  S1_q05  S1_q95    ST  ST_q05  ST_q95  noise_share
+LOCAL_LANDMARKS_ANGULAR      localLandmarkThresholdCommunity  0.353   0.357   0.751 0.678   0.613   0.753      168.197
+LOCAL_LANDMARKS_ANGULAR                 distanceNodeLandmark -0.039  -0.086   0.158 0.156   0.120   0.187      168.197
+LOCAL_LANDMARKS_ANGULAR               salientNodesPercentile -0.013  -0.005   0.106 0.061   0.041   0.088      168.197
+LOCAL_LANDMARKS_ANGULAR wayfindingEasinessThresholdCommunity  0.268   0.098   0.323 0.301   0.256   0.368      168.197
+LOCAL_LANDMARKS_DISTANCE fold 0: {'perceptionErrorSD': 0.0429}  fit 0.379 (default 0.351)  held out 0.344 (default 0.364)
+LOCAL_LANDMARKS_DISTANCE fold 1: {'perceptionErrorSD': 0.3}  fit 0.331 (default 0.302)  held out 0.231 (default 0.163)
+LOCAL_LANDMARKS_DISTANCE fold 2: {'perceptionErrorSD': 0.2562}  fit 0.417 (default 0.385)  held out 0.339 (default 0.299)
+LOCAL_LANDMARKS_DISTANCE fold 3: {'perceptionErrorSD': 0.1886}  fit 0.391 (default 0.353)  held out 0.356 (default 0.358)
+LOCAL_LANDMARKS_DISTANCE fold all: {'perceptionErrorSD': 0.1916}  fit 0.372 (default 0.347)
+                scenario         parameter    S1  S1_q05  S1_q95   ST  ST_q05  ST_q95  noise_share
+LOCAL_LANDMARKS_DISTANCE perceptionErrorSD 0.942   0.146   2.496 0.99   0.984   1.021      2692.21
+A4 done 2026-11-28T18:40:19+00:00
+DONE_A4

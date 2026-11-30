@@ -1,0 +1,20 @@
+A5 start 2026-11-28T18:42:54+00:00: ~/pub2, {"LOCAL_LANDMARKS_ANGULAR":{"0":{"localLandmarkThresholdCommunity":0.5983,"distanceNodeLandmark":96.3577,"salientNodesPercentile":0.8424,"wayfindingEasinessThresholdCommunity":0.9074},"1":{"localLandmarkThresholdCommunity":0.5959,"distanceNodeLandmark":91.3832,"salientNodesPercentile":0.86,"wayfindingEasinessThresholdCommunity":0.9505},"2":{"localLandmarkThresholdCommunity":0.3467,"distanceNodeLandmark":20.4862,"salientNodesPercentile":0.9662,"wayfindingEasinessThresholdCommunity":0.9443},"3":{"localLandmarkThresholdCommunity":0.5982,"distanceNodeLandmark":99.5322,"salientNodesPercentile":0.8508,"wayfindingEasinessThresholdCommunity":0.9795},"all":{"localLandmarkThresholdCommunity":0.5962,"distanceNodeLandmark":93.368,"salientNodesPercentile":0.8534,"wayfindingEasinessThresholdCommunity":0.9365}},"LOCAL_LANDMARKS_DISTANCE":{"0":{"perceptionErrorSD":0.0429},"1":{"perceptionErrorSD":0.3},"2":{"perceptionErrorSD":0.2562},"3":{"perceptionErrorSD":0.1886},"all":{"perceptionErrorSD":0.1916}}}
+100 runs -> design_A5.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2025_weekday_7-19.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2025_weekday_all.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2025_saturday_all.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2025_sunday_all.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2026_weekday_7-19.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2026_weekday_all.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2026_saturday_all.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A5_2026_sunday_all.csv
+A5 done 2026-11-29T05:53:31+00:00
+DONE_A5

@@ -1,0 +1,5 @@
+lhs_020_winter_sun
+lhs_025_summer_sun
+lhs_025_winter_sun
+lhs_026_summer_sun
+lhs_026_winter_sun

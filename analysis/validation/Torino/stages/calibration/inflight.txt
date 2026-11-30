@@ -1,0 +1,8 @@
+lhs_018_summer_sun
+lhs_019_summer_sun
+lhs_019_summer_wed
+lhs_019_winter_sun
+lhs_019_winter_wed
+lhs_020_summer_wed
+lhs_020_winter_sun
+lhs_020_winter_wed

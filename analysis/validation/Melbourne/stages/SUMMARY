@@ -1,0 +1,9 @@
+A1 start 2026-11-15T09:57:14+00:00
+100 counters scored; excluded: 103 (Kensington Town Hall)
+140 run-scenario scores -> scores_A1.csv
+A1 done 2026-11-15T22:24:24+00:00: trips per run N=8000 (max seed SD of tau-b per N in A1_seed_sd.txt)
+A2 kept 2026-11-15T23:01:45+00:00: this is the 900-2700 m route-length arm; the VISTA-length arm follows from ~/pub2 (see PROTOCOL.md)
+100 counters scored; excluded: 103 (Kensington Town Hall)
+300 run-scenario scores -> scores_A2.csv
+A2 done 2026-11-19T14:11:32+00:00
+DONE

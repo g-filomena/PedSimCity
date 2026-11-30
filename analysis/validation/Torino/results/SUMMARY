@@ -1,0 +1,18 @@
+B1 start 2026-11-15T10:26:45+00:00
+B1 done 2026-11-15T14:47:32+00:00: share=0.2 (B1_noise.txt)
+B2 done 2026-11-17T18:59:34+00:00
+DONE
+B3 start 2026-11-24T11:16:30+00:00: e4187e6, factors distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
+320 runs -> design_B3.csv
+B3 continued on the fast tree 2026-11-25T13:55:55+00:00
+B3 continued on perf/b3w 2026-11-25T15:54:03+00:00
+B4 default arm start 2026-11-25T16:08:11+00:00: perf/b3w
+B4 default arm relaunched, autumn 29 Oct and 2 Nov; B3 finishes with stage_b3_finish.sh 2026-11-25T16:52:51+00:00
+B3/B4 extra driver (drive_extra.py, 22 tails, parallel 6) 2026-11-25T22:48:22+00:00
+DONE_B4_default 2026-11-26T01:00:51+00:00
+B3 wave 1 done 2026-11-26T09:32:40+00:00 (calib_B3.txt)
+DONE_B3
+B4 calibrated arm and twins start 2026-11-26T10:31:58+00:00: perf/b3w, { "distanceWeight": 0.000968, "walkShareHalfDistance": 2141.522992, "emptyStreetWeight": 0.510372, "emptyStreetRatio": 0.362369}
+B4 scored 2026-11-26T13:07:27+00:00: holds: 18 of 24 checks -> the rule is not met
+B4 twins done 2026-11-26T13:07:36+00:00 (twins.txt)
+DONE_B4
