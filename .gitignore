@@ -39,6 +39,9 @@ src/main/java/pedsim/social/
 .loadpath
 .recommenders/
 
+# VS Code: personal editor settings
+.vscode/
+
 
 # -------------------------------------------------------------------
 # IntelliJ / VS Code
