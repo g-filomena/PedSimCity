@@ -1,0 +1,61 @@
+run_id,seed,trips,scenarios,weighted,params,arm,route_lengths
+barr_type-positive_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-positive_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""POSITIVE""}",type-positive,walkLengths
+barr_type-negative_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-negative_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""NEGATIVE""}",type-negative,walkLengths
+barr_type-separating_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_type-separating_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""barrierType"": ""SEPARATING""}",type-separating,walkLengths
+barr_cost-none_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-none_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false"", ""preferenceNaturalBarriers"": ""false""}",cost-none,walkLengths
+barr_cost-natural_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-natural_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""aversionSeveringBarriers"": ""false""}",cost-natural,walkLengths
+barr_cost-severing_s1_L,1,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s2_L,2,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s3_L,3,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s4_L,4,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s5_L,5,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s6_L,6,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s7_L,7,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s8_L,8,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s9_L,9,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths
+barr_cost-severing_s10_L,10,8000,"BARRIER_DISTANCE,BARRIER_ANGULAR,REGION_BARRIER_DISTANCE,REGION_BARRIER_ANGULAR",True,"{""preferenceNaturalBarriers"": ""false""}",cost-severing,walkLengths

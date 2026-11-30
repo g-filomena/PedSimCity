@@ -1,0 +1,14 @@
+start 2026-11-27T11:07:07+00:00: twins = ~/perf/b3w + A/B twins sharing random streams (Agent.getRouteRandom, NightAgent.shareRandomStreams, NightPopulate, NightTravelDemand, ActivityAgent.copyCommuteFrom), 2026-11-27T11:06:37+00:00
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.090 s -- in pedsim.core.engine.TripRecordingTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in pedsim.core.agents.HeuristicsActivationTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in pedsim.core.agents.RouteChoiceModelTest
+[INFO] Tests run: 62, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.457 s -- in pedsim.cityimage.agents.ScenarioModelTest
+[INFO] Tests run: 140, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+ERROR 1: PROJ: proj_create_from_database: Open of /mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/share/proj failed
+smoke ('twins2smoke_zero_winter_s20261501', 0)
+{'legs_v': 6793, 'legs_n': 6793, 'matched': 6793, 'same_route': 1.0, 'extra_m': np.float64(0.0)}
+smoke PASSED
+smoke passed 2026-11-27T11:11:42+00:00
+done 2026-11-27T11:41:08+00:00 (twins2.txt)
+DONE

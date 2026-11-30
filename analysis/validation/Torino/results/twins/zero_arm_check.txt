@@ -1,0 +1,7 @@
+built_first  False         True        
+vuln         False  True   False  True 
+arm                                    
+asbuilt      71330      0      0  71348
+swapped          0  71330  71348      0
+asbuilt: runs 10; one-sided pairs: built-first walks alone 7137, second walks alone 7051, z=0.72; legs built-first/second -1 = 0.03% (seed mean 0.03 +/- 0.37)
+swapped: runs 10; one-sided pairs: built-first walks alone 7137, second walks alone 7051, z=0.72; legs built-first/second -1 = 0.03% (seed mean 0.03 +/- 0.37)

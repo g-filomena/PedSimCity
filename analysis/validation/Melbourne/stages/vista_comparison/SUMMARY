@@ -1,0 +1,83 @@
+A2L start 2026-11-15T23:32:51+00:00
+20 runs -> design_A2L.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+300 run-scenario scores -> scores_A2L.csv
+A2L done 2026-11-17T18:03:03+00:00
+A2b start 2026-11-17T18:03:03+00:00
+60 runs -> design_A2b.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+240 run-scenario scores -> scores_A2b.csv
+A2b done 2026-11-18T11:49:37+00:00
+A3 start 2026-11-18T11:49:37+00:00
+240 runs -> design_A3.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+1440 run-scenario scores -> scores_A3.csv
+A3 done 2026-11-24T11:00:51+00:00
+               scenario                                   parameter  n  mu_star        mu    sigma
+         ANGULAR_CHANGE                           perceptionErrorSD 20 0.018566  0.013991 0.021564
+         ANGULAR_CHANGE                      salientNodesPercentile 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE            globalLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE             localLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE                        distanceNodeLandmark 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE        wayfindingEasinessThresholdCommunity 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE   globalLandmarknessWeightDistanceCommunity 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE                regionNavActivationThreshold 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE                        naturalBarrierFactor 20 0.000000  0.000000 0.000000
+         ANGULAR_CHANGE                       severingBarrierFactor 20 0.000000  0.000000 0.000000
+      LANDMARKS_ANGULAR             localLandmarkThresholdCommunity 20 0.058718  0.053668 0.051074
+      LANDMARKS_ANGULAR        wayfindingEasinessThresholdCommunity 20 0.054253  0.051557 0.039932
+      LANDMARKS_ANGULAR                        distanceNodeLandmark 20 0.040773 -0.028679 0.052682
+      LANDMARKS_ANGULAR                      salientNodesPercentile 20 0.024283  0.007815 0.026821
+      LANDMARKS_ANGULAR                           perceptionErrorSD 20 0.016161  0.005022 0.020111
+      LANDMARKS_ANGULAR            globalLandmarkThresholdCommunity 20 0.006603  0.000650 0.010586
+      LANDMARKS_ANGULAR   globalLandmarknessWeightDistanceCommunity 20 0.000000  0.000000 0.000000
+      LANDMARKS_ANGULAR                regionNavActivationThreshold 20 0.000000  0.000000 0.000000
+      LANDMARKS_ANGULAR wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+      LANDMARKS_ANGULAR                        naturalBarrierFactor 20 0.000000  0.000000 0.000000
+      LANDMARKS_ANGULAR                       severingBarrierFactor 20 0.000000  0.000000 0.000000
+     LANDMARKS_DISTANCE   globalLandmarknessWeightDistanceCommunity 20 0.048076 -0.048076 0.028420
+     LANDMARKS_DISTANCE                      salientNodesPercentile 20 0.045893  0.026214 0.054888
+     LANDMARKS_DISTANCE        wayfindingEasinessThresholdCommunity 20 0.026466  0.014428 0.031935
+     LANDMARKS_DISTANCE                        distanceNodeLandmark 20 0.025540  0.009400 0.028406
+     LANDMARKS_DISTANCE                           perceptionErrorSD 20 0.025211  0.015151 0.024811
+     LANDMARKS_DISTANCE             localLandmarkThresholdCommunity 20 0.019121  0.004470 0.026014
+     LANDMARKS_DISTANCE            globalLandmarkThresholdCommunity 20 0.008784 -0.001376 0.015227
+     LANDMARKS_DISTANCE                regionNavActivationThreshold 20 0.000000  0.000000 0.000000
+     LANDMARKS_DISTANCE wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+     LANDMARKS_DISTANCE                        naturalBarrierFactor 20 0.000000  0.000000 0.000000
+     LANDMARKS_DISTANCE                       severingBarrierFactor 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR                      salientNodesPercentile 20 0.030855 -0.000482 0.039302
+ REGION_BARRIER_ANGULAR                regionNavActivationThreshold 20 0.025683  0.005153 0.038103
+ REGION_BARRIER_ANGULAR                           perceptionErrorSD 20 0.023360  0.019244 0.017194
+ REGION_BARRIER_ANGULAR                       severingBarrierFactor 20 0.023244  0.016947 0.024576
+ REGION_BARRIER_ANGULAR                        naturalBarrierFactor 20 0.016094  0.003111 0.020560
+ REGION_BARRIER_ANGULAR            globalLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR             localLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR                        distanceNodeLandmark 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR        wayfindingEasinessThresholdCommunity 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR   globalLandmarknessWeightDistanceCommunity 20 0.000000  0.000000 0.000000
+ REGION_BARRIER_ANGULAR wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE                      salientNodesPercentile 20 0.054643  0.036620 0.054495
+REGION_BARRIER_DISTANCE                           perceptionErrorSD 20 0.046736  0.039759 0.046513
+REGION_BARRIER_DISTANCE                regionNavActivationThreshold 20 0.046442  0.023725 0.064524
+REGION_BARRIER_DISTANCE                        naturalBarrierFactor 20 0.027716  0.016309 0.029863
+REGION_BARRIER_DISTANCE                       severingBarrierFactor 20 0.022413 -0.009197 0.028793
+REGION_BARRIER_DISTANCE            globalLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE             localLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE                        distanceNodeLandmark 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE        wayfindingEasinessThresholdCommunity 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE   globalLandmarknessWeightDistanceCommunity 20 0.000000  0.000000 0.000000
+REGION_BARRIER_DISTANCE wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE                           perceptionErrorSD 20 0.070899  0.069019 0.048277
+          ROAD_DISTANCE                      salientNodesPercentile 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE            globalLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE             localLandmarkThresholdCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE                        distanceNodeLandmark 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE        wayfindingEasinessThresholdCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE   globalLandmarknessWeightDistanceCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE                regionNavActivationThreshold 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE wayfindingEasinessThresholdRegionsCommunity 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE                        naturalBarrierFactor 20 0.000000  0.000000 0.000000
+          ROAD_DISTANCE                       severingBarrierFactor 20 0.000000  0.000000 0.000000
+DONE

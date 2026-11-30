@@ -104,6 +104,10 @@ desktop.ini
 !/analysis/validation/**/*.py
 !/analysis/validation/**/*.md
 !/analysis/validation/**/*.sh
+# ...except the record of each validation series: what each stage ran (stages/) and what it found
+# (results/), small and aggregate. The observed data and the raw runs never come here.
+!/analysis/validation/*/stages/**
+!/analysis/validation/*/results/**
 /analysis/validation/Torino/RERUN_BRIEF.md
 /analysis/validation/Torino/night_torino_*.md
 # Season runs keep their scripts; the tables they write are results, not documentation.

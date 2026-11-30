@@ -1,6 +1,6 @@
-"""Runs the A/B twins on Torino_sidewalks: zero, default and calibrated weights, winter and summer (B4).
+"""Runs the A/B twins on Torino_sidewalks: zero, default and calibrated weights, winter and summer (the Validation stage).
 
-    python night_twins.py run --repo <checkout> --calibrated calib_B3/calibrated.json --parallel 4
+    python night_twins.py run --repo <checkout> --calibrated results/calibration/calibrated.json --parallel 4
     python night_twins.py gap --repo <checkout> --resources <.../resources/Torino_sidewalks> --out twins.csv
 
 Each run has 4,000 pairs of agents who are one person, vulnerable and not, and the perception error

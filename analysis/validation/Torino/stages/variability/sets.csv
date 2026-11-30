@@ -1,0 +1,16 @@
+set_id,season,wed,sun,seed,factors
+noise_p05_s0,winter,noise_p05_s0,,20261115,{}
+noise_p05_s1,winter,noise_p05_s1,,20261116,{}
+noise_p05_s2,winter,noise_p05_s2,,20261117,{}
+noise_p05_s3,winter,noise_p05_s3,,20261118,{}
+noise_p05_s4,winter,noise_p05_s4,,20261119,{}
+noise_p10_s0,winter,noise_p10_s0,,20261115,{}
+noise_p10_s1,winter,noise_p10_s1,,20261116,{}
+noise_p10_s2,winter,noise_p10_s2,,20261117,{}
+noise_p10_s3,winter,noise_p10_s3,,20261118,{}
+noise_p10_s4,winter,noise_p10_s4,,20261119,{}
+noise_p20_s0,winter,noise_p20_s0,,20261115,{}
+noise_p20_s1,winter,noise_p20_s1,,20261116,{}
+noise_p20_s2,winter,noise_p20_s2,,20261117,{}
+noise_p20_s3,winter,noise_p20_s3,,20261118,{}
+noise_p20_s4,winter,noise_p20_s4,,20261119,{}

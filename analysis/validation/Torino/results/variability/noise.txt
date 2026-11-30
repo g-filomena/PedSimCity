@@ -1,0 +1,13 @@
+seed SD by share
+       women_change_sim  rho_total_night  rho_total_day  centre_ratio_day_sim  dim10_gap  cuebiq_rho_night
+share                                                                                                     
+0.05           0.001817         0.022214       0.003218              0.182705   0.004247          0.018256
+0.10           0.005626         0.017887       0.001766              0.143190   0.003776          0.015304
+0.20           0.005029         0.012261       0.001257              0.144201   0.004418          0.012520
+
+mean by share
+       women_change_sim  rho_total_night  rho_total_day  centre_ratio_day_sim  dim10_gap  cuebiq_rho_night
+share                                                                                                     
+0.05          -0.034424         0.581906       0.757802              7.517958  -0.009144          0.686194
+0.10          -0.029785         0.634534       0.764333              7.578284  -0.007717          0.753522
+0.20          -0.032192         0.676944       0.769604              7.555929  -0.005777          0.817326

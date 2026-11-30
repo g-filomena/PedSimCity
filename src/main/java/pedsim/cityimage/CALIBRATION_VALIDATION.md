@@ -7,12 +7,10 @@ with its date and reason.
 
 Two phases: **calibration** - Variability (seed noise and trips per run), Comparison (with its VISTA Comparison and Barrier
 Comparison arms), Sensitivity (Morris screening; and the Local-Landmark Sensitivity), Calibration - and **validation**,
-against blocks, days and a year the calibration never saw. Until 27 Nov 2026 the stages were called
-A1-A5, and the files of their runs on `gdsl1` (`~/runs/pub_melbourne/`) keep those prefixes:
-Variability = `A1`, Comparison = `A2` (900-2,700 m lengths), VISTA Comparison = `A2L`, Barrier
-Comparison = `A2b`, Sensitivity = `A3`, Local-Landmark Sensitivity = `A3LL`, Calibration = `A4`
-(`stage_a4.sh`, `SUMMARY_A4`, `calib_A4/`), Validation = `A5` (`stage_a5.sh`, `SUMMARY_A5`). The
-scripts are in `analysis/validation/Melbourne/`.
+against blocks, days and a year the calibration never saw. Comparison uses 900-2,700 m route lengths,
+VISTA Comparison the VISTA lengths. The scripts are in `analysis/validation/Melbourne/`; what each stage
+ran (designs, drivers, logs) is in `stages/<stage>/` there, and what it found in `results/<stage>/`
+(`analysis/validation/README.md`). File names below are those.
 
 ## Question
 
@@ -106,13 +104,14 @@ alone, from `~/pub3`, which is `~/pub2` with only `DijkstraGlobalLandmarks` repl
 `6dba442` version (one class differs; `~/runs/pub/PROVENANCE_pub3`). Calibration starts only if the two
 best floor-area models are still the pair above; otherwise the stage stops with `HELD`. Calibration itself
 runs from `~/pub2`, the code of VISTA Comparison and Local-Landmark Sensitivity, which the local-landmark models share with `~/pub3`.
-Launcher `stage_a4.sh`, log `SUMMARY_A4`, calibration in `calib_A4/`; it ends with `DONE_A4`.
+Launcher `stages/calibration/run.sh`, log `stages/calibration/SUMMARY`, calibration in
+`results/calibration/`; it records its end in the log.
 
 The re-run ended the same evening: bare `DISTANT_LANDMARKS` scores tau-b 0.026 (SD 0.014) with
 floor-area OD and 0.012 with uniform OD on the length-neutral cost, against 0.0004 and 0.019 on
 the old one, still last of the fifteen; Calibration started at 21:07 UTC on the pair above. Validation is chained
-to it (`stage_a5.sh`, from `~/pub2`, `design validate` with 20 seeds and 5 per fold, log
-`SUMMARY_A5`, ends `DONE_A5`), scored on the 2025 targets (weekday 07-19, which carries the held-out
+to it (`stages/validation/run.sh`, from `~/pub2`, `design validate` with 20 seeds and 5 per fold, log
+`stages/validation/SUMMARY`, which records its end), scored on the 2025 targets (weekday 07-19, which carries the held-out
 blocks, weekday all day, Saturday, Sunday) and on the same four from 2026.
 
 **24 Nov 2026, Sensitivity scored (240 of 240 runs); Local-Landmark Sensitivity extended to both local-landmark models.**
@@ -136,7 +135,7 @@ default parameters); `sign` is |mu| / mu*, near 1 when the effect keeps its sign
 | | | `perceptionErrorSD` | **2.3** | 0.82 (+) |
 | | | `severingBarrierFactor` | **2.3** | 0.73 (+) |
 
-`morris_A3.csv` on gdsl1 holds every factor; a factor that a scenario's model does not read has
+`results/sensitivity/morris.csv` holds every factor; a factor that a scenario's model does not read has
 mu* = 0 exactly there, which is the check that the screen moved only what it should. Two readings:
 the perception error *raises* the shortest path's tau-b (noise spreads flow over parallel streets,
 which the counters seem to prefer), and `LANDMARKS_DISTANCE` has no factor over 2 because its seed
@@ -159,7 +158,7 @@ the five parameters that act on it: `salientNodesPercentile`, `localLandmarkThre
 Sensitivity, the other six at their defaults (the model has no distant landmarks, no regions and no barrier
 terms). 20 trajectories, 4 levels, 120 runs, seed t + 1 for trajectory t as in Sensitivity, VISTA lengths,
 floor-area OD, N = 8,000; same effect rule. Calibration takes that model's parameters from Local-Landmark Sensitivity.
-Launched by `stage_a3LL.sh` once Sensitivity ends.
+Launched by `stages/local_landmark_sensitivity/run.sh` once Sensitivity ends.
 
 **23 Nov 2026, after VISTA Comparison and Barrier Comparison were scored, during Sensitivity: the cost of bare `DISTANT_LANDMARKS`.**
 Its search charged a segment `(1 - landmarkness) / length`, so long segments were cheap and
@@ -227,4 +226,5 @@ cost and are reported as such; VISTA Comparison is re-run for it before Calibrat
   198/294/469/704/1,059/1,355; VISTA 101/223/416/696/1,052/1,373. Under floor-area weighting the
   shortest trips come out longer, because the nearest 30 nodes with buildings can lie well off
   the drawn length; above the median both match. Code: `~/pub2` at `2779e93`
-  (`~/runs/pub/PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity run in sequence from `stage_a2L.sh`.
+  (`~/runs/pub/PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity
+  run in sequence from `stages/vista_comparison/run.sh`.

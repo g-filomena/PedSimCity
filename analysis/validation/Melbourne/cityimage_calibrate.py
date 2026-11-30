@@ -1,7 +1,7 @@
 """Calibrate one cityImage scenario on a Latin hypercube of runs, leaving one spatial block out at
-a time (stage A4).
+a time (the Calibration stage).
 
-    python cityimage_calibrate.py design_A4.csv scores_A4.csv --scenario LANDMARKS_DISTANCE \\
+    python cityimage_calibrate.py stages/calibration/design.csv results/calibration/scores.csv --scenario LANDMARKS_DISTANCE \\
         --parameters salientNodesPercentile,perceptionErrorSD --out calib/
 
 For each fold - every spatial block in turn, and "all" - a Gaussian-process emulator (Matern 5/2
@@ -10,7 +10,7 @@ outside the held-out block, every replicate as its own observation), and the cal
 the emulator's maximum over a uniform sample of the space. The fold's held-out score is never
 used to choose it. Writes, per scenario, the points into `calibrated.json` (merged with any
 scenario already there), the emulators' 10-fold cross-validation, and the emulated training and
-held-out score at each fold's point beside the defaults' measured scores from A2.
+held-out score at each fold's point beside the defaults' measured scores from Comparison.
 
 Sobol indices come from the "all" emulator's mean, not from runs: first-order (Saltelli 2010) and
 total (Jansen 1999) indices of the expected score over the hypercube, on 2^13 base samples, with a
@@ -109,7 +109,7 @@ def main(argv=None) -> None:
     parser.add_argument("--scenario", required=True)
     parser.add_argument("--parameters", required=True)
     parser.add_argument("--defaults", type=Path, default=None,
-                        help="A2 design and scores as design.csv,scores.csv: the defaults' scores")
+                        help="Comparison's design and scores as design.csv,scores.csv: the defaults' scores")
     parser.add_argument("--sobol-boot", type=int, default=20,
                         help="emulator refits for the Sobol intervals")
     parser.add_argument("--out", type=Path, required=True)

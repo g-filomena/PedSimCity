@@ -6,11 +6,10 @@ with its date and reason.
 ## Stages and their names
 
 Two phases: **calibration** - Variability (seed noise and scale), Sensitivity (Morris screening), Calibration - and **validation**, against data the
-calibration never saw. Until 27 Nov 2026 the stages were called B1-B4, and the files of their runs
-on `gdsl1` (`~/runs/pub_night/`) keep those prefixes: Variability = `B1` (`B1_noise.txt`), Sensitivity =
-`B2`, Calibration = `B3` (`design_B3.csv`, `calib_B3/`, `stage_b3*.sh`), Validation = `B4`
-(`design_B4_*.csv`, `b4/`, `night_b4.py`). `paper/main-night.tex` still uses the codes. The scripts
-are in `analysis/validation/Torino/`.
+calibration never saw. The scripts are in `analysis/validation/Torino/`; what each stage ran (designs,
+sets, drivers, logs) is in `stages/<stage>/` there, and what it found in `results/<stage>/`
+(`analysis/validation/README.md`). File names below are those. `paper/main-night.tex` still names the
+stages by codes that are no longer used.
 
 ## Questions
 
@@ -145,7 +144,7 @@ where the twins walk relative to each other, not the pattern a cell count sees, 
 under *Threats to validity*. The women's change Vodafone does see is carried by the empty-street
 term, which has no source.
 
-Calibration therefore runs on these four (`stage_b3.sh`): Latin hypercube, 80 points x {February, July} x
+Calibration therefore runs on these four (`stages/calibration/run.sh`): Latin hypercube, 80 points x {February, July} x
 {Wednesday, Sunday} = 320 runs at 20%, one seed per point (20261300 + point), the other eight at
 their defaults; `~/pub` at `e4187e6`, Sensitivity's tree, checked unchanged (no class file newer than
 `PROVENANCE`). History matching by `night_calibrate.py` with Variability's five 20% seeds as the seed
@@ -161,7 +160,7 @@ Calibration's own dependencies and GeoMason jar (`~/pub/cp.txt`) and resources c
 time only. Before the change `lhs_016_summer_wed` was repeated on the new tree, and its
 `edge_volume.csv`, `trips.csv` and street volumes are byte-identical to the original's. Design,
 seeds, factors and scoring are unchanged; scoring reads only `edge_volume.csv`. Driver:
-`stage_b3_fast.sh`; ends with `DONE_B3` in `SUMMARY` as before.
+`stages/calibration/run_fast.sh`; it records the end of Calibration in `SUMMARY` as before.
 
 **25 Nov 2026, Calibration's code corrected before any Calibration run was scored.** Three points in
 `night_calibrate.py`, found while writing it up; no Calibration score existed when they were changed, and the
@@ -184,10 +183,11 @@ With the first two the non-implausible region can only be smaller.
 done and 5 in progress (which finish on the trees they started on), the 224 left moved to
 `~/perf/b3w`: `~/perf/b3` plus `WorkplaceChoice` reading its weights from arrays; same dependencies
 and resources, compared equal. Run time only: `lhs_016_summer_wed` repeated on it is byte-identical
-to the original in `edge_volume.csv`, `trips.csv` and street volumes. Driver: `stage_b3_w.sh`, which
-scores and calibrates with the corrected `night_calibrate.py` and ends with `DONE_B3` in `SUMMARY`.
+to the original in `edge_volume.csv`, `trips.csv` and street volumes. Driver: `stages/calibration/run_w.sh`,
+which scores and calibrates with the corrected `night_calibrate.py` and records the end of Calibration
+in `SUMMARY`.
 
-**25 Nov 2026, Validation's default arm started** (16:08 UTC, `stage_b4_default.sh`, `~/perf/b3w`, 40 runs: 4
+**25 Nov 2026, Validation's default arm started** (16:08 UTC, `stages/validation/run_default.sh`, `~/perf/b3w`, 40 runs: 4
 months x Wed+Sun x seeds 20261400-20261404 at 20%). It does not depend on Calibration. It is run and not
 scored until the calibrated point is fixed, so the held-out months stay unseen.
 
@@ -196,8 +196,8 @@ was scored. Variability's is the variance of one winter Wednesday; a Calibration
 Sunday, in winter and in summer. The implausibility takes the variance between the five seeds of
 Validation's default arm in winter and in summer, scored as Calibration's sets are, averaged over the two seasons
 (8 degrees of freedom). Those are calibration months; Validation's spring and autumn stay unscored. Driver:
-`stage_b3_finish.sh` (the runs go on unchanged), seed scores in `scores_seed.csv`. This replaces
-what point 1 above says about Variability.
+`stages/calibration/finish.sh` (the runs go on unchanged), seed scores in
+`results/calibration/scores_seed.csv`. This replaces what point 1 above says about Variability.
 
 **25 Nov 2026, autumn is 29 October and 2 November 2025 instead of 15 and 19 October.** Two thirds
 of the observed window (15 October - 15 November 2025) follow the end of summer time, with sunset
@@ -222,10 +222,10 @@ relaunched with the new design.
   worse than the default's by more than the default's seed standard deviation, and if the
   implausibility of M3 and M4 at the calibrated runs' mean, with Calibration's seed and discrepancy variances
   and no emulator variance, stays under 3. Each comparison is reported, not the verdict alone.
-  `night_b4.py` computes it.
+  `night_validation_rule.py` computes it.
 
 **26 Nov 2026, Calibration wave 1 scored; no second wave.** All 320 runs and the 20 seed runs ended by 01:45
-UTC; scored and calibrated at 09:32 (`calib_B3.txt`, `calib_B3/`). Not ruled out: 13,692 of 200,000
+UTC; scored and calibrated at 09:32 (`results/calibration/`). Not ruled out: 13,692 of 200,000
 points, **6.8%** of the space. Leave-one-out, share of errors within two standard deviations, for
 the six matched emulators: summer M3 0.925, M4 day 0.95, M4 night 0.95; winter M3 **0.8875** (71 of
 80), M4 day 0.925, M4 night 0.9125. The winter M3 emulator misses the 90% by one point, so the rule
@@ -237,12 +237,12 @@ for M3, 88-100% for M4; M3 is what constrains. Region (5-95%): `distanceWeight` 
 Calibrated point, the best M1/M2 fit among the points not ruled out (fit 0.753): `distanceWeight`
 0.000968, `walkShareHalfDistance` 2,142 m, `emptyStreetWeight` 0.510, `emptyStreetRatio` 0.362;
 its largest implausibility is 2.97, at the edge of the region. Validation's calibrated arm (40 runs) and
-the twins (30 runs) started at 10:32 UTC on `~/perf/b3w` (`stage_b4_calibrated.sh`), which scores
-both arms, applies the Validation rule and writes `DONE_B4` in `SUMMARY`.
+the twins (30 runs) started at 10:32 UTC on `~/perf/b3w` (`stages/validation/run_calibrated.sh`),
+which scores both arms, applies the Validation rule and records the end of Validation in `SUMMARY`.
 
 **26 Nov 2026, Validation scored: the rule is not met (18 of 24 checks).** The calibrated arm and the twins
-ended by 13:07 UTC (`b4.txt`, `b4/rule.csv`, `b4/summary.csv`, `b4/table.tex`, `twins.txt`,
-`twins.csv`). Mean over five seeds at 20%, default against calibrated, and the checks that fail:
+ended by 13:07 UTC (`results/validation/`: `report.txt`, `rule.csv`, `summary.csv`, `table.tex`;
+`results/twins/superseded/`: `validation.txt`, `validation.csv`). Mean over five seeds at 20%, default against calibrated, and the checks that fail:
 
 | season | check | default | calibrated | worse by | limit |
 |---|---|---|---|---|---|
@@ -253,7 +253,7 @@ ended by 13:07 UTC (`b4.txt`, `b4/rule.csv`, `b4/summary.csv`, `b4/table.tex`, `
 | autumn | M3 abs. error | 0.0150 | 0.0192 | 0.0041 | 0.0009 |
 | autumn | M3 implausibility | | 3.90 | | 3.0 |
 
-The other 18 hold. What the calibrated point does, read off `b4/table.tex`:
+The other 18 hold. What the calibrated point does, read off `results/validation/table.tex`:
 
 - *Better everywhere.* M2 diurnal rho (winter 0.86 to 0.91, summer 0.58 to 0.66, spring 0.80 to
   0.82, autumn 0.80 to 0.85) and the daytime centre ratio (default 6.7-7.1, calibrated 6.4-6.9,
@@ -336,20 +336,21 @@ own). So at equal weights the twins live the same day, and with the weights on t
 the weights make them: a leg one of them does not walk, or a different route. The validation is now
 strict: at zero weights every leg must be matched, on the same streets. Tree `~/perf/twins`
 (`~/perf/b3w`, Validation's code, with only these changes; `PROVENANCE_twins`); driver
-`~/runs/pub_night/twins_v2.sh`: `mvn test`, one zero-arm smoke run that must pass, then
-`night_twins.py`'s 30 runs (same arms, dates and seeds as Validation's twins), log `SUMMARY_twins2`, gaps
-in `twins2.csv` / `twins2.txt`. They replace Validation's twins (`twins.csv`), which compared partly
+`stages/twins/twins_v2.sh`: `mvn test`, one zero-arm smoke run that must pass, then `night_twins.py`'s
+30 runs (same arms, dates and seeds as Validation's twins), log `results/twins/validation_summary.txt`,
+gaps in `results/twins/validation.csv` / `.txt`. They replace Validation's first twins
+(`results/twins/superseded/validation.csv`), which compared partly
 different days. The 16 arms on the centreline network in the paper's twin table have the same
 defect and are not repeated yet.
 
-**27 Nov 2026, a statement in the paper to correct.** `paper/main-night.tex`, which still names the stages B1-B4 (the history-matching
-paragraph, around line 971) says the seed variance in the implausibility is B1's (Variability's). Since the
+**27 Nov 2026, a statement in the paper to correct.** `paper/main-night.tex`, which still names the stages by their old codes (the
+history-matching paragraph, around line 971), says the seed variance in the implausibility is Variability's. Since the
 25 Nov entry it is the variance between the five seeds of Validation's default arm in winter and summer,
 averaged over the two seasons, which is what Calibration used.
 
-**27 Nov 2026, Validation's twins with shared streams.** `twins_v2.sh` ended at 11:41 UTC (`mvn test` 140
+**27 Nov 2026, Validation's twins with shared streams.** `stages/twins/twins_v2.sh` ended at 11:41 UTC (`mvn test` 140
 green; smoke 6,793 legs each, all matched, same streets). Vulnerable twin against the other, mean
-+/- SE over seeds 20261501-20261505, `twins2.csv` / `twins2.txt`:
++/- SE over seeds 20261501-20261505, `results/twins/validation.csv` / `.txt`:
 
 | arm | day | matched % | same route % | length % | legs % | < 5 lx % | < 10 lx % | parks, water % |
 |---|---|---|---|---|---|---|---|---|
@@ -370,13 +371,14 @@ default weights on exposure (under 10 lx 2.3 and 3.3 standard errors, parks and 
 not equally as the old noise suggested; legs are unchanged. It lowers both empty-street weights and
 lengthens legs (matched legs 885 m against 657 m in winter); which of the two widens the gap is not
 separated by these runs. The 16 arms on the centreline network follow, on the same tree
-(`twins16.sh` after `twins_v2.sh`, `twins16.py`, same arms, dates 21 December / 21 June 2026, seeds
-20261007-20261011 and 4,000 pairs as `~/runs/twins3`), log `SUMMARY_twins16`, table `twins16.txt`.
+(`stages/twins/twins16.sh` after `twins_v2.sh`, `twins16.py`, same arms, dates 21 December / 21 June
+2026, seeds 20261007-20261011 and 4,000 pairs as `~/runs/twins3`), log
+`results/twins/sixteen_arms_summary.txt`, table `results/twins/sixteen_arms.txt`.
 
 **27 Nov 2026, the 16 twin arms on the centreline network, with shared streams.** 80 runs on
 `~/perf/twins` with Torino's resources smudged from `e4187e6` (a first attempt found LFS pointers
-there and failed at populate), 11:45-13:03 UTC, all exit 0, no enclosure warning; `twins16.txt`,
-`twins16.csv`, full table in `src/main/java/pedsim/night/TODO.md`. Both zero arms match every leg on
+there and failed at populate), 11:45-13:03 UTC, all exit 0, no enclosure warning; `results/twins/sixteen_arms.txt`
+and `.csv`, full table in `src/main/java/pedsim/night/TODO.md`. Both zero arms match every leg on
 the same streets. The findings stated in the paper hold: darkness alone separates the twins on
 lighting as much as all four terms (under 10 lx -5.1 +/- 0.2% against -4.7 +/- 0.2%) and saturates
 (-6.8% at 4 / 2); empty streets remove legs (-3.3%, -5.2%; -4.8% with all terms); park and water
@@ -384,3 +386,11 @@ saturate (-15.8%, -5.5%, -57.9% at 1 / 0). Three numbers change beyond their old
 lighting gap is smaller (all terms -4.7% against -6.1%), darkness at 4 / 2 removes legs too (-1.9 +/-
 0.1%), and enclosure pulls the vulnerable twin towards parks twice as strongly (+3.0% and +7.0%) and
 at 4 / 2 no longer lowers its dim metres (+0.5% against -2.0%).
+
+**27 Nov 2026, where the raw outputs are.** Every run of the series was moved, unchanged, from
+`~/pub/outputs` (and the twins from `~/perf/twins/outputs`) to `~/runs/pub_night/raw/<stage>/`:
+`variability` (15), `sensitivity` (130), `calibration` (320), `validation` (80), `twins` (Validation's 30 and
+the 16 arms' 80, shared streams, plus the smoke run) and `twins_superseded` (Validation's 30 before shared
+streams). Each keeps a model's `outputs/` layout, so `night_score.py --runs
+raw/<stage>/PedSimCityNight` scores as before (`raw/README.txt`). The twin check's raw runs were
+deleted after its result was kept in `twin_check/result.txt`.

@@ -1,0 +1,20 @@
+A3LL start 2026-11-24T11:03:42+00:00
+120 runs -> design_A3LL.csv
+A3LL stopped 2026-11-24T11:21:54+00:00: restarted with LOCAL_LANDMARKS_ANGULAR added (PROTOCOL.md, 24 Nov)
+A3LL start 2026-11-24T11:21:54+00:00
+120 runs -> design_A3LL.csv
+100 counters scored; excluded: 103 (Kensington Town Hall)
+240 run-scenario scores -> scores_A3LL.csv
+                scenario                            parameter  n  mu_star        mu    sigma
+ LOCAL_LANDMARKS_ANGULAR      localLandmarkThresholdCommunity 20 0.046968  0.035232 0.044015
+ LOCAL_LANDMARKS_ANGULAR                 distanceNodeLandmark 20 0.043785 -0.006586 0.050964
+ LOCAL_LANDMARKS_ANGULAR               salientNodesPercentile 20 0.035155  0.007045 0.045322
+ LOCAL_LANDMARKS_ANGULAR wayfindingEasinessThresholdCommunity 20 0.031148  0.026807 0.036404
+ LOCAL_LANDMARKS_ANGULAR                    perceptionErrorSD 20 0.020399  0.017006 0.018270
+LOCAL_LANDMARKS_DISTANCE                    perceptionErrorSD 20 0.084545  0.079528 0.059251
+LOCAL_LANDMARKS_DISTANCE               salientNodesPercentile 20 0.044237  0.034187 0.041110
+LOCAL_LANDMARKS_DISTANCE                 distanceNodeLandmark 20 0.029703 -0.008139 0.038482
+LOCAL_LANDMARKS_DISTANCE      localLandmarkThresholdCommunity 20 0.024633  0.006445 0.035304
+LOCAL_LANDMARKS_DISTANCE wayfindingEasinessThresholdCommunity 20 0.021384  0.009718 0.027633
+A3LL done 2026-11-25T10:32:22+00:00
+DONE

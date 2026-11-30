@@ -109,7 +109,7 @@ MORRIS_SCENARIOS = [
     "REGION_BARRIER_ANGULAR",
 ]
 
-# The scenarios that navigate by barriers, walked by the `barriers` design (A2b).
+# The scenarios that navigate by barriers, walked by the `barriers` design (Barrier Comparison).
 BARRIER_SCENARIOS = [
     "BARRIER_DISTANCE",
     "BARRIER_ANGULAR",
@@ -148,10 +148,11 @@ def design_elements(seeds: int, trips: int) -> pd.DataFrame:
 
 
 def design_barriers(seeds: int, trips: int) -> pd.DataFrame:
-    """A2b. The barrier scenarios at default parameters except for barrier perception: which
-    barriers become sub-goals (positive, negative, separating; ALL is A2's), and, with ALL, which
-    cost terms are on (neither, only the park-and-water discount, only the road-and-rail premium;
-    both is A2's). Floor-area-weighted trips, seeds as in A2, so every arm is paired with A2's."""
+    """Barrier Comparison. The barrier scenarios at default parameters except for barrier perception:
+    which barriers become sub-goals (positive, negative, separating; ALL is Comparison's), and, with ALL,
+    which cost terms are on (neither, only the park-and-water discount, only the road-and-rail premium;
+    both is Comparison's). Floor-area-weighted trips, seeds as in Comparison, so every arm is paired
+    with Comparison's."""
     arms = {f"type-{t.lower()}": {"barrierType": t}
             for t in ("POSITIVE", "NEGATIVE", "SEPARATING")}
     arms["cost-none"] = {"preferenceNaturalBarriers": "false", "aversionSeveringBarriers": "false"}
@@ -228,7 +229,7 @@ def design_lhs(scenario: str, names: list[str], points: int, seeds: int,
 
 
 def design_validate(calibrated: dict, seeds: int, fold_seeds: int, trips: int) -> pd.DataFrame:
-    """A5. Defaults for the calibrated models and the null in one run per seed; each model at the
+    """Validation. Defaults for the calibrated models and the null in one run per seed; each model at the
     point calibrated on all blocks; and each model at each fold's point, for the held-out block
     that fold never saw. Seeds 201 onwards, used by no earlier stage."""
     models = list(calibrated)

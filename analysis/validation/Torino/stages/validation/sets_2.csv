@@ -1,0 +1,11 @@
+set_id,season,wed,sun,seed,factors,arm
+val_default_winter_s2,winter,val_default_winter_wed_s2,val_default_winter_sun_s2,20261402,{},default
+val_default_summer_s1,summer,val_default_summer_wed_s1,val_default_summer_sun_s1,20261401,{},default
+val_default_spring_s0,spring,val_default_spring_wed_s0,val_default_spring_sun_s0,20261400,{},default
+val_default_spring_s4,spring,val_default_spring_wed_s4,val_default_spring_sun_s4,20261404,{},default
+val_default_autumn_s3,autumn,val_default_autumn_wed_s3,val_default_autumn_sun_s3,20261403,{},default
+val_calibrated_winter_s2,winter,val_calibrated_winter_wed_s2,val_calibrated_winter_sun_s2,20261402,"{""distanceWeight"": 0.000968, ""emptyStreetRatio"": 0.362369, ""emptyStreetWeight"": 0.510372, ""walkShareHalfDistance"": 2141.522992}",calibrated
+val_calibrated_spring_s1,spring,val_calibrated_spring_wed_s1,val_calibrated_spring_sun_s1,20261401,"{""distanceWeight"": 0.000968, ""emptyStreetRatio"": 0.362369, ""emptyStreetWeight"": 0.510372, ""walkShareHalfDistance"": 2141.522992}",calibrated
+val_calibrated_summer_s0,summer,val_calibrated_summer_wed_s0,val_calibrated_summer_sun_s0,20261400,"{""distanceWeight"": 0.000968, ""emptyStreetRatio"": 0.362369, ""emptyStreetWeight"": 0.510372, ""walkShareHalfDistance"": 2141.522992}",calibrated
+val_calibrated_summer_s4,summer,val_calibrated_summer_wed_s4,val_calibrated_summer_sun_s4,20261404,"{""distanceWeight"": 0.000968, ""emptyStreetRatio"": 0.362369, ""emptyStreetWeight"": 0.510372, ""walkShareHalfDistance"": 2141.522992}",calibrated
+val_calibrated_autumn_s3,autumn,val_calibrated_autumn_wed_s3,val_calibrated_autumn_sun_s3,20261403,"{""distanceWeight"": 0.000968, ""emptyStreetRatio"": 0.362369, ""emptyStreetWeight"": 0.510372, ""walkShareHalfDistance"": 2141.522992}",calibrated

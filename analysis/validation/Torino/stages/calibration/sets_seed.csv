@@ -1,0 +1,11 @@
+set_id,season,wed,sun,seed,factors,arm
+val_default_winter_s0,winter,val_default_winter_wed_s0,val_default_winter_sun_s0,20261400,{},default
+val_default_winter_s1,winter,val_default_winter_wed_s1,val_default_winter_sun_s1,20261401,{},default
+val_default_winter_s2,winter,val_default_winter_wed_s2,val_default_winter_sun_s2,20261402,{},default
+val_default_winter_s3,winter,val_default_winter_wed_s3,val_default_winter_sun_s3,20261403,{},default
+val_default_winter_s4,winter,val_default_winter_wed_s4,val_default_winter_sun_s4,20261404,{},default
+val_default_summer_s0,summer,val_default_summer_wed_s0,val_default_summer_sun_s0,20261400,{},default
+val_default_summer_s1,summer,val_default_summer_wed_s1,val_default_summer_sun_s1,20261401,{},default
+val_default_summer_s2,summer,val_default_summer_wed_s2,val_default_summer_sun_s2,20261402,{},default
+val_default_summer_s3,summer,val_default_summer_wed_s3,val_default_summer_sun_s3,20261403,{},default
+val_default_summer_s4,summer,val_default_summer_wed_s4,val_default_summer_sun_s4,20261404,{},default

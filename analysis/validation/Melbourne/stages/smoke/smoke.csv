@@ -1,0 +1,2 @@
+run_id,seed,trips,scenarios,weighted,params
+smoke,1,200,"ROAD_DISTANCE,ANGULAR_CHANGE,REGION_DISTANCE,BARRIER_DISTANCE,LOCAL_LANDMARKS_DISTANCE",True,"{""salientNodesPercentile"": 0.9, ""perceptionErrorSD"": 0.1, ""regionNavActivationThreshold"": 500.0, ""distanceNodeLandmark"": 50.0, ""wayfindingEasinessThresholdRegionsCommunity"": 0.8, ""globalLandmarknessWeightDistanceCommunity"": 0.8, ""minRouteLength"": 800.0}"
