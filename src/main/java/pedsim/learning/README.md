@@ -151,3 +151,9 @@ Every field of `LearningPars` is settable as `--<field>=<value>`.
 
 `TODO.md` beside this file. The activity tier's, in `../activity/TODO.md`, apply as well:
 `LearningAgent` extends `ActivityAgent`, so personas and daily agendas apply here.
+
+## Calibration and validation
+
+The protocol for Barcelona - stages, outcomes, candidate targets and every change after scoring -
+is `CALIBRATION_VALIDATION.md` in this folder; its scripts are in `analysis/validation/Barcelona/`. Sources for the
+targets are in `references/learning/README.md`.
