@@ -56,19 +56,20 @@ public class LearningPars {
   public static double memoryThreshold = 0.5;
 
   /**
-   * The share of a walk's weight that does not fade. Menzemer et al. fit route-knowledge retention
-   * with an asymptote: a floor of 0.28 under a starting level of 0.88, a share of 0.32; the floor's
-   * 95% interval, 0.01-0.84, leaves the share not identified, and their task was one exposure in a
-   * building. 0 makes every walk fade to nothing. Only the first walk to reach a cell on a given
-   * day adds to this share.
+   * The share of a walk's weight that does not fade: 0.28 / 0.88, the asymptote over the starting
+   * level of Menzemer et al.'s power-law fit to route-direction accuracy (one VR exposure in a
+   * building, retested at 2, 6 or 12 weeks). Both are accuracies on choices among 2-4 directions,
+   * so the ratio is not a share of knowledge kept, and the asymptote's 95% interval, 0.01-0.84,
+   * does not identify it. 0 makes every walk fade to nothing. Only the first walk to reach a cell
+   * on a given day adds to this share.
    */
   public static double consolidatedShare = 0.32;
 
   /**
    * Half-life, in days, of the consolidated part of a cell's memory for an integrator; the other
    * groups lose it {@link #unintegratedFade} times as fast. 0 means it never fades. Our own
-   * assumption: Menzemer et al. follow retention for up to 12 months and see a floor, so what
-   * happens after that is not observed.
+   * assumption: Menzemer et al. observe retention up to 12 weeks, Kapaj et al. (2024) route
+   * directions kept two years after one walk; neither gives a rate for what is kept.
    */
   public static double consolidatedHalfLife = 365;
 
