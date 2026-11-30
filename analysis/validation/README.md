@@ -14,7 +14,7 @@ the rules fixed before scoring, and every change after - is in its module:
 
 | what | where | in git |
 |---|---|---|
-| observed data: download, preparation, licence | `Scripts/pedestrianValidation/<city>_<source>/`, beside this repository; copies on `gdsl1` | its code only, in its own private repository |
+| observed data: download, preparation, licence | `Scripts/PedSimCity-observed/<city>_<source>/`, beside this repository; copies on `gdsl1` | its code only, in its own private repository |
 | scoring, calibration, figures | `<City>/*.py` | yes |
 | what each stage ran: designs, sets, drivers, logs | `<City>/stages/<stage>/` | yes |
 | what each stage found: scores, effects, calibrated point, rule, tables | `<City>/results/<stage>/` | yes |

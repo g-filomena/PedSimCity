@@ -16,7 +16,7 @@ its numbers from `results/validation/` and `results/twins/`.
 
 ## Where the observed data comes from
 
-Not from here. Download and aggregation live in `Scripts/pedestrianValidation/torino_vodafone/`, outside this repo, along
+Not from here. Download and aggregation live in `Scripts/PedSimCity-observed/torino_vodafone/`, outside this repo, along
 with the credentials, the job definitions and the 125 days of daily CSVs. The interface between
 the two is one file, `data/torino_presence.gpkg`, copied in — so this folder needs neither API
 access nor a sibling path on disk.
@@ -32,7 +32,7 @@ extract_simulation.py   sim/edges.gpkg + sim/edge_volume.csv -> data/torino_simu
 unique_agents.py        sim/trips.csv                        -> agents_<band> in sim_cells
 sensitivity.py          both GeoPackages + the city network  -> sensitivity.csv, cell_exposure.csv
 animate_sim.py          both GeoPackages                     -> figures/torino_sim.mp4
-vfgrid.py, vfstyle.py   shared with Scripts/pedestrianValidation/torino_vodafone/ (copies, see above)
+vfgrid.py, vfstyle.py   shared with Scripts/PedSimCity-observed/torino_vodafone/ (copies, see above)
 
 sim/     the validated re-run of 3 Sep 2026: edges, per-edge-per-hour volumes, trips
 data/    torino_presence.gpkg (observed, copied in) and torino_simulation.gpkg (derived)
