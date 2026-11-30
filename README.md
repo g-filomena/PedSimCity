@@ -151,9 +151,7 @@ The `-website` launchers start a REST server on `http://localhost:8081` and open
 - **Turin after dark**: walking at night, street lighting and the gap between women and men -
   [pedsimcity.inclusivestreets.org](https://pedsimcity.inclusivestreets.org).
 
-The computational approach to *The Image of the City* behind the cognitive maps is in
-[Cities](https://doi.org/10.1016/j.cities.2019.01.006) (2019). The model is described following the
-ODD protocol in [`PedSimCity_ODD.pdf`](PedSimCity_ODD.pdf).
+The model is described following the ODD protocol in [`PedSimCity_ODD.pdf`](PedSimCity_ODD.pdf).
 
 ## Citing
 
