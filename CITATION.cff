@@ -22,21 +22,6 @@ keywords:
   - street lighting
 references:
   - type: article
-    title: "A computational approach to 'The Image of the City'"
-    authors:
-      - family-names: Filomena
-        given-names: Gabriele
-      - family-names: Verstegen
-        given-names: Judith A.
-      - family-names: Manley
-        given-names: Ed
-    journal: Cities
-    volume: 89
-    start: 14
-    end: 25
-    year: 2019
-    doi: 10.1016/j.cities.2019.01.006
-  - type: article
     title: "Perception of urban subdivisions in pedestrian movement simulation"
     authors:
       - family-names: Filomena
