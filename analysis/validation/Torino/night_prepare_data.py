@@ -2,6 +2,15 @@
 
     python night_prepare_data.py                          # the eight runs of the first seed
     python night_prepare_data.py --replicates s20261111 s20261112   # average them with the replicate seeds
+    python night_prepare_data.py --design design.csv --arm default --runs <folder>   # a stage's runs
+    python night_prepare_data.py --seasons <folder>       # the season files of a site bundle
+    python night_prepare_data.py --seasons <folder> --no-observed   # the same, for the street videos only
+
+With ``--design`` the runs are the design's rows of ``--arm`` (``run_id, season, day, seed``), read from
+``<runs>/<run_id>/data/edge_volume.csv``; every seed with both days is averaged. With ``--seasons`` they are
+``<season>.json`` as ``site_bundle.py`` writes them: the same counts, already weighted and summed over seeds.
+``--no-observed`` reads neither Vodafone nor the census and writes only what the videos of the street network
+need (no cells, no indicators).
 
 Writes data/night_cache.pkl (read by the other scripts) and, in figures/night/tables/, validation_indicators.csv,
 volumes_by_band_sex.csv and volumes_by_band_sex_all_seasons.csv.
@@ -15,6 +24,7 @@ from __future__ import annotations
 
 import argparse
 import pickle
+from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
@@ -55,32 +65,89 @@ def combined_volume(season: str, replicates: list[str]) -> tuple[pd.DataFrame, i
     return volume, n_seeds
 
 
+def design_volume(season: str, design: pd.DataFrame, runs: Path) -> tuple[pd.DataFrame, int]:
+    """Edge x hour crossings of the season's mean day from a stage's design, averaged over its seeds."""
+    weight = {"wed": WEEKDAY_WEIGHT, "sun": SUNDAY_WEIGHT}
+    rows = design[design.season == season]
+    per_seed = []
+    for _, seed_rows in rows.groupby("seed"):
+        if set(seed_rows.day) != set(weight):
+            continue
+        parts = []
+        for row in seed_rows.itertuples():
+            volume = pd.read_csv(runs / row.run_id / "data" / "edge_volume.csv")
+            volume[["vuln_count", "norm_count"]] *= weight[row.day]
+            parts.append(volume)
+        per_seed.append(pd.concat(parts).groupby(["edgeID", "hour"], as_index=False)[["vuln_count", "norm_count"]].sum())
+    if not per_seed:
+        raise SystemExit(f"no complete seed for {season} under {runs}")
+    volume = pd.concat(per_seed).groupby(["edgeID", "hour"], as_index=False)[["vuln_count", "norm_count"]].sum()
+    volume[["vuln_count", "norm_count"]] /= len(per_seed)
+    volume["band"] = volume.hour.map(HOUR_BAND)
+    return volume, len(per_seed)
+
+
+def season_file_volume(season: str, folder: Path) -> tuple[pd.DataFrame, int]:
+    """Edge x hour crossings from a site bundle's <season>.json, in the units combined_volume uses (a week
+    of the month's mean day: weekday x 5 + Sunday x 2), averaged over seeds."""
+    import json
+    data = json.loads((folder / f"{season}.json").read_text())
+    hours = data["hours"]
+    edges = np.repeat(np.asarray(data["edges"]), hours)
+    week = (WEEKDAY_WEIGHT + SUNDAY_WEIGHT) / data["dayJobs"]  # dayJobs = seeds x (5 + 2)
+    volume = pd.DataFrame({"edgeID": edges, "hour": np.tile(np.arange(hours), len(data["edges"])),
+                           "vuln_count": np.asarray(data["vulnerable"], dtype=float) * week,
+                           "norm_count": np.asarray(data["nonVulnerable"], dtype=float) * week})
+    volume = volume[(volume.vuln_count > 0) | (volume.norm_count > 0)].reset_index(drop=True)
+    volume["band"] = volume.hour.map(HOUR_BAND)
+    return volume, round(data["dayJobs"] / (WEEKDAY_WEIGHT + SUNDAY_WEIGHT))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--replicates", nargs="*", default=[], help="seed suffixes of replicate runs, e.g. s20261111")
+    parser.add_argument("--design", type=Path, help="a stage's design file; its rows of --arm are the runs")
+    parser.add_argument("--arm", default="default")
+    parser.add_argument("--runs", type=Path, default=RUNS, help=f"folder of the runs (default {RUNS})")
+    parser.add_argument("--seasons", type=Path, help="a site bundle's seasons/ folder; replaces the runs")
+    parser.add_argument("--no-observed", action="store_true", help="no Vodafone, census or cells: the street videos only")
     args = parser.parse_args()
+    design = None
+    if args.design:
+        design = pd.read_csv(args.design)
+        design = design[design.arm == args.arm]
     TABLES.mkdir(parents=True, exist_ok=True)
 
     edges = gpd.read_file(RESOURCES / f"{CITY}_edges.gpkg")[["edgeID", "geometry"]]
     edges["length_m"] = edges.length
-    grid = gpd.read_file(VODAFONE, layer="quadkeys_seasons")[["quadkey", "geometry"]]
-    assert edges.crs == grid.crs, (edges.crs, grid.crs)
-    pieces = gpd.overlay(edges, grid, how="intersection", keep_geom_type=True)
-    pieces["w"] = pieces.length / pieces.edgeID.map(edges.set_index("edgeID").length_m)
-    # a cell's simulated value is the metres walked in it, in units of the mean street (a crossing of a mean street counts 1), so that
-    # a cell of many short streets does not count a person once per street
-    pieces["wm"] = pieces.length / edges.length_m.mean()
-    street_m = pieces.groupby("quadkey").apply(lambda d: d.length.sum(), include_groups=False).reindex(grid.quadkey).fillna(0.0)
+    if args.no_observed:
+        grid = gpd.GeoDataFrame({"quadkey": []}, geometry=[], crs=edges.crs)
+        pieces = pd.DataFrame({"edgeID": pd.Series(dtype="int64"), "quadkey": pd.Series(dtype=object),
+                               "wm": pd.Series(dtype=float)})
+    else:
+        grid = gpd.read_file(VODAFONE, layer="quadkeys_seasons")[["quadkey", "geometry"]]
+        assert edges.crs == grid.crs, (edges.crs, grid.crs)
+        pieces = gpd.overlay(edges, grid, how="intersection", keep_geom_type=True)
+        pieces["w"] = pieces.length / pieces.edgeID.map(edges.set_index("edgeID").length_m)
+        # a cell's simulated value is the metres walked in it, in units of the mean street (a crossing of a mean street counts 1),
+        # so that a cell of many short streets does not count a person once per street
+        pieces["wm"] = pieces.length / edges.length_m.mean()
+        street_m = pieces.groupby("quadkey").apply(lambda d: d.length.sum(), include_groups=False).reindex(grid.quadkey).fillna(0.0)
 
-    census = gpd.read_file(CENSUS).to_crs(grid.crs)
-    census["zone_area"] = census.area
-    census_pieces = gpd.overlay(census[["residents", "zone_area", "geometry"]], grid, how="intersection", keep_geom_type=True)
-    census_pieces["share"] = census_pieces.residents * census_pieces.area / census_pieces.zone_area
-    residents = census_pieces.groupby("quadkey").share.sum().reindex(grid.quadkey).fillna(0.0)
+        census = gpd.read_file(CENSUS).to_crs(grid.crs)
+        census["zone_area"] = census.area
+        census_pieces = gpd.overlay(census[["residents", "zone_area", "geometry"]], grid, how="intersection", keep_geom_type=True)
+        census_pieces["share"] = census_pieces.residents * census_pieces.area / census_pieces.zone_area
+        residents = census_pieces.groupby("quadkey").share.sum().reindex(grid.quadkey).fillna(0.0)
 
     sim, seeds_used = {}, {}
     for season in SEASONS:
-        volume, seeds_used[season] = combined_volume(season, args.replicates)
+        if args.seasons:
+            volume, seeds_used[season] = season_file_volume(season, args.seasons)
+        elif design is not None:
+            volume, seeds_used[season] = design_volume(season, design, args.runs)
+        else:
+            volume, seeds_used[season] = combined_volume(season, args.replicates)
         out = {"volume": volume}
         for kind in ("vuln_count", "norm_count"):
             per_edge = volume.pivot_table(index="edgeID", columns="band", values=kind, aggfunc="sum", fill_value=0)
@@ -94,12 +161,20 @@ def main():
         sim[season] = out
         print(f"{season}: {seeds_used[season]} seed(s)")
 
+    women_share = sum(sim[s]["volume"].vuln_count.sum() for s in sim) / sum((sim[s]["volume"].vuln_count + sim[s]["volume"].norm_count).sum() for s in sim)
+    if args.no_observed:
+        cache = {"grid": grid, "edges": edges, "sim": sim, "seeds": seeds_used, "women_share_sim": float(women_share)}
+        CACHE.parent.mkdir(parents=True, exist_ok=True)
+        with open(CACHE, "wb") as handle:
+            pickle.dump(cache, handle)
+        print(f"share of women: simulated {women_share:.1%}; wrote {CACHE} (no observed data)")
+        return
+
     observed_long = gpd.read_file(VODAFONE, layer="quadkeys_long")
     obs = {s: observed_long[observed_long.season == s].drop(columns="geometry").set_index("quadkey").reindex(grid.quadkey) for s in SEASONS}
 
     cache = {"grid": grid, "edges": edges, "pieces": pieces, "street_m": street_m, "residents": residents, "sim": sim,
              "obs": obs, "seeds": seeds_used}
-    women_share = sum(sim[s]["volume"].vuln_count.sum() for s in sim) / sum((sim[s]["volume"].vuln_count + sim[s]["volume"].norm_count).sum() for s in sim)
     obs_f = sum(np.nansum(obs[s][[f"passF_{b}" for b in BAND_KEYS]].to_numpy()) for s in obs)
     obs_m = sum(np.nansum(obs[s][[f"passM_{b}" for b in BAND_KEYS]].to_numpy()) for s in obs)
     cache["women_share_sim"], cache["women_share_obs"] = float(women_share), float(obs_f / (obs_f + obs_m))
@@ -150,6 +225,7 @@ def main():
         whole[f"{side}_pct_women"] = 100 * whole[f"{side}_women"] / (whole[f"{side}_women"] + whole[f"{side}_men"])
     whole.to_csv(TABLES / "volumes_by_band_sex_all_seasons.csv")
 
+    CACHE.parent.mkdir(parents=True, exist_ok=True)
     with open(CACHE, "wb") as handle:
         pickle.dump(cache, handle)
     print("wrote", CACHE)

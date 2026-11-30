@@ -35,15 +35,17 @@ from vfgrid import BANDS, city_boundary  # noqa: E402,F401
 from vfstyle import FIG_H, FIG_W, FPS  # noqa: E402,F401
 
 # ---------------------------------------------------------------------------------------------- paths
-CITY = "Torino_sidewalks"                           # the network the validation runs were made on
+CITY = os.environ.get("NIGHT_CITY") or "Torino_sidewalks"   # the network the validation runs were made on
 RESOURCES = REPO / "src" / "main" / "resources" / CITY
 RUNS = REPO / "outputs" / "PedSimCityNight"         # val_<month>_<wed|sun>[_s<seed>]/data/edge_volume.csv
 VODAFONE = HERE / "data" / "torino_presence.gpkg"
 CENSUS = REPO / "src" / "main" / "resources" / "Torino" / "Torino_censusData.gpkg"
 DEM = REPO / "inputData" / "Torino" / "Torino_DEM.tif"
-OUT = HERE / "figures" / "night"
+# $NIGHT_FIGURES and $NIGHT_CACHE send the figures and the cache elsewhere, so one set of runs (the
+# results site's, say) can be drawn without overwriting another's.
+OUT = Path(os.environ.get("NIGHT_FIGURES") or HERE / "figures" / "night")
 VIDEOS, IMAGES, TABLES = OUT / "videos", OUT / "images", OUT / "tables"
-CACHE = HERE / "data" / "night_cache.pkl"
+CACHE = Path(os.environ.get("NIGHT_CACHE") or HERE / "data" / "night_cache.pkl")
 
 
 def video_path(name: str) -> Path:
@@ -87,6 +89,9 @@ STREET = "#3a3a3a"      # the street network under a coloured layer
 FONT = "Bahnschrift"    # a condensed face that stays readable in white on black
 FONT_SCALE = 1.35       # every font size in the scripts goes through fs()
 
+if os.environ.get("NIGHT_FONT_FILE"):  # a font file to draw with instead, the same on every machine
+    font_manager.fontManager.addfont(os.environ["NIGHT_FONT_FILE"])
+    FONT = font_manager.FontProperties(fname=os.environ["NIGHT_FONT_FILE"]).get_name()
 try:
     font_manager.findfont(FONT, fallback_to_default=False)
 except ValueError:

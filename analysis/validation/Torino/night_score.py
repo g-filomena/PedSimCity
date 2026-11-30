@@ -13,6 +13,10 @@ alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDAT
     python night_score.py prepare --resources <.../resources/Torino_sidewalks> --vodafone torino_presence.gpkg \\
         --cuebiq <torino_cuebiq/data> --out geometry.pkl
     python night_score.py score geometry.pkl --runs <outputs/PedSimCityNight> --sets sets.csv --out scores.csv
+    python night_score.py baseline geometry.pkl --out baseline.csv
+
+``baseline`` scores the yardstick no run is needed for: walking spread over the cells in proportion to their
+metres of street, M1 per season and band (``rho_street_<band>``, ``mis_street_<band>``).
 
 `sets.csv` has the columns set_id, season, wed, sun (sun may be empty) and any design columns, which
 are copied to the output.
@@ -239,6 +243,24 @@ def score(geometry: Path, runs: Path, sets: Path, out: Path) -> None:
     pd.DataFrame(rows).to_csv(out, index=False)
 
 
+def baseline(geometry: Path, out: Path) -> None:
+    """M1 for walking in proportion to street length: what a model must beat to know more than the network."""
+    with open(geometry, "rb") as handle:
+        geo = pickle.load(handle)
+    cells = geo["street_m"][geo["street_m"] > 0].index
+    street = geo["street_m"].reindex(cells)
+    rows = []
+    for season, obs in sorted(geo["obs"].items()):
+        row = {"season": season}
+        for band in BAND_KEYS:
+            o = obs.reindex(cells)[f"passing_{band}"]
+            row[f"rho_street_{band}"] = rho(street, o)
+            row[f"mis_street_{band}"] = misallocated(street[o.notna()], o.dropna())
+        rows.append(row)
+    pd.DataFrame(rows).to_csv(out, index=False)
+    print(f"street-length baseline for {len(rows)} seasons -> {out}")
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -252,9 +274,14 @@ def main(argv=None) -> None:
     s.add_argument("--runs", type=Path, required=True)
     s.add_argument("--sets", type=Path, required=True)
     s.add_argument("--out", type=Path, required=True)
+    b = sub.add_parser("baseline")
+    b.add_argument("geometry", type=Path)
+    b.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.cmd == "prepare":
         prepare(args.resources, args.vodafone, args.cuebiq, args.out)
+    elif args.cmd == "baseline":
+        baseline(args.geometry, args.out)
     else:
         score(args.geometry, args.runs, args.sets, args.out)
 
