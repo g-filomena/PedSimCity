@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Only the vendored MASON jar is needed to build; the city data stays out of CI
       # so a run does not spend the LFS bandwidth quota.
