@@ -488,9 +488,12 @@
           <select id="cityName">
             <option value="Torino">Torino (Default)</option>
             <option value="Torino_simplified">Torino Simplified (Fast)</option>
+            <option value="Liverpool">Liverpool City Region</option>
+            <option value="Busan">Busan (provisional data)</option>
             <option value="Muenster">Muenster</option>
             <option value="TorinoCentre">TorinoCentre</option>
           </select>
+          <p id="cityDataNote" style="font-size: 0.85em; margin-top: 0.5em;"></p>
         </div>
 
         <div class="form-row">
@@ -500,7 +503,7 @@
           </div>
           <div class="form-group">
             <label class="field-label" for="percentage">Agent Fraction</label>
-            <input type="number" id="percentage" value="0.01" step="0.005" min="0.001"/>
+            <input type="number" id="percentage" value="0.01" step="0.0001" min="0.000001"/>
           </div>
         </div>
 
@@ -722,7 +725,20 @@
         popEl.disabled = false; // leave editable if the server is unreachable
       }
     }
-    cityEl.addEventListener('change', updatePopulationField);
+    cityEl.addEventListener('change', () => {
+      const note = document.getElementById('cityDataNote');
+      note.textContent = cityEl.value === 'Busan'
+        ? 'Busan is a provisional pilot. Lighting, walking access, population and destinations are incomplete.'
+        : cityEl.value === 'Liverpool'
+          ? 'Liverpool covers the six City Region authorities. Lighting and travel behaviour are provisional.' : '';
+      if (cityEl.value === 'Liverpool') {
+        document.getElementById('percentage').value = '0.00002';
+      } else if (cityEl.value === 'Busan') {
+        popEl.value = '1000';
+        document.getElementById('percentage').value = '0.01';
+      }
+      updatePopulationField();
+    });
     updatePopulationField();
 
     async function startSimulation() {
