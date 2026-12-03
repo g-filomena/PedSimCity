@@ -162,6 +162,9 @@ server.properties
 # -------------------------------------------------------------------
 
 /inputData/
+# Liverpool lighting inputs are kept locally and are not published.
+/src/main/resources/Liverpool/Liverpool_edges_illuminated_continuous.gpkg
+/src/main/resources/Liverpool/Liverpool_directional_lighting_lookup.csv
 *.shp
 *.shx
 *.dbf
