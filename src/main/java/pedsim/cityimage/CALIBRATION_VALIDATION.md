@@ -74,6 +74,85 @@ they are routed; that is why OD weighting is varied and reported, not fitted.
 
 ## Changes after scoring began
 
+**4 Dec 2026, Validation scored.** `cityimage_validation.py` applies the rule of *Measures* to the
+Validation scores (`results/validation/validation_paired.csv`, `validation_verdicts.csv`; 10,000
+bootstrap resamples over seeds). Same seed means same trips: the origin-destination lists of
+`ROAD_DISTANCE`, of each model at its defaults, at the point calibrated on all blocks and at a
+fold's point were checked identical on seeds 201, 208 and 220 (8,000 trips each). Paired tau-b
+difference against `ROAD_DISTANCE`, calibration target (2025 weekday 07-19), 95% interval:
+
+| model | arm | overall | block 0 | block 1 | block 2 | block 3 | rule |
+|---|---|---|---|---|---|---|---|
+| `LOCAL_LANDMARKS_DISTANCE` | default | +0.060 (0.053, 0.069) | +0.084 | +0.049 | +0.050 | +0.014 (-0.006, 0.033) | met |
+| | calibrated | +0.065 (0.054, 0.077) | +0.011 (n.s.) | +0.011 (n.s.) | +0.047 | -0.001 (n.s.) | not met |
+| `LOCAL_LANDMARKS_ANGULAR` | default | +0.043 (0.033, 0.054) | +0.065 | +0.323 | +0.033 | **-0.097** | met |
+| | calibrated | +0.071 (0.061, 0.081) | +0.062 | +0.370 | +0.008 (n.s.) | **-0.055** | not met |
+
+Default blocks over 20 seeds; calibrated blocks are each fold's point on the block it held out, over
+5 seeds. Tau-b of `ROAD_DISTANCE` overall 0.298.
+
+- *At their defaults both local-landmark models beat the shortest path*, overall and in three of four
+  blocks, on the 2025 and 2026 weekday 07-19 targets and the 2025 weekday all-day one (2026
+  all-day: two blocks). On Saturday and Sunday both are better overall by 0.004-0.029 but beat it in
+  at most two blocks, so the rule is not met there.
+- *Calibration raises the overall score and does not transfer across blocks.* Overall the calibrated
+  points gain 0.005 (distance) and 0.028 (angular) over the defaults; held out, they beat the
+  shortest path in one and two blocks. The distance model's only parameter, `perceptionErrorSD`,
+  ranges from 0.04 to 0.30 across folds: each block prefers its own value. Proposed, not yet decided: report
+  the models at their defaults, and the calibrated points as a sensitivity case.
+- *The angular model's advantage is one block.* Block 1 (+0.32) carries it; in block 3 it is worse
+  than the shortest path at every arm. The distance model is more even (+0.01 to +0.08).
+- The held-out arm has 5 seeds against 20, so its intervals are wider; the point estimates fall as
+  well (distance block 0: +0.084 at defaults, +0.011 held out), so lower power is not the whole
+  difference.
+
+**4 Dec 2026, exploratory, after Validation: a population that mixes models.** Volumes add over
+trips, so a population in which a share of trips follows each scenario walks the weighted sum of
+the scenarios' volumes on the same trips. `cityimage_mixture.py` mixes the 14 scenarios of the
+VISTA Comparison runs (`elem_w_s1-10_L`, floor-area OD, defaults; `DISTANT_LANDMARKS` left out) and
+scores the mixture by the rule above, against the 2025 weekday 07-19 target
+(`analysis/validation/Melbourne/results/mixture/`). Those runs informed the choice of the two
+calibrated models, so this is not a Validation result.
+
+- *Muenster's survey, transferred unchanged.* The POPULATION row of `Muenster_clusters.csv`, drawn
+  per agent as the empirical module draws a model: shortest path 26%, angular 16%, local landmarks
+  26% (distance 14, angular 12), the other element scenarios 32%. 12.7% of agents draw a combination
+  cityImage has no scenario for (regions with landmarks, barriers with distant landmarks); they are
+  left out. Against the shortest path: **+0.023 overall** (0.016 to 0.030), +0.059 and +0.091 in
+  blocks 0 and 1, -0.020 in block 2, n.s. in block 3. **Rule not met**, and a third of the gain of
+  `LOCAL_LANDMARKS_DISTANCE` alone on the same runs (+0.067). The survey's mix of models dilutes the one model Melbourne's
+  counters favour.
+- *The mixture fitted to Melbourne.* Weights on the simplex maximising tau-b on three blocks over
+  seeds 1-5, scored on the fourth over seeds 6-10 (overall: fitted on every block). Fitted on every
+  block, it is 76% `LOCAL_LANDMARKS_DISTANCE` and 21% `LOCAL_LANDMARKS_ANGULAR`: +0.086 overall,
+  against +0.061 for the single scenario chosen the same way. Held out it beats the shortest path in
+  blocks 0 and 2, is n.s. in block 1, and loses in block 3 (-0.116): fitted without block 3 it is
+  `LOCAL_LANDMARKS_ANGULAR` alone, carried by block 1. **Rule not met**; mixing adds nothing held out over
+  choosing one model (each block within 0.025 of the single, every interval overlapping).
+- What it says: what Melbourne's counters recover is local landmarks, under both heuristics. The
+  survey's shares are not identified from counts; at most the share of the two local-landmark
+  models is. Blocks 1 and 3 disagree on the heuristic (angular +0.35 and -0.11 at defaults), as in
+  Validation.
+- *Regions and barriers, on the same runs.* They move routes: relative to the shortest path they
+  redistribute 18-40% of volume (half the absolute difference of edge shares; Spearman over edges
+  0.66-0.86), against 21% for `LOCAL_LANDMARKS_DISTANCE`. They fit the counters worse. Tau-b
+  against the shortest path, 10 seeds (* interval excludes zero):
+
+  | scenario | overall | block 0 | block 1 | block 2 | block 3 |
+  |---|---|---|---|---|---|
+  | `REGION_DISTANCE` | -0.047* | -0.030 | -0.047 | -0.040* | -0.056* |
+  | `REGION_ANGULAR` | -0.010 | +0.041* | +0.157* | +0.034* | -0.112* |
+  | `BARRIER_DISTANCE` | -0.103* | +0.061* | -0.173* | -0.256* | -0.029* |
+  | `BARRIER_ANGULAR` | -0.071* | -0.055* | +0.330* | -0.068* | -0.237* |
+  | `REGION_BARRIER_DISTANCE` | -0.119* | +0.003 | -0.124* | -0.294* | -0.093* |
+  | `REGION_BARRIER_ANGULAR` | -0.064* | -0.013 | +0.225* | -0.069* | -0.180* |
+  | `ANGULAR_CHANGE` | -0.027* | -0.011 | +0.293* | -0.020* | -0.232* |
+
+  Every distance variant loses overall. The angular variants follow `ANGULAR_CHANGE`'s profile,
+  gaining in block 1 and losing in block 3, so that pattern is the heuristic's, not the element's.
+  The fitted mixture gives them about zero weight. This holds at their defaults only: neither was
+  calibrated.
+
 **26 Nov 2026, before any Calibration run: what Calibration calibrates, and the re-run before it.** Local-Landmark Sensitivity ended on
 25 Nov. Its effects as mu* x 2/3 over the VISTA Comparison seed SD of tau-b (floor-area OD, 10 seeds):
 
