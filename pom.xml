@@ -184,19 +184,19 @@
 		<dependency>
 			<groupId>tools.jackson.core</groupId>
 			<artifactId>jackson-databind</artifactId>
-			<version>3.2.4</version>
+			<version>3.3.0</version>
 		</dependency>
 		
 		<dependency>
 			<groupId>tools.jackson.core</groupId>
 			<artifactId>jackson-core</artifactId>
-			<version>3.2.4</version>
+			<version>3.3.0</version>
 		</dependency>
 		
 		<dependency>
 			<groupId>com.fasterxml.jackson.core</groupId>
 			<artifactId>jackson-annotations</artifactId>
-			<version>2.22</version>
+			<version>2.23</version>
 		</dependency>
 		<!-- Tests. JUnit 5; the slow end-to-end checks carry @Tag("slow") and are
 		     excluded from `mvn test` by default (run them with -Pslow-tests). -->
