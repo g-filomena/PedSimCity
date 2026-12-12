@@ -1,0 +1,21 @@
+segments: 237; on the network (95% within 50 m): 174; matched: 142; kept (p90 off-route <= 30 m, shortest >= 200 m): 83
+kept by light: light 64 segments from 33 traces, dark 19 segments from 10 traces
+
+dark: excess total 0.097, median 0.000, walked = shortest (within 0.5%) 0.63
+  mean overlap with the walked route: shortest 0.698, angular 0.678, night_v 0.687, night_nv 0.712
+  closest route (ties to the first listed): shortest 13, angular 4, night_v 2, night_nv 0
+  walked vs shortest, share under 10 lx: 0.026 vs 0.026; under 5 lx: 0.000 vs 0.001; park or water: 0.000 vs 0.005
+light: excess total 0.060, median 0.000, walked = shortest (within 0.5%) 0.70
+  mean overlap with the walked route: shortest 0.750, angular 0.622, night_v 0.710, night_nv 0.738
+  closest route (ties to the first listed): shortest 52, angular 8, night_v 2, night_nv 2
+  walked vs shortest, share under 10 lx: 0.322 vs 0.319; under 5 lx: 0.245 vs 0.248; park or water: 0.205 vs 0.214
+
+dark minus light, bootstrap over traces (95%):
+  excess: light 0.038, dark 0.046, difference +0.008 [-0.046, +0.088]
+  overlap_shortest: light 0.750, dark 0.698, difference -0.052 [-0.194, +0.128]
+  overlap_angular: light 0.622, dark 0.678, difference +0.056 [-0.147, +0.315]
+  overlap_night_v: light 0.710, dark 0.687, difference -0.023 [-0.199, +0.175]
+  overlap_night_nv: light 0.738, dark 0.712, difference -0.026 [-0.173, +0.150]
+  gain_under10: light -0.003, dark 0.000, difference +0.003 [-0.008, +0.016]
+  gain_under5: light 0.004, dark 0.001, difference -0.002 [-0.022, +0.014]
+  gain_parkwater: light 0.009, dark 0.005, difference -0.003 [-0.031, +0.026]
