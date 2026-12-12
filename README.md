@@ -151,7 +151,8 @@ The `-website` launchers start a REST server on `http://localhost:8081` and open
 - **Turin after dark**: walking at night, street lighting and the gap between women and men -
   [pedsimcity.inclusivestreets.org](https://pedsimcity.inclusivestreets.org).
 
-The model is described following the ODD protocol in [`PedSimCity_ODD.pdf`](PedSimCity_ODD.pdf).
+The model is described following the ODD protocol in [`docs/odd/`](docs/odd/): a complete ODD for
+the core and a delta-ODD for each module, as Markdown and PDF.
 
 ## Citing
 
