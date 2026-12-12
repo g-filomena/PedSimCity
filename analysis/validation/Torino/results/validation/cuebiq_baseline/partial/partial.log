@@ -1,0 +1,42 @@
+ERROR 1: PROJ: proj_create_from_database: Open of /mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/share/proj failed
+val_default_winter_s0: done
+val_default_winter_s1: done
+val_default_winter_s2: done
+val_default_winter_s3: done
+val_default_winter_s4: done
+val_default_summer_s0: done
+val_default_summer_s1: done
+val_default_summer_s2: done
+val_default_summer_s3: done
+val_default_summer_s4: done
+val_default_spring_s0: done
+val_default_spring_s1: done
+val_default_spring_s2: done
+val_default_spring_s3: done
+val_default_spring_s4: done
+val_calibrated_winter_s0: done
+val_calibrated_winter_s1: done
+val_calibrated_winter_s2: done
+val_calibrated_winter_s3: done
+val_calibrated_winter_s4: done
+val_calibrated_spring_s0: done
+val_calibrated_spring_s1: done
+val_calibrated_spring_s2: done
+val_calibrated_spring_s3: done
+val_calibrated_spring_s4: done
+val_calibrated_summer_s0: done
+val_calibrated_summer_s1: done
+val_calibrated_summer_s2: done
+val_calibrated_summer_s3: done
+val_calibrated_summer_s4: done
+plain rho against scores.csv: largest difference 1.11e-16
+season           arm  rho_day  rho_night  rho_partial_day  rho_partial_night
+spring    calibrated    0.937      0.895            0.333              0.224
+spring       default    0.938      0.891            0.338              0.240
+summer    calibrated    0.941      0.893            0.384              0.292
+summer       default    0.942      0.887            0.386              0.294
+winter    calibrated    0.941      0.894            0.373              0.230
+winter       default    0.942      0.886            0.377              0.227
+spring street length    0.878      0.876            0.314              0.242
+summer street length    0.883      0.884            0.360              0.309
+winter street length    0.883      0.874            0.347              0.228

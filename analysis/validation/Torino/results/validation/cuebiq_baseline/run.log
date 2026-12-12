@@ -1,0 +1,20 @@
+ERROR 1: PROJ: proj_create_from_database: Open of /mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/share/proj failed
+season reference  rho_day  rho_night
+spring employees    0.900      0.846
+spring residents    0.911      0.945
+spring    street    0.878      0.876
+summer employees    0.905      0.853
+summer residents    0.908      0.939
+summer    street    0.883      0.884
+winter employees    0.903      0.845
+winter residents    0.911      0.942
+winter    street    0.883      0.874
+season        arm  cuebiq_rho_day  cuebiq_rho_night  cuebiq_rho_day_sd  cuebiq_rho_night_sd
+autumn calibrated             NaN               NaN                NaN                  NaN
+autumn    default             NaN               NaN                NaN                  NaN
+spring calibrated           0.937             0.895              0.001                0.003
+spring    default           0.938             0.891              0.001                0.006
+summer calibrated           0.941             0.893              0.001                0.008
+summer    default           0.942             0.887              0.001                0.008
+winter calibrated           0.941             0.894              0.001                0.003
+winter    default           0.942             0.886              0.001                0.009

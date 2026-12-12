@@ -1,0 +1,26 @@
+season                      check               measure  default  calibrated  worse_by  limit  holds
+winter not worse than the default            C rho, day   0.9419      0.9407    0.0012 0.0010  False
+winter not worse than the default          C rho, night   0.8860      0.8936   -0.0076 0.0090   True
+summer not worse than the default            C rho, day   0.9415      0.9407    0.0009 0.0013   True
+summer not worse than the default          C rho, night   0.8875      0.8927   -0.0053 0.0076   True
+spring not worse than the default           M1 rho, day   0.7689      0.7708   -0.0019 0.0017   True
+spring not worse than the default         M1 rho, night   0.7145      0.7186   -0.0041 0.0040   True
+spring not worse than the default       M2 rho, diurnal   0.8000      0.8167   -0.0167 0.0373   True
+spring not worse than the default            M3 |error|   0.0117      0.0084   -0.0033 0.0017   True
+spring not worse than the default   M4 |log error|, day   0.2256      0.1935   -0.0321 0.0109   True
+spring not worse than the default M4 |log error|, night   0.0520      0.1032    0.0512 0.0208  False
+spring not worse than the default            C rho, day   0.9377      0.9365    0.0012 0.0009  False
+spring not worse than the default          C rho, night   0.8910      0.8953   -0.0043 0.0064   True
+spring             implausibility     M3 women's change      NaN         NaN    1.5808 3.0000   True
+spring             implausibility        M4 centre, day      NaN         NaN    1.9219 3.0000   True
+spring             implausibility      M4 centre, night      NaN         NaN    0.9984 3.0000   True
+autumn not worse than the default           M1 rho, day   0.7656      0.7677   -0.0021 0.0013   True
+autumn not worse than the default         M1 rho, night   0.7134      0.7167   -0.0033 0.0088   True
+autumn not worse than the default       M2 rho, diurnal   0.8000      0.8533   -0.0533 0.0000   True
+autumn not worse than the default            M3 |error|   0.0150      0.0192    0.0041 0.0009  False
+autumn not worse than the default   M4 |log error|, day   0.2012      0.1585   -0.0427 0.0121   True
+autumn not worse than the default M4 |log error|, night   0.0892      0.2044    0.1152 0.0275  False
+autumn             implausibility     M3 women's change      NaN         NaN    3.9001 3.0000  False
+autumn             implausibility        M4 centre, day      NaN         NaN    1.5746 3.0000   True
+autumn             implausibility      M4 centre, night      NaN         NaN    1.9764 3.0000   True
+holds: 18 of 24 checks -> the rule is not met
