@@ -394,3 +394,151 @@ the 16 arms' 80, shared streams, plus the smoke run) and `twins_superseded` (Val
 streams). Each keeps a model's `outputs/` layout, so `night_score.py --runs
 raw/<stage>/PedSimCityNight` scores as before (`raw/README.txt`). The twin check's raw runs were
 deleted after its result was kept in `twin_check/result.txt`.
+
+**1 Dec 2026, Validation's runs scored against pedestrian estimates (a check on the target, added after
+scoring).** Passing presence counts every mode. The 80 Validation runs were scored again with the
+observed total replaced by the three estimates of `torino_vodafone/pedestrians_roads.py` (20 Oct,
+OSM road classes; no traffic counts): `ped_high` removes the metro, rail and tram alignments and
+car-only roads, `ped_mid` also the car-only rate on primary and secondary roads, `ped_low` every road
+term. They keep 87%, 83% and 49% of the presence, and set 6%, 11% and 46% of the cell-band values
+with presence to zero. There is no estimate by sex. Calibration was not repeated: its targets and the
+calibrated point are those of the raw presence. Script `night_pedestrian_target.py`, results
+`results/validation/pedestrian_target/`; the unchanged target reproduces `results/validation/scores.csv`
+exactly (40 sets, 68 columns).
+
+Centre ratio, observed as raw / high / mid / low, and simulated by the default model:
+
+| season | observed, day | simulated, day | observed, night | simulated, night |
+|---|---|---|---|---|
+| winter | 5.65 / 5.57 / 6.04 / 8.31 | 6.69 | 4.76 / 4.54 / 4.76 / 6.52 | 4.58 |
+| summer | 5.18 / 5.16 / 5.49 / 7.50 | 6.86 | 5.38 / 5.23 / 5.41 / 7.82 | 4.69 |
+| spring | 5.65 / 5.53 / 5.92 / 8.14 | 7.08 | 5.07 / 4.84 / 5.04 / 6.73 | 4.82 |
+| autumn | 5.73 / 5.67 / 6.16 / 8.21 | 7.01 | 5.20 / 5.07 / 5.34 / 7.07 | 4.76 |
+
+M1, default model, range over the four seasons, beside walking in proportion to street length:
+
+| target | rho day | street length, day | rho night | street length, night |
+|---|---|---|---|---|
+| raw | 0.76-0.77 | 0.61-0.62 | 0.71 | 0.60-0.61 |
+| high | 0.66-0.68 | 0.54-0.55 | 0.61-0.63 | 0.53-0.54 |
+| mid | 0.61-0.64 | 0.49-0.51 | 0.58-0.62 | 0.50-0.52 |
+| low | 0.35-0.37 | 0.24-0.27 | 0.28-0.31 | 0.23-0.25 |
+
+- *The daytime excess in the centre depends on the target.* It stands against the raw and the high
+  estimate, is smaller against the central one (0.7-1.4 above the observed) and reverses against the
+  low one, where the model concentrates too little. By night the model is close to the raw, high and
+  central values and far below the low one.
+- *M1 falls under every estimate*, and so does the street-length yardstick; the model stays above it
+  by 0.09-0.16 by day and 0.04-0.11 by night. The runs cannot separate how much of the fall is the
+  model resembling all-mode presence and how much the noise the subtraction adds.
+- *The rule is not met under any target*: 18, 18 and 14 of 24 checks (high, mid, low), 18 on the
+  raw. The Cuebiq and women's-change failures do not depend on the target.
+
+The raw presence stays the target of the series.
+
+**2 Dec 2026, four analyses after Validation.** None changes a stage, a target or the calibrated
+point; they are exploratory and are reported as such.
+
+*Cuebiq beside static references.* Cuebiq's filter keeps pings under 8 km/h with no lower bound,
+so a phone that does not move passes: it counts non-vehicle presence, not walking, and the export is
+final. Spearman's rho per hour against geohash6 tiles, mean over day (06-20) and night (20-06)
+hours, the three Cuebiq months: residents (census, area-weighted) 0.91 / 0.94, employees (ISTAT
+2011) 0.90 / 0.85, street length 0.88 / 0.88; the default model 0.94 / 0.89 (seed SD under 0.01).
+The residents' rho peaks at night, the employees' in the morning. With the ranks of residents and
+employees partialled out, the model keeps 0.34-0.39 by day and 0.22-0.29 by night, street length
+0.31-0.36 and 0.23-0.31: about 0.03 more than street length by day and nothing by night. Cuebiq is
+reported as a description beside these references, not as validation of where people walk. Scripts
+`night_cuebiq_baseline.py`, `night_cuebiq_partial.py` (the plain rho reproduces the scored C to
+1e-16); results `results/validation/cuebiq_baseline/`.
+
+*History matching on the night targets alone.* Calibration's emulators, refitted as
+`night_calibrate.py` fits them, matched on M3 and M4 at night only, the day ratio left out
+(`night_calibrate_night.py`, `results/calibration/night_only/`). With all four factors free, or with
+`distanceWeight` and `walkShareHalfDistance` at their defaults, 8.2% of the space is not ruled out;
+at the defaults the empty-street ranges are weight 0.20-3.87 and ratio 0.03-0.48. No point brings
+summer M3 near the observed (emulated -1.1 to -1.2 points at every point, observed -2.7) while
+winter M3 is close. A night-only calibration would not have helped: the conflict is M3's seasonal
+amplitude, through the empty-street term.
+
+*OpenStreetMap's public GPS traces.* `PedSimCity-observed/torino_osm_tracks/`: every trackpoint in
+Turin's bounding box (459 pages, 2.3 M points, 19% with timestamps), cut into walking segments
+(2-7 km/h). 238 segments without suspect timestamps, 199 by day and 38 after dark from 17 traces,
+2009-2026. Matched to the network as Barcelona's Larroya tracks (`osm_routes.py`,
+`results/validation/osm_routes/`), 83 are kept, 19 after dark from 10 traces. The walked route is
+the shortest within 0.5% on 70% (day) and 63% (dark) of them, and after dark it is no less dim
+than the shortest route between the same ends (2.6% of metres under 10 lx on both). Too few to test
+any night parameter, and mappers rather than Turin's walkers; not used.
+
+*What Vodafone can identify, and its week-to-week noise.* Two cell measures were added, splitting
+each season's observed cells with street into thirds by the length-weighted lux of their streets:
+the women's change after dark in the dimmest third minus that in the brightest (`lux_women`), and
+the same difference of ln(night / day presence) (`lux_total`). The observed measures were computed
+per full week from the daily tables, a suppressed count (`*`, 1-14) taken as 7.5. Each Morris
+factor's effect per step (mu* x 2/3) was read against the seed SD (Variability, 20%) and the observed
+week-to-week SD (`night_identifiability.py`, `results/validation/identifiability/`; the runs are those
+in `raw/`).
+- The empty-street weight and ratio move M3 by 7-8 seed SDs and M4 at night by up to 4.7;
+  `distanceWeight` and `walkShareHalfDistance` move M4. Darkness reaches 2.0 seed SDs on `lux_total`
+  and nothing else; enclosure 1.7 there; parks and water, reassurance lux and every ratio stay at or
+  under 1.4 on every measure; no factor moves `lux_women` beyond noise.
+- What the data show in these measures is where people are, not which streets they take. Dim cells
+  are mostly residential: there the women's share falls 1.9-2.8 points less after dark than in the
+  brightest third (week SD 0.3-1.1), which the model does not reproduce (about 0). On `lux_total` the
+  seasons run the other way from the model (observed winter 0.099, summer 0.038; default 0.029 and
+  0.103), and raising the darkness weight lowers it, so winter would want less weight and summer
+  more: the same seasonal conflict as M3.
+- Week-to-week SD of the observed measures: M3 0.3-0.5 points, M4 0.35-0.6 (about 10% of the value).
+  The SD of a month's mean is about half that, inside the 10% discrepancy for M4 and close to it for
+  M3. In winter the centre ratio rises from 4.5 to 5.8 between mid-January and early February, so the
+  weeks of a window are not exchangeable.
+
+The night route parameters are therefore not identified by Vodafone at the cell scale; only the
+empty-street term and the activity parameters are. Holding out weeks inside the calibration months was considered and not adopted: the
+model simulates one mean day per month, so it predicts the same value for every week, and the held-out
+seasons are the test that found the seasonal failure.
+
+**4 Dec 2026: the reference model is the calibrated point.** The paper reports the model with the
+empty-street weight at 0.51 and ratio at 0.36 from Calibration, the other parameters at their
+defaults, and states the seasonal Validation misfit (18 of 24 checks) as a limitation. The default
+(1.0 / 0.5) becomes a variant. This replaces the decision of 27 Nov to report the default model. The
+reason: of the night route terms, Vodafone identifies only the empty-street term, and no source sets
+its default.
+
+**4 Dec 2026, the vehicles in the target measured with 5T (a check on the target, added after
+scoring).** `torino_vodafone/pedestrians_5t.py` (observed-data repository) replaces the road-class
+bracket of 1 Dec with traffic measured by 5T. 20 of 5T's sensors lie on Turin's arterials (16 primary,
+4 secondary; 46 days, 20 Oct-4 Dec 2026, `torino_5t/fdt_table.py`). They give flow and speed per
+band. Per season, passing presence is fitted as a pedestrian intensity per band on every walkable
+metre plus one coefficient on the arterial vehicle-hours, with car-only roads and transit as before.
+What separates the two terms is the shape of the day. The profile is from autumn 2026 and is
+applied to all four windows; only its shape enters, since the coefficient is fitted per season.
+
+- *Arterial traffic is 1-5% of passing presence* (winter and autumn 2.5-4.8%, summer 1.0-2.5%). The
+  fit puts no pedestrians on primary roads beyond their sidewalks' footways, so this is the largest
+  share the shape allows. With car-only roads and transit the estimate keeps 79-88% of presence:
+  between `ped_mid` (83%) and `ped_high` (87%). **`ped_low` (49%) is ruled out**: it removes about
+  ten times the traffic 5T measures.
+- *Centre ratio*: by day the estimate is between `ped_high` and `ped_mid`, 6-7% above the raw presence
+  (on the Vodafone grid, 6.2-6.9 against 5.8-6.5 raw); by night within 2%. The model's daytime
+  excess in the centre therefore shrinks by about a third against this target and does not reverse.
+- *Women's change after dark*: removing the vehicles deepens the observed fall, to -3.1 to -3.9
+  points with half the vehicle occupants women, -3.6 to -4.5 with 35% (raw -2.6 to -3.3). No source
+  sets that share. The seasonal spread stays as wide (about 0.9 points), so traffic does not explain
+  the seasonal M3 misfit.
+- The fit's R2 is 0.30-0.32 per season, against 0.26-0.32 per season and band for the road-class fit.
+- *The Validation runs rescored* (`night_pedestrian_target.py --target`, which now also replaces the
+  presence of women and men when the estimate gives them; gdsl1 `~/runs/pub_night/pedestrian_target/out_5t`,
+  copied to `analysis/validation/Torino/results/validation/pedestrian_target_5t/`). The control
+  reproduces the raw scores exactly. The rule is met on no target: raw 18 of 24 checks, `ped_5t`
+  with 35% women in vehicles 18, with 50% 19, `ped_mid` 18. The checks that fail are the same
+  on every target except M3: the Cuebiq day correlation in winter and spring (the calibrated point
+  worse by 0.0012 against a limit of 0.0010), the night centre ratio in spring and autumn (the
+  calibrated point worse), and the M3 error in autumn. The M3 implausibility moves with the share
+  of women assumed: raw, autumn fails (3.9); at 35% spring fails (3.2) and autumn passes (1.7); at 50%
+  both pass (2.5, 2.7). The cause is the model's seasonal pattern, a fall of 1.2-2.1 points in summer and spring
+  against 3.8-4.1 in winter and autumn (default arm; calibrated 1.4-2.5 and 4.3-4.5), which no
+  target shows: the observed falls are 2.6-3.3 points raw and 3.6-4.5 at 35%. On the scoring
+  geometry the observed day centre ratio rises 1-4% (5.2-5.9 raw, 5.3-5.9 `ped_5t`), against the
+  model's 6.7-7.1 (default) and 6.4-6.9 (calibrated). M1 falls from 0.76-0.77 to 0.64-0.66 on
+  `ped_5t` (0.61-0.64 on `ped_mid`), equally in both arms. **The target does not change the
+  verdict.**
