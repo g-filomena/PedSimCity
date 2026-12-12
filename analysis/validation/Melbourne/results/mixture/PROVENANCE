@@ -1,0 +1,5 @@
+cityimage_mixture.py, 4 Dec 2026 (exploratory; see cityimage/CALIBRATION_VALIDATION.md, entry of 4 Dec).
+volumes: gdsl1 ~/pub2/outputs/PedSimCityImage/elem_w_s{1..10}_L/streetVolumes (VISTA Comparison, commit 2779e93)
+targets: PedSimCity-observed/melbourne_counts/data/sensor_targets_2025.csv (md5 68bd4f45), weekday 07-19
+link:    sensor_edge_link.csv (md5 bd9c65b6); blocks: sensor_blocks.csv (same content as gdsl1 ~/runs/pub_melbourne/data)
+survey:  src/main/resources/Muenster/Muenster_clusters.csv, row POPULATION; 200,000 draws; rng seed 20261204
