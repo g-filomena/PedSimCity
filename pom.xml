@@ -213,7 +213,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>3.2.5</version>
+				<version>3.7.0</version>
 				<configuration>
 					<!--
 					  A property, not a literal, so the slow tests can actually be run. They were
