@@ -12,14 +12,15 @@ alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDAT
 
     python night_score.py prepare --resources <.../resources/Torino_sidewalks> --vodafone torino_presence.gpkg \\
         --cuebiq <torino_cuebiq/data> --out geometry.pkl
-    python night_score.py score geometry.pkl --runs <outputs/PedSimCityNight> --sets sets.csv --out scores.csv
+    python night_score.py score geometry.pkl --runs <experiment>/data --sets sets.csv --out scores.csv
     python night_score.py baseline geometry.pkl --out baseline.csv
 
 ``baseline`` scores the yardstick no run is needed for: walking spread over the cells in proportion to their
 metres of street, M1 per season and band (``rho_street_<band>``, ``mis_street_<band>``).
 
 `sets.csv` has the columns set_id, season, wed, sun (sun may be empty) and any design columns, which
-are copied to the output.
+are copied to the output. ``--runs`` holds one ``<run>.csv`` (the run's edge volumes) per run, as in
+``gdsl1:~/runs/Night/<date>_paper-<stage>/data``, or a model's ``outputs/PedSimCityNight`` folder.
 """
 
 from __future__ import annotations
@@ -121,7 +122,8 @@ def month_volume(runs: Path, wed: str, sun: str | None) -> pd.DataFrame:
     for tag, weight in ((wed, WEEKDAY_WEIGHT), (sun, SUNDAY_WEIGHT)):
         if not isinstance(tag, str) or not tag:
             continue
-        volume = pd.read_csv(runs / tag / "data" / "edge_volume.csv")
+        flat = runs / f"{tag}.csv"
+        volume = pd.read_csv(flat if flat.exists() else runs / tag / "data" / "edge_volume.csv")
         volume[["vuln_count", "norm_count"]] *= weight
         parts.append(volume)
     return pd.concat(parts).groupby(["edgeID", "hour"], as_index=False)[["vuln_count", "norm_count"]].sum()
