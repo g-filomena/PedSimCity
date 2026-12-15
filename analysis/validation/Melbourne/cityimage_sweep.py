@@ -275,6 +275,11 @@ def command(row, repo: Path, heap: str) -> list[str]:
 
 
 def volumes_path(repo: Path, run_id: str) -> Path | None:
+    """The run's street volumes: ``<repo>/data/<run_id>.csv`` in an experiment folder on gdsl1
+    (``~/runs/CityImage/<date>_melbourne-<stage>``), else the newest file the model wrote."""
+    flat = repo / "data" / f"{run_id}.csv"
+    if flat.exists():
+        return flat
     folder = repo / "outputs" / "PedSimCityImage" / run_id / "streetVolumes"
     files = sorted(folder.glob("*.csv")) if folder.is_dir() else []
     return files[-1] if files else None

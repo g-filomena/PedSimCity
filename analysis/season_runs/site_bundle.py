@@ -5,9 +5,11 @@
         --out <folder>
 
 The design is the stage's own list of runs (``run_id, season, day, date, seed, share, ..., arm``);
-the rows of ``--arm`` are the runs published. Under ``--runs`` each run is laid out as a model's
-outputs folder: ``PedSimCityNight/<run_id>/`` holds ``streetVolumes/``, ``daySummary/`` and
-``data/edge_volume.csv``, and ``<run_id>/`` the ``trip_diagnostic*.csv``. Writes:
+the rows of ``--arm`` are the runs published. ``--runs`` is either a stage's ``data/`` folder on
+gdsl1 (``~/runs/Night/<date>_paper-validation/data``: ``<run_id>_streets.csv``, ``<run_id>_day.csv``
+and ``<run_id>_trips.csv`` per run, each run one job of one day) or a model's outputs folder, where
+``PedSimCityNight/<run_id>/`` holds ``streetVolumes/`` and ``daySummary/`` and ``<run_id>/`` the
+``trip_diagnostic*.csv``. Writes:
 
     seasons/<season>.json        street volumes of the season's mean day, seeds pooled
     seasons/trips_summary.json   legs, metres and lux by population, per season
@@ -31,6 +33,7 @@ import json
 import math
 import shutil
 import sys
+import tempfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,6 +44,22 @@ from summarise_season_trips import summarise  # noqa: E402
 
 DAY_WEIGHT = {"wed": 5, "sun": 2}  # the mean day of a week: five weekdays to two Sundays
 MODULE = "PedSimCityNight"
+
+
+def run_folders(runs: Path, run_id: str, scratch: Path) -> tuple[Path, Path]:
+    """The run's volume folder (``streetVolumes/``, ``daySummary/``) and its trips folder. A run kept
+    as files in a stage's ``data/`` is shown through links in ``scratch``, laid out as the model
+    writes them, as job 0 of day 1."""
+    streets = runs / f"{run_id}_streets.csv"
+    if not streets.exists():
+        return runs / MODULE / run_id, runs / run_id
+    view = scratch / run_id
+    for target, link in ((streets, view / "streetVolumes" / "0_0_1.csv"),
+                         (runs / f"{run_id}_day.csv", view / "daySummary" / "0_0.csv"),
+                         (runs / f"{run_id}_trips.csv", view / "trips" / "trip_diagnostic.csv")):
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(target.resolve())
+    return view, view / "trips"
 
 
 def sha256(path: Path) -> str:
@@ -126,8 +145,10 @@ def main() -> None:
         by_season[row["season"]].append(row)
 
     trips = {}
+    scratch = Path(tempfile.mkdtemp(prefix="site_bundle_"))
     for season, season_rows in sorted(by_season.items()):
-        dirs = [args.runs / MODULE / r["run_id"] for r in season_rows]
+        folders = [run_folders(args.runs, r["run_id"], scratch) for r in season_rows]
+        dirs = [volumes for volumes, _ in folders]
         weights = [DAY_WEIGHT[r["day"]] for r in season_rows]
         missing = [str(d) for d in dirs if not (d / "streetVolumes").is_dir()]
         if missing:
@@ -138,10 +159,11 @@ def main() -> None:
         result["dates"] = sorted({r["date"] for r in season_rows})
         result["daySummary"] = summary
         (args.out / "seasons" / f"{season}.json").write_text(json.dumps(result, separators=(",", ":")))
-        trips[season] = summarise([args.runs / r["run_id"] for r in season_rows], None, weights)
+        trips[season] = summarise([trip_dir for _, trip_dir in folders], None, weights)
         print(f"{season}: {len(dirs)} runs, {result['dayJobs']} weighted day-jobs, "
               f"{len(result['edges'])} edges with flow, {trips[season]['legs']} weighted legs", flush=True)
     (args.out / "seasons" / "trips_summary.json").write_text(json.dumps(trips, separators=(",", ":")))
+    shutil.rmtree(scratch)
 
     source = {
         "stage": args.stage,

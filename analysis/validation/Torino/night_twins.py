@@ -3,6 +3,9 @@
     python night_twins.py run --repo <checkout> --calibrated results/calibration/calibrated.json --parallel 4
     python night_twins.py gap --repo <checkout> --resources <.../resources/Torino_sidewalks> --out twins.csv
 
+``--repo`` for ``gap`` may also be an experiment folder whose ``data/`` holds ``<run>_trips.csv``
+(the run's trip_diagnostic.csv), as in ``gdsl1:~/runs/Night/2026-11-27_paper-twins``.
+
 Each run has 4,000 pairs of agents who are one person, vulnerable and not, and the perception error
 at 0, so at zero weights both twins walk the same routes. Pairs are agents 2p (vulnerable) and 2p+1;
 their legs are matched in order of start, keeping those with the same origin and destination. `gap`
@@ -43,7 +46,8 @@ def runs(calibrated: dict) -> list[tuple[str, str, int, dict]]:
 
 
 def diagnostic(repo: Path, tag: str) -> Path:
-    return repo / "outputs" / tag / "trip_diagnostic.csv"
+    flat = repo / "data" / f"{tag}_trips.csv"
+    return flat if flat.exists() else repo / "outputs" / tag / "trip_diagnostic.csv"
 
 
 def execute(item, repo: Path, heap: str, logs: Path) -> tuple[str, int]:

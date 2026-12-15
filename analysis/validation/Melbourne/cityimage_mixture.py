@@ -24,7 +24,7 @@ shares, paired with ROAD_DISTANCE on the same seed, 95% bootstrap over seeds):
 The Comparison runs informed the choice of the models calibrated in the protocol, and five seeds
 per side make a thin bootstrap, so none of this is a Validation result.
 
-    python cityimage_mixture.py --volumes <dir of elem_w_s*_L/streetVolumes> \\
+    python cityimage_mixture.py --volumes <dir of elem_w_s*_L runs, or of elem_w_s*_L.csv files> \\
         --targets <melbourne_counts/data/sensor_targets_2025.csv> \\
         --link <melbourne_counts/data/sensor_edge_link.csv> --out results/mixture
 """
@@ -121,9 +121,9 @@ def survey_weights(row: dict, draws: int, rng: np.random.Generator) -> tuple[pd.
 def load_runs(folder: Path, counters: pd.DataFrame) -> dict[int, pd.DataFrame]:
     """Per seed, the counters x scenarios matrix of volumes on each counter's edge."""
     runs = {}
-    for run in sorted(folder.glob("elem_w_s*_L")):
+    for run in sorted(folder.glob("elem_w_s*_L*")):
         seed = int(re.search(r"_s(\d+)_", run.name).group(1))
-        files = sorted((run / "streetVolumes").glob("*.csv"))
+        files = [run] if run.is_file() else sorted((run / "streetVolumes").glob("*.csv"))
         volumes = pd.read_csv(files[-1]).drop(columns=["total"], errors="ignore")
         merged = counters.merge(volumes, on="edgeID", how="left").fillna(0.0)
         runs[seed] = merged
