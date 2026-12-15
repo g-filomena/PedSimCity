@@ -1,11 +1,11 @@
 #!/bin/bash
-# Melbourne with VISTA route lengths, from ~/pub2: A2 (elements), A2b (barriers), A3 (Morris).
+# Melbourne with VISTA route lengths, from ~/checkouts/pub2: A2 (elements), A2b (barriers), A3 (Morris).
 # N = 8000 from A1. See PROTOCOL.md, entry of 15 Nov 2026.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_melbourne
+cd /mnt/home/gabriele/runs/CityImage/2026-11-17_melbourne-vista-comparison
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/pub2
+REPO=/mnt/home/gabriele/checkouts/pub2
 SCORE="--repo $REPO --targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"
 L="--trips 8000 --route-lengths walkLengths"
 stage() {  # name design-args...

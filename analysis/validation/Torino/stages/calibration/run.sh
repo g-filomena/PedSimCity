@@ -3,13 +3,13 @@
 # calibration target, then history matching. Same tree and share as B2. See PROTOCOL.md, 24 Nov 2026.
 # Waits for the Melbourne A3 screen to end, so it shares gdsl1 with A3-LL as B2 did with A2.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/pub
+REPO=/mnt/home/gabriele/checkouts/pub
 RUNS=$REPO/outputs/PedSimCityNight
 FACTORS=distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
-until grep -qx DONE /mnt/home/gabriele/runs/pub_melbourne/SUMMARY_L; do sleep 600; done
+until grep -qx DONE /mnt/home/gabriele/runs/CityImage/2026-11-15_melbourne-smoke/logs/SUMMARY_L; do sleep 600; done
 
 # B2's code, unchanged: nothing under target/classes newer than B2's PROVENANCE
 changed=$(find $REPO/target/classes -newer PROVENANCE -type f | wc -l)

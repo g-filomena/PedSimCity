@@ -21,7 +21,7 @@ PARALLEL=${PARALLEL:-8}
 SEED=20261110
 CITY=${CITY:-Torino_sidewalks}   # the network to run on; CITY=Torino for the centreline one
 JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
-RUNS=/mnt/home/gabriele/runs/validation_torino
+RUNS=/mnt/home/gabriele/runs/Night/2026-11-10_validation-baseline-50pct/logs/validation_torino
 cd "$(git rev-parse --show-toplevel)"
 
 if [ -n "$(git status --porcelain --untracked-files=no)" ]; then

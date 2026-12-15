@@ -1,7 +1,7 @@
 #!/bin/bash
 # Morris screen of the learning parameters, Barcelona, 40 learners, 120 days. 107 runs.
-R=/mnt/home/gabriele/runs/learn_morris
-O=/mnt/home/gabriele/learn_morris/overlay
+R=/mnt/home/gabriele/runs/Learning/2026-11-13_barcelona-sensitivity/logs/
+O=/mnt/home/gabriele/runs/Learning/2026-11-13_barcelona-sensitivity/logs/overlay_morris.tgz
 J=/usr/local/software/java/jdk-21.0.6/bin/java
 mkdir -p $R
 cd /mnt/home/gabriele/PedSimCity

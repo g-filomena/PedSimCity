@@ -2,14 +2,14 @@
 # Night B3 wave 1: waits for its drivers (1702992, 2048716), then scores and calibrates. Seed variance from B4's
 # default winter and summer sets (see PROTOCOL.md, 25 Nov).
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-RUNS=/mnt/home/gabriele/pub/outputs/PedSimCityNight
+RUNS=/mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration/data
 FACTORS=distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
 fail() { echo "FAILED_B3 $1 $(date -Is)" >> SUMMARY; exit 1; }
 while kill -0 1702992 2>/dev/null || kill -0 2048716 2>/dev/null; do sleep 60; done
-$PY night_sweep_fast.py run design_B3.csv --repo /mnt/home/gabriele/perf/b3w --parallel 8 --heap 40g > run_B3_w_c.log 2>&1
+$PY night_sweep_fast.py run design_B3.csv --repo /mnt/home/gabriele/checkouts/perf-b3w --parallel 8 --heap 40g > run_B3_w_c.log 2>&1
 ready() { for r in $(tail -n +2 design_seed.csv | cut -d, -f1); do [ -f $RUNS/$r/data/edge_volume.csv ] || return 1; done; }
 until ready || ! pgrep -f '[s]tage_b4_default.sh' > /dev/null; do sleep 60; done
 ready || fail "seed runs missing"

@@ -1,5 +1,5 @@
 """The 16 twin arms of the paper's table (Torino, centreline network), repeated with twins that share
-their random streams (~/perf/twins). Same arms, dates, seeds and pairs as ~/runs/twins3 (9-10 Nov).
+their random streams (~/checkouts/perf-twins). Same arms, dates, seeds and pairs as ~/runs/Night/2026-11-09_twins-first-series/logs/twins3 (9-10 Nov).
 
     python twins16.py run     # 80 runs
     python twins16.py gap     # twins16.csv and the table, mean +/- SE over seeds
@@ -7,11 +7,11 @@ their random streams (~/perf/twins). Same arms, dates, seeds and pairs as ~/runs
 import concurrent.futures, os, subprocess, sys
 from pathlib import Path
 import pandas as pd
-sys.path.insert(0, "/mnt/home/gabriele/runs/pub_night")
+sys.path.insert(0, "/mnt/home/gabriele/runs/Night/2026-11-27_paper-twins/logs")
 from night_twins import gap, exposure_table
 
-REPO = Path("/mnt/home/gabriele/perf/twins")
-LOGS = Path("/mnt/home/gabriele/runs/pub_night/logs_twins16")
+REPO = Path("/mnt/home/gabriele/checkouts/perf-twins")
+LOGS = Path("/mnt/home/gabriele/runs/Night/2026-11-27_paper-twins/logs/logs_twins16")
 SEEDS = range(20261007, 20261012)
 TERMS = ["darkness", "parkWater", "enclosure", "emptyStreet"]
 ARMS = {  # arm: (date, {term: (vulnerable, non-vulnerable)})

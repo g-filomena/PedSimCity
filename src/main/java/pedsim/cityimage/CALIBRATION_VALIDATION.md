@@ -3,6 +3,11 @@
 Fixed before any run of this series is scored. A change after scoring starts is recorded at the end
 with its date and reason.
 
+**Runs on gdsl1.** Each stage is one experiment, `~/runs/CityImage/<date>_melbourne-<stage>/`, with `data/` (one file per run),
+`logs/`, `results/` and a `RUN.md`; the layout dates from 14 Dec 2026. The code trees the stages
+ran from, named `~/checkouts/<name>` below, were deleted then: each is identified by the commit
+the text gives for it.
+
 ## Stages and their names
 
 Two phases: **calibration** - Variability (seed noise and trips per run), Comparison (with its VISTA Comparison and Barrier
@@ -63,7 +68,7 @@ A table of tau-b (and rho) by model with intervals; the paired difference agains
 overall and by block; Morris mu* and sigma per parameter against the seed-noise line; calibrated
 values with the out-of-block score; residual maps (log ratio of shares per counter) for the null and
 the best model; and the Validation robustness scores. Scripts: `cityimage_sweep.py` (design, run, score,
-morris) and the stage launchers under `gdsl1:~/runs/pub_melbourne/`.
+morris) and the stage launchers under `gdsl1:~/runs/CityImage/<date>_melbourne-<stage>/`.
 
 ## Threats to validity
 
@@ -73,6 +78,20 @@ are synthetic (uniform or by floor area), and where trips start shapes the flows
 they are routed; that is why OD weighting is varied and reported, not fitted.
 
 ## Changes after scoring began
+
+**14-15 Dec 2026, after Validation: Comparison read against each model's own heuristic.** The
+protocol's reference is `ROAD_DISTANCE` alone; `cityimage_comparison_paired.py` also compares each
+angular scenario with `ANGULAR_CHANGE`, to separate what an element adds from what its heuristic does
+(paired over seeds, 10,000 bootstrap resamples; `results/vista_comparison/paired.csv`,
+`results/comparison/paired.csv`). No run added; nothing in Calibration or Validation changes.
+
+- *VISTA lengths, floor-area OD.* Local landmarks gain under both heuristics (+0.068 distance,
+  +0.082 angular); landmarks +0.028 and +0.016; regions -0.047 under distance, +0.017 under angular;
+  barriers and distant landmarks lose under both (-0.04 to -0.12).
+- *900-2,700 m lengths.* `ROAD_DISTANCE` scores 0.353 (0.279 with VISTA lengths): local landmarks no
+  longer improve on it (+0.004, -0.006 to 0.013) and every other distance variant loses more; the
+  angular elements gain more (local landmarks +0.084, landmarks +0.045, regions +0.035), but no angular
+  model reaches the shortest path. The distance family's result depends on route lengths.
 
 **4 Dec 2026, Validation scored.** `cityimage_validation.py` applies the rule of *Measures* to the
 Validation scores (`results/validation/validation_paired.csv`, `validation_verdicts.csv`; 10,000
@@ -179,17 +198,17 @@ The pair is the VISTA Comparison floor-area ranking (`LOCAL_LANDMARKS_DISTANCE` 
 `LOCAL_LANDMARKS_ANGULAR` 0.333, SD 0.008; paired difference against `ROAD_DISTANCE` +0.068 and
 +0.054, SD over seeds 0.023 and 0.015). As the 23 Nov entry requires, bare `DISTANT_LANDMARKS` is
 re-run first on the length-neutral cost: VISTA Comparison's 20 runs (both weightings, seeds 1-10), that scenario
-alone, from `~/pub3`, which is `~/pub2` with only `DijkstraGlobalLandmarks` replaced by its
-`6dba442` version (one class differs; `~/runs/pub/PROVENANCE_pub3`). Calibration starts only if the two
+alone, from `~/checkouts/pub3`, which is `~/checkouts/pub2` with only `DijkstraGlobalLandmarks` replaced by its
+`6dba442` version (one class differs; `~/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub3`). Calibration starts only if the two
 best floor-area models are still the pair above; otherwise the stage stops with `HELD`. Calibration itself
-runs from `~/pub2`, the code of VISTA Comparison and Local-Landmark Sensitivity, which the local-landmark models share with `~/pub3`.
+runs from `~/checkouts/pub2`, the code of VISTA Comparison and Local-Landmark Sensitivity, which the local-landmark models share with `~/checkouts/pub3`.
 Launcher `stages/calibration/run.sh`, log `stages/calibration/SUMMARY`, calibration in
 `results/calibration/`; it records its end in the log.
 
 The re-run ended the same evening: bare `DISTANT_LANDMARKS` scores tau-b 0.026 (SD 0.014) with
 floor-area OD and 0.012 with uniform OD on the length-neutral cost, against 0.0004 and 0.019 on
 the old one, still last of the fifteen; Calibration started at 21:07 UTC on the pair above. Validation is chained
-to it (`stages/validation/run.sh`, from `~/pub2`, `design validate` with 20 seeds and 5 per fold, log
+to it (`stages/validation/run.sh`, from `~/checkouts/pub2`, `design validate` with 20 seeds and 5 per fold, log
 `stages/validation/SUMMARY`, which records its end), scored on the 2025 targets (weekday 07-19, which carries the held-out
 blocks, weekday all day, Saturday, Sunday) and on the same four from 2026.
 
@@ -278,7 +297,7 @@ cost and are reported as such; VISTA Comparison is re-run for it before Calibrat
   no circuity factor enters). `vistadist` is taken as a
   walked length: the document does not define it, and the median implied speed is 4.0 km/h.
   The 900-2,700 m arm is kept as the comparison with earlier work: Comparison at 900-2,700 m had started
-  from `~/pub` and runs to completion; Comparison with VISTA lengths runs from `~/pub2`. Both are reported;
+  from `~/checkouts/pub` and runs to completion; Comparison with VISTA lengths runs from `~/checkouts/pub2`. Both are reported;
   route length, like OD weighting, is never tuned. `minRouteLength` leaves the Morris screen.
   The seed SD at N = 8,000 under VISTA lengths is read from Comparison's ten seeds and reported.
 - *Barriers.* The cost factors and the barrier types were constants; they are now parameters
@@ -304,6 +323,6 @@ cost and are reported as such; VISTA Comparison is re-run for it before Calibrat
   path in m, p10/p25/p50/p75/p90/p95): uniform OD 131/239/427/696/995/1,393; floor-area OD
   198/294/469/704/1,059/1,355; VISTA 101/223/416/696/1,052/1,373. Under floor-area weighting the
   shortest trips come out longer, because the nearest 30 nodes with buildings can lie well off
-  the drawn length; above the median both match. Code: `~/pub2` at `2779e93`
-  (`~/runs/pub/PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity
+  the drawn length; above the median both match. Code: `~/checkouts/pub2` at `2779e93`
+  (`~/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity
   run in sequence from `stages/vista_comparison/run.sh`.

@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, "/mnt/home/gabriele/runs/pub_night")
+sys.path.insert(0, "/mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration/logs")
 from night_sweep_fast import command, volumes  # noqa: E402
 
-REPO = Path("/mnt/home/gabriele/perf/b3w")
-LOGS = Path("/mnt/home/gabriele/runs/pub_night/logs")
+REPO = Path("/mnt/home/gabriele/checkouts/perf-b3w")
+LOGS = Path("/mnt/home/gabriele/runs/Night/2026-11-25_paper-validation/logs")
 ORDER = ["val_default_autumn_sun_s4", "val_default_autumn_wed_s4",
          "lhs_073_winter_sun", "lhs_073_summer_sun", "lhs_074_winter_sun", "lhs_074_summer_sun",
          "lhs_077_winter_wed", "lhs_077_summer_wed",
@@ -25,7 +25,7 @@ ORDER = ["val_default_autumn_sun_s4", "val_default_autumn_wed_s4",
          "lhs_077_winter_sun", "lhs_077_summer_sun", "lhs_078_winter_sun", "lhs_078_summer_sun",
          "lhs_079_winter_sun", "lhs_079_summer_sun"]
 
-d = "/mnt/home/gabriele/runs/pub_night/"
+d = "/mnt/home/gabriele/runs/Night/2026-11-25_paper-validation/"
 rows = {r.run_id: r for f in ("design_B3.csv", "design_B4_default_rest.csv")
         for r in pd.read_csv(d + f).itertuples(index=False)}
 
