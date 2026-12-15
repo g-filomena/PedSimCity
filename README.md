@@ -144,10 +144,17 @@ The `-website` launchers start a REST server on `http://localhost:8081` and open
 
 - **Landmarks** (London): *Modelling the effect of landmarks on pedestrian dynamics in urban
   environments*, [Computers, Environment and Urban Systems](https://doi.org/10.1016/j.compenvurbsys.2020.101573) (2021).
+  Code: tag `ceus-2021`. Simulation outputs and analysis: [Zenodo](https://doi.org/10.5281/zenodo.4308442).
 - **Regions and barriers** (London, Paris): *Perception of urban subdivisions in pedestrian
   movement simulation*, [PLOS ONE](https://doi.org/10.1371/journal.pone.0244099) (2020).
+  Code: tag `plos-one-2020`. Simulation outputs and analysis: [Zenodo](https://doi.org/10.5281/zenodo.4318920).
 - **Empirical ABM** (Münster): *Empirical characterisation of agents' spatial behaviour in
   pedestrian movement simulation*, [Journal of Environmental Psychology](https://doi.org/10.1016/j.jenvp.2022.101807) (2022).
+  Code: tag `jenv-2022`. Simulation outputs and analysis: [Zenodo](https://doi.org/10.5281/zenodo.6574818).
+
+The outputs and analysis of these three studies were kept in
+[PedSimCity-Evaluation](https://github.com/g-filomena/PedSimCity-Evaluation), now archived; Zenodo
+holds a copy of each of its releases.
 - **Turin after dark**: walking at night, street lighting and the gap between women and men -
   [pedsimcity.inclusivestreets.org](https://pedsimcity.inclusivestreets.org).
 
