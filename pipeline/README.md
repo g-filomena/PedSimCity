@@ -278,7 +278,7 @@ export PATH=/mnt/home/gabriele/miniconda3/bin:$PATH        # .bashrc returns ear
 export PROJ_DATA=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/share/proj
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 cd /mnt/home/gabriele/PedSimCity/pipeline
-nohup $PY 02_street_lights_torino.py --city Torino > ~/runs/lighting/step2.log 2>&1
+nohup $PY 02_street_lights_torino.py --city Torino > ~/runs/Pipeline/<YYYY-MM-DD>_torino-lighting/logs/step2.log 2>&1
 ```
 
 - **`PROJ_DATA` is not set by the env**, and without it GDAL prints

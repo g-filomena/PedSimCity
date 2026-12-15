@@ -2,7 +2,7 @@
   "city": "Melbourne",
   "preparation": {
     "written": "2026-10-05T21:37:03+01:00",
-    "source": "read back from run logs: /mnt/home/gabriele/runs/prep_melbourne_220_deadends_removed.log, /mnt/home/gabriele/runs/prep_melbourne_220.log",
+    "source": "read back from run logs: /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220_deadends_removed.log, /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
     "stages": {
       "buildings": {
         "started": "2026-10-05 17:36:31,404",
@@ -12,7 +12,7 @@
         ],
         "computed": "2026-10-05 17:36:35,510",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220_deadends_removed.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220_deadends_removed.log",
           "options": null,
           "cityImage": {
             "version": "2.2.0",
@@ -30,7 +30,7 @@
         ],
         "computed": "2026-10-05 19:23:42,652",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -45,7 +45,7 @@
         ],
         "computed": "2026-10-05 19:24:53,204",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -60,7 +60,7 @@
         ],
         "computed": "2026-10-05 19:24:53,877",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -76,7 +76,7 @@
         ],
         "computed": "2026-10-05 19:27:10,835",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -91,7 +91,7 @@
         ],
         "computed": "2026-10-05 17:40:06,456",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220_deadends_removed.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220_deadends_removed.log",
           "options": null,
           "cityImage": {
             "version": "2.2.0",
@@ -106,7 +106,7 @@
         ],
         "computed": "2026-10-05 20:48:32,686",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -121,7 +121,7 @@
         ],
         "computed": "2026-10-05 21:01:03,113",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_melbourne_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_melbourne_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=100.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",

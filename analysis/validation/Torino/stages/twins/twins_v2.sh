@@ -1,12 +1,12 @@
 #!/bin/bash
-# Twins sharing random streams (~/perf/twins): mvn test, a zero-arm smoke run that must match every
+# Twins sharing random streams (~/checkouts/perf-twins): mvn test, a zero-arm smoke run that must match every
 # leg, then night_twins.py's 30 runs and their gap. Log: SUMMARY_twins2; ends DONE / FAILED.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-27_paper-twins
 export PATH=/mnt/home/gabriele/miniconda3/bin:$PATH
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/perf/twins
+REPO=/mnt/home/gabriele/checkouts/perf-twins
 LOG=SUMMARY_twins2
 echo "start $(date -Is): $(cat $REPO/PROVENANCE_twins)" >> $LOG
 (cd $REPO && cp cp.txt cp.keep && mvn -o -Pall-modules test 2>&1 | grep -E "Tests run:|ERROR|FAIL|BUILD" | tail -6; cp cp.keep cp.txt) >> $LOG 2>&1
@@ -16,7 +16,7 @@ import json, sys
 from pathlib import Path
 sys.path.insert(0, ".")
 from night_twins import execute, ZERO, DATES, gap, exposure_table
-repo = Path("/mnt/home/gabriele/perf/twins")
+repo = Path("/mnt/home/gabriele/checkouts/perf-twins")
 cal = json.loads(Path("calib_B3/calibrated.json").read_text())
 tag = "twins2smoke_zero_winter_s20261501"
 print("smoke", execute((tag, DATES["winter"], 20261501, {**cal, **ZERO}), repo, "16g", Path("logs_twins2")))

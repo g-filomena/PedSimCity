@@ -1,17 +1,17 @@
 #!/bin/bash
 # A4 (PROTOCOL.md, 26 Nov 2026 entry): first A2L re-run for bare DISTANT_LANDMARKS on the
-# length-neutral cost (~/pub3 = ~/pub2 + DijkstraGlobalLandmarks from 6dba442), then, if the two
+# length-neutral cost (~/checkouts/pub3 = ~/checkouts/pub2 + DijkstraGlobalLandmarks from 6dba442), then, if the two
 # best floor-area models are still LOCAL_LANDMARKS_DISTANCE and LOCAL_LANDMARKS_ANGULAR, a Latin
-# hypercube for each (100 points x seeds 101-103, VISTA lengths, floor-area OD) run from ~/pub2,
+# hypercube for each (100 points x seeds 101-103, VISTA lengths, floor-area OD) run from ~/checkouts/pub2,
 # scored and calibrated leave-one-block-out with Sobol indices.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_melbourne
+cd /mnt/home/gabriele/runs/CityImage/2026-11-26_melbourne-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 SCORE="--targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"
 LOG=SUMMARY_A4
 
-echo "A2L-DL start $(date -Is): ~/pub3" >> $LOG
+echo "A2L-DL start $(date -Is): ~/checkouts/pub3" >> $LOG
 $PY - <<'PY' >> $LOG 2>&1
 import pandas as pd
 d = pd.read_csv("design_A2L.csv")
@@ -20,8 +20,8 @@ d["run_id"] = d.run_id.str.replace("elem_", "elemDL_", regex=False)
 d.to_csv("design_A2L_DL.csv", index=False)
 print(f"{len(d)} runs -> design_A2L_DL.csv")
 PY
-$PY cityimage_sweep.py run design_A2L_DL.csv --repo /mnt/home/gabriele/pub3 --parallel 12 --heap 8g > run_A2L_DL.log 2>&1
-$PY cityimage_sweep.py score design_A2L_DL.csv --repo /mnt/home/gabriele/pub3 $SCORE --out scores_A2L_DL.csv >> $LOG 2>&1
+$PY cityimage_sweep.py run design_A2L_DL.csv --repo /mnt/home/gabriele/checkouts/pub3 --parallel 12 --heap 8g > run_A2L_DL.log 2>&1
+$PY cityimage_sweep.py score design_A2L_DL.csv --repo /mnt/home/gabriele/checkouts/pub3 $SCORE --out scores_A2L_DL.csv >> $LOG 2>&1
 $PY - <<'PY' >> $LOG 2>&1
 import pandas as pd, sys
 d = pd.concat([pd.read_csv("design_A2L.csv"), pd.read_csv("design_A2L_DL.csv")])
@@ -44,14 +44,14 @@ fi
 
 PA=localLandmarkThresholdCommunity,distanceNodeLandmark,salientNodesPercentile,wayfindingEasinessThresholdCommunity
 PD=perceptionErrorSD
-echo "A4 start $(date -Is): ~/pub2; LOCAL_LANDMARKS_ANGULAR over $PA; LOCAL_LANDMARKS_DISTANCE over $PD" >> $LOG
+echo "A4 start $(date -Is): ~/checkouts/pub2; LOCAL_LANDMARKS_ANGULAR over $PA; LOCAL_LANDMARKS_DISTANCE over $PD" >> $LOG
 $PY cityimage_sweep.py design lhs --scenario LOCAL_LANDMARKS_ANGULAR --parameters $PA --points 100 --seeds 3 \
   --trips 8000 --route-lengths walkLengths --out design_A4_LLA.csv >> $LOG 2>&1
 $PY cityimage_sweep.py design lhs --scenario LOCAL_LANDMARKS_DISTANCE --parameters $PD --points 100 --seeds 3 \
   --trips 8000 --route-lengths walkLengths --out design_A4_LLD.csv >> $LOG 2>&1
 $PY -c "import pandas as pd; pd.concat([pd.read_csv('design_A4_LLA.csv'), pd.read_csv('design_A4_LLD.csv')]).to_csv('design_A4.csv', index=False)"
-$PY cityimage_sweep.py run design_A4.csv --repo /mnt/home/gabriele/pub2 --parallel 12 --heap 8g > run_A4.log 2>&1
-$PY cityimage_sweep.py score design_A4.csv --repo /mnt/home/gabriele/pub2 $SCORE --out scores_A4.csv >> $LOG 2>&1
+$PY cityimage_sweep.py run design_A4.csv --repo /mnt/home/gabriele/checkouts/pub2 --parallel 12 --heap 8g > run_A4.log 2>&1
+$PY cityimage_sweep.py score design_A4.csv --repo /mnt/home/gabriele/checkouts/pub2 $SCORE --out scores_A4.csv >> $LOG 2>&1
 mkdir -p calib_A4
 $PY cityimage_calibrate.py design_A4.csv scores_A4.csv --scenario LOCAL_LANDMARKS_ANGULAR --parameters $PA \
   --defaults design_A2L.csv,scores_A2L.csv --out calib_A4 >> $LOG 2>&1

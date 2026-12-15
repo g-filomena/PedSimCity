@@ -3,6 +3,11 @@
 Fixed before any run of this series is scored. A change after scoring starts is recorded at the end
 with its date and reason.
 
+**Runs on gdsl1.** Each stage is one experiment, `~/runs/Night/<date>_paper-<stage>/`, with `data/` (one file per run),
+`logs/`, `results/` and a `RUN.md`; the layout dates from 14 Dec 2026. The code trees the stages
+ran from, named `~/checkouts/<name>` below, were deleted then: each is identified by the commit
+the text gives for it.
+
 ## Stages and their names
 
 Two phases: **calibration** - Variability (seed noise and scale), Sensitivity (Morris screening), Calibration - and **validation**, against data the
@@ -146,7 +151,7 @@ term, which has no source.
 
 Calibration therefore runs on these four (`stages/calibration/run.sh`): Latin hypercube, 80 points x {February, July} x
 {Wednesday, Sunday} = 320 runs at 20%, one seed per point (20261300 + point), the other eight at
-their defaults; `~/pub` at `e4187e6`, Sensitivity's tree, checked unchanged (no class file newer than
+their defaults; `~/checkouts/pub` at `e4187e6`, Sensitivity's tree, checked unchanged (no class file newer than
 `PROVENANCE`). History matching by `night_calibrate.py` with Variability's five 20% seeds as the seed
 variance. `darknessRatio` is not added: no target constrains it, and Validation reports the twins' gap at
 the calibrated point with the night weights at their defaults. Started 24 Nov 11:16 UTC, alongside
@@ -154,9 +159,9 @@ Melbourne's Local-Landmark Sensitivity, as Sensitivity ran alongside Melbourne's
 on wave 1's non-implausible region.
 
 **25 Nov 2026, Calibration wave 1 continued on faster code.** At 13:55 UTC, with 75 of the 320 runs done and
-8 in progress (which finish on `~/pub`), the 237 left moved to `~/perf/b3`: `e4187e6` plus
+8 in progress (which finish on `~/checkouts/pub`), the 237 left moved to `~/checkouts/perf-b3`: `e4187e6` plus
 `DestinationIndex` (destination choice from per-purpose arrays) and `--exportRoutes=false`, with
-Calibration's own dependencies and GeoMason jar (`~/pub/cp.txt`) and resources compared equal. Reason: run
+Calibration's own dependencies and GeoMason jar (`~/checkouts/pub/cp.txt`) and resources compared equal. Reason: run
 time only. Before the change `lhs_016_summer_wed` was repeated on the new tree, and its
 `edge_volume.csv`, `trips.csv` and street volumes are byte-identical to the original's. Design,
 seeds, factors and scoring are unchanged; scoring reads only `edge_volume.csv`. Driver:
@@ -181,13 +186,13 @@ With the first two the non-implausible region can only be smaller.
 
 **25 Nov 2026, Calibration wave 1 moved to faster code a second time.** At 15:54 UTC, with 91 of the 320 runs
 done and 5 in progress (which finish on the trees they started on), the 224 left moved to
-`~/perf/b3w`: `~/perf/b3` plus `WorkplaceChoice` reading its weights from arrays; same dependencies
+`~/checkouts/perf-b3w`: `~/checkouts/perf-b3` plus `WorkplaceChoice` reading its weights from arrays; same dependencies
 and resources, compared equal. Run time only: `lhs_016_summer_wed` repeated on it is byte-identical
 to the original in `edge_volume.csv`, `trips.csv` and street volumes. Driver: `stages/calibration/run_w.sh`,
 which scores and calibrates with the corrected `night_calibrate.py` and records the end of Calibration
 in `SUMMARY`.
 
-**25 Nov 2026, Validation's default arm started** (16:08 UTC, `stages/validation/run_default.sh`, `~/perf/b3w`, 40 runs: 4
+**25 Nov 2026, Validation's default arm started** (16:08 UTC, `stages/validation/run_default.sh`, `~/checkouts/perf-b3w`, 40 runs: 4
 months x Wed+Sun x seeds 20261400-20261404 at 20%). It does not depend on Calibration. It is run and not
 scored until the calibrated point is fixed, so the held-out months stay unseen.
 
@@ -237,7 +242,7 @@ for M3, 88-100% for M4; M3 is what constrains. Region (5-95%): `distanceWeight` 
 Calibrated point, the best M1/M2 fit among the points not ruled out (fit 0.753): `distanceWeight`
 0.000968, `walkShareHalfDistance` 2,142 m, `emptyStreetWeight` 0.510, `emptyStreetRatio` 0.362;
 its largest implausibility is 2.97, at the edge of the region. Validation's calibrated arm (40 runs) and
-the twins (30 runs) started at 10:32 UTC on `~/perf/b3w` (`stages/validation/run_calibrated.sh`),
+the twins (30 runs) started at 10:32 UTC on `~/checkouts/perf-b3w` (`stages/validation/run_calibrated.sh`),
 which scores both arms, applies the Validation rule and records the end of Validation in `SUMMARY`.
 
 **26 Nov 2026, Validation scored: the rule is not met (18 of 24 checks).** The calibrated arm and the twins
@@ -275,7 +280,7 @@ the calibrated's five spring seeds do too (0.817), because a rank correlation ov
 few values. The autumn M2 limit is therefore 0, and any worsening would have failed; the calibrated
 is better there, so it holds.
 
-*Twins* (`night_twins.py`, `~/perf/b3w`, Torino_sidewalks, 21 December and 21 June, 4,000 pairs,
+*Twins* (`night_twins.py`, `~/checkouts/perf-b3w`, Torino_sidewalks, 21 December and 21 June, 4,000 pairs,
 seeds 20261501-20261505, perception error 0). The vulnerable twin relative to the other, mean and
 standard error over seeds:
 
@@ -309,9 +314,9 @@ tick (`scheduleKey`), the non-vulnerable twin walks alone more often. At zero we
 vulnerability only in `NightRouteCost` (multiplied by zero), in the volume labels and in the trip
 record, so what is left to separate the twins is how they are built: the vulnerable twin through
 `defineHomeWorkLocations`, the other by copying. Test (diagnostic, not a stage): 10 more winter
-seeds (20261506-20261515) at zero weights, as built and with the labels swapped (`~/perf/swap`,
-`~/perf/b3w` with the twin built first made non-vulnerable; only `NightPopulate.class` differs),
-in `~/runs/pub_night/twin_check/`. Separately, the shared destination is copied from the twin only
+seeds (20261506-20261515) at zero weights, as built and with the labels swapped (`~/checkouts/perf-swap`,
+`~/checkouts/perf-b3w` with the twin built first made non-vulnerable; only `NightPopulate.class` differs),
+in `~/runs/Night/2026-11-27_paper-twins/results/twin_check/`. Separately, the shared destination is copied from the twin only
 while the twin's current destination is set and is not home, so after the first leg the twins
 mostly choose apart: 41% of legs are matched at zero weights.
 
@@ -334,8 +339,8 @@ longer copied, and the non-vulnerable twin takes the vulnerable one's commute as
 it (`ActivityAgent.copyCommuteFrom`). Every other agent draws as before (its route generator is its
 own). So at equal weights the twins live the same day, and with the weights on they part only where
 the weights make them: a leg one of them does not walk, or a different route. The validation is now
-strict: at zero weights every leg must be matched, on the same streets. Tree `~/perf/twins`
-(`~/perf/b3w`, Validation's code, with only these changes; `PROVENANCE_twins`); driver
+strict: at zero weights every leg must be matched, on the same streets. Tree `~/checkouts/perf-twins`
+(`~/checkouts/perf-b3w`, Validation's code, with only these changes; `PROVENANCE_twins`); driver
 `stages/twins/twins_v2.sh`: `mvn test`, one zero-arm smoke run that must pass, then `night_twins.py`'s
 30 runs (same arms, dates and seeds as Validation's twins), log `results/twins/validation_summary.txt`,
 gaps in `results/twins/validation.csv` / `.txt`. They replace Validation's first twins
@@ -372,11 +377,11 @@ not equally as the old noise suggested; legs are unchanged. It lowers both empty
 lengthens legs (matched legs 885 m against 657 m in winter); which of the two widens the gap is not
 separated by these runs. The 16 arms on the centreline network follow, on the same tree
 (`stages/twins/twins16.sh` after `twins_v2.sh`, `twins16.py`, same arms, dates 21 December / 21 June
-2026, seeds 20261007-20261011 and 4,000 pairs as `~/runs/twins3`), log
+2026, seeds 20261007-20261011 and 4,000 pairs as `~/runs/Night/2026-11-09_twins-first-series/logs/twins3`), log
 `results/twins/sixteen_arms_summary.txt`, table `results/twins/sixteen_arms.txt`.
 
 **27 Nov 2026, the 16 twin arms on the centreline network, with shared streams.** 80 runs on
-`~/perf/twins` with Torino's resources smudged from `e4187e6` (a first attempt found LFS pointers
+`~/checkouts/perf-twins` with Torino's resources smudged from `e4187e6` (a first attempt found LFS pointers
 there and failed at populate), 11:45-13:03 UTC, all exit 0, no enclosure warning; `results/twins/sixteen_arms.txt`
 and `.csv`, full table in `src/main/java/pedsim/night/TODO.md`. Both zero arms match every leg on
 the same streets. The findings stated in the paper hold: darkness alone separates the twins on
@@ -388,7 +393,7 @@ lighting gap is smaller (all terms -4.7% against -6.1%), darkness at 4 / 2 remov
 at 4 / 2 no longer lowers its dim metres (+0.5% against -2.0%).
 
 **27 Nov 2026, where the raw outputs are.** Every run of the series was moved, unchanged, from
-`~/pub/outputs` (and the twins from `~/perf/twins/outputs`) to `~/runs/pub_night/raw/<stage>/`:
+`~/checkouts/pub/outputs` (and the twins from `~/runs/Night/2026-11-27_paper-twins/data`) to `~/runs/Night/<date>_paper-<stage>/data/`:
 `variability` (15), `sensitivity` (130), `calibration` (320), `validation` (80), `twins` (Validation's 30 and
 the 16 arms' 80, shared streams, plus the smoke run) and `twins_superseded` (Validation's 30 before shared
 streams). Each keeps a model's `outputs/` layout, so `night_score.py --runs
@@ -527,7 +532,7 @@ applied to all four windows; only its shape enters, since the coefficient is fit
   the seasonal M3 misfit.
 - The fit's R2 is 0.30-0.32 per season, against 0.26-0.32 per season and band for the road-class fit.
 - *The Validation runs rescored* (`night_pedestrian_target.py --target`, which now also replaces the
-  presence of women and men when the estimate gives them; gdsl1 `~/runs/pub_night/pedestrian_target/out_5t`,
+  presence of women and men when the estimate gives them; gdsl1 `~/runs/Night/2026-11-25_paper-validation/results/pedestrian_target/out_5t`,
   copied to `analysis/validation/Torino/results/validation/pedestrian_target_5t/`). The control
   reproduces the raw scores exactly. The rule is met on no target: raw 18 of 24 checks, `ped_5t`
   with 35% women in vehicles 18, with 50% 19, `ped_mid` 18. The checks that fail are the same

@@ -2,11 +2,11 @@
 # Night B4: calibrated arm (40 runs, calib_B3/calibrated.json) and the A/B twins (30 runs) side by side,
 # then both arms scored, PROTOCOL.md's B4 rule (night_b4.py) and the twins' gap. Ends with DONE_B4 in SUMMARY.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-25_paper-validation
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/perf/b3w
-RUNS=/mnt/home/gabriele/pub/outputs/PedSimCityNight
+REPO=/mnt/home/gabriele/checkouts/perf-b3w
+RUNS=/mnt/home/gabriele/runs/Night/2026-11-25_paper-validation/data
 fail() { echo "FAILED_B4 $1 $(date -Is)" >> SUMMARY; exit 1; }
 echo "B4 calibrated arm and twins start $(date -Is): perf/b3w, $(tr -d '\n' < calib_B3/calibrated.json)" >> SUMMARY
 

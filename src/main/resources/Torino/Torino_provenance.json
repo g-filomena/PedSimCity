@@ -151,7 +151,7 @@
   "updated": "2026-10-21T11:35:51+01:00",
   "preparation": {
     "written": "2026-10-05T21:37:02+01:00",
-    "source": "read back from run logs: /mnt/home/gabriele/runs/prep_torino_220.log",
+    "source": "read back from run logs: /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
     "stages": {
       "buildings": {
         "started": "2026-10-05 19:19:28,320",
@@ -161,7 +161,7 @@
         ],
         "computed": "2026-10-05 19:19:42,479",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -179,7 +179,7 @@
         ],
         "computed": "2026-10-05 19:23:01,510",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -194,7 +194,7 @@
         ],
         "computed": "2026-10-05 19:25:48,411",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -210,7 +210,7 @@
         ],
         "computed": "2026-10-05 19:29:33,411",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -225,7 +225,7 @@
         ],
         "computed": "2026-10-05 19:29:38,556",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",
@@ -240,7 +240,7 @@
         ],
         "computed": "2026-10-05 20:28:13,627",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_torino_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
           "cityImage": {
             "version": "2.2.0",

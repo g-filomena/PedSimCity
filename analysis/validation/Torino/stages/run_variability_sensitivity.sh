@@ -1,12 +1,12 @@
 #!/bin/bash
 # Night B1 (seed noise by scale) then B2 (Morris) at the share B1 selects. See PROTOCOL.md.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-15_paper-variability
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/pub
+REPO=/mnt/home/gabriele/checkouts/pub
 RUNS=$REPO/outputs/PedSimCityNight
-cp /mnt/home/gabriele/runs/pub/PROVENANCE PROVENANCE
+cp /mnt/home/gabriele/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE PROVENANCE
 echo "B1 start $(date -Is)" >> SUMMARY
 $PY night_sweep.py design noise --seeds 5 --shares 0.05,0.10,0.20 --out design_B1.csv
 $PY night_sweep.py run design_B1.csv --repo $REPO --parallel 8 --heap 40g > run_B1.log 2>&1

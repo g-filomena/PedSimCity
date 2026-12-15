@@ -2,10 +2,10 @@
 # A3-LL: Morris on the local-landmark models (LOCAL_LANDMARKS_DISTANCE and _ANGULAR), over the five parameters that act on them.
 # Starts once A3 (stage_a2L.sh) has written DONE. See PROTOCOL.md, entry of 24 Nov 2026.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_melbourne
+cd /mnt/home/gabriele/runs/CityImage/2026-11-24_melbourne-landmark-sensitivity
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-REPO=/mnt/home/gabriele/pub2
+REPO=/mnt/home/gabriele/checkouts/pub2
 SCORE="--repo $REPO --targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"
 until grep -qx DONE SUMMARY_L; do sleep 600; done
 name=A3LL

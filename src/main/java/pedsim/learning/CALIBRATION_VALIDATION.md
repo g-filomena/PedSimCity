@@ -3,11 +3,16 @@
 Fixed before any run of the calibration design is scored. A change after scoring starts is recorded
 at the end with its date and reason.
 
+**Runs on gdsl1.** Each stage is one experiment, `~/runs/Learning/<date>_barcelona-<stage>/`, with `data/` (one file per run),
+`logs/`, `results/` and a `RUN.md`; the layout dates from 14 Dec 2026. The code trees the stages
+ran from, named `~/checkouts/<name>` below, were deleted then: each is identified by the commit
+the text gives for it.
+
 ## Stages and their names
 
 Two phases, as in the cityImage and night protocols: **calibration** - Variability, Sensitivity,
-Calibration - and **validation**. Runs and scripts: `gdsl1:~/runs/learn_morris/`,
-`~/runs/learn_lhs/` and `~/runs/learn_lhs2/`; `analysis/validation/Barcelona/learning_morris.py`,
+Calibration - and **validation**. Runs and scripts: `gdsl1:~/runs/Learning/2026-11-13_barcelona-sensitivity/logs/`,
+`~/runs/Learning/2026-11-27_barcelona-sensitivity-lhs/logs/` and `~/runs/Learning/2026-11-30_barcelona-calibration/logs/`; `analysis/validation/Barcelona/learning_morris.py`,
 `learning_lhs.py` and `learning_routes.py`. Each stage's files are copied, verbatim, to
 `analysis/validation/Barcelona/stages/<stage>/` and its outputs, once scored, to `results/<stage>/`.
 
@@ -130,9 +135,9 @@ Factors and ranges as in the Sensitivity stage: `uncertaintyPremium` 0-0.5, `unf
 `awarenessThreshold` 0.1 and `discoveryProbability` 0.05 at the year runs' values (inert, or no
 ratio above 2). 40 points (seed 20261127 for the hypercube) x seeds 20261501 and 20261502, and the
 base on seeds 20261401-20261403, so the code can be compared with the Sensitivity stage's base runs
-on the same seeds. Code: `gdsl1:~/learn_tree`, a worktree at `2b0657b` (commits of 27 Nov,
+on the same seeds. Code: `gdsl1:~/checkouts/learn_tree`, a worktree at `2b0657b` (commits of 27 Nov,
 unpushed; slow tests 18 of 18 green there); launched 27 Nov 23:00 UTC, 10 at a time, log
-`~/runs/learn_lhs/logs/SUMMARY`. Finished 30 Nov 10:11 UTC, 83 of 83 runs at rc=0.
+`~/runs/Learning/2026-11-27_barcelona-sensitivity-lhs/logs/logs/SUMMARY`. Finished 30 Nov 10:11 UTC, 83 of 83 runs at rc=0.
 
 ## Changes before scoring, 30 Nov 2026
 
@@ -163,7 +168,7 @@ full on 30 Nov). It has no source now.
   navigators keep 0.4 of it (`unintegratedKeep`), below the threshold either way.
 - The new Calibration design: 20 points (hypercube seed 20261130) x seeds 20261701-02, and its base
   (`uncertaintyPremium` 0.25, `consolidatedShare` 0.32) on seeds 20261401-03; same code
-  (`~/learn_tree` at `2b0657b`: the changes are parameter values), log `~/runs/learn_lhs2/SUMMARY`.
+  (`~/checkouts/learn_tree` at `2b0657b`: the changes are parameter values), log `~/runs/Learning/2026-11-30_barcelona-calibration/logs/SUMMARY`.
   The first design is kept as the second part of the Sensitivity stage.
 - The target and its rule are unchanged: `excess_total` of the 800 m residents against 0.12. It
   should constrain `uncertaintyPremium`; `consolidatedShare` acted weakly on route length in the

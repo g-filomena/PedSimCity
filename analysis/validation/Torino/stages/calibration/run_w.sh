@@ -1,11 +1,11 @@
 #!/bin/bash
-# Night B3 wave 1, continued on ~/perf/b3w (25 Nov 2026, second change of tree; see PROTOCOL.md).
+# Night B3 wave 1, continued on ~/checkouts/perf-b3w (25 Nov 2026, second change of tree; see PROTOCOL.md).
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-NEW=/mnt/home/gabriele/perf/b3w
-RUNS=/mnt/home/gabriele/pub/outputs/PedSimCityNight
+NEW=/mnt/home/gabriele/checkouts/perf-b3w
+RUNS=/mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration/data
 FACTORS=distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
 echo "B3 continued on perf/b3w $(date -Is)" >> SUMMARY
 $PY night_sweep_fast.py run design_B3_w_a.csv --repo $NEW --parallel 4 --heap 40g > run_B3_w_a.log 2>&1 &

@@ -2,11 +2,11 @@
 # Night B3 wave 1, continued on e4187e6 + DestinationIndex without the routes export (25 Nov 2026).
 # Half the remaining runs start at once, the other half when the old tree's jobs have ended.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/pub_night
+cd /mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
-NEW=/mnt/home/gabriele/perf/b3
-RUNS=/mnt/home/gabriele/pub/outputs/PedSimCityNight
+NEW=/mnt/home/gabriele/checkouts/perf-b3
+RUNS=/mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration/data
 FACTORS=distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
 echo "B3 continued on the fast tree $(date -Is)" >> SUMMARY
 $PY night_sweep_fast.py run design_B3_fast_a.csv --repo $NEW --parallel 4 --heap 40g > run_B3_fast_a.log 2>&1 &

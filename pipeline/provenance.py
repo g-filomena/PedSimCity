@@ -11,7 +11,7 @@ outputs (size, sha256, feature count) into the city's provenance file. ``build_l
 
 For layers built before this existed, the stages can be read back from the run's log:
 
-  python pipeline/provenance.py --city Torino --from-log ~/runs/prep_torino_220.log
+  python pipeline/provenance.py --city Torino --from-log ~/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log
 
 Give several logs, oldest first, when the layers came from several runs: a stage takes the record
 of the last run that wrote its checkpoints.

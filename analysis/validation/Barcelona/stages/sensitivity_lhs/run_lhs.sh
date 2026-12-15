@@ -1,9 +1,9 @@
 #!/bin/bash
-# Learning hypercube, Barcelona, 40 learners, 120 days, 83 runs, from /mnt/home/gabriele/learn_tree.
-R=/mnt/home/gabriele/runs/learn_lhs/logs
+# Learning hypercube, Barcelona, 40 learners, 120 days, 83 runs, from /mnt/home/gabriele/checkouts/learn_tree.
+R=/mnt/home/gabriele/runs/Learning/2026-11-27_barcelona-sensitivity-lhs/logs/logs
 J=/usr/local/software/java/jdk-21.0.6/bin/java
 mkdir -p $R
-cd /mnt/home/gabriele/learn_tree
+cd /mnt/home/gabriele/checkouts/learn_tree
 CP="target/classes:$(cat cp.txt)"
 one() {
   id=$1; shift

@@ -2,7 +2,7 @@
   "city": "London",
   "preparation": {
     "written": "2026-10-06T12:32:25+01:00",
-    "source": "read back from run logs: /mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log, /mnt/home/gabriele/runs/prep_london_220_sightlines.log, /mnt/home/gabriele/runs/prep_london_220.log",
+    "source": "read back from run logs: /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log, /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_sightlines.log, /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220.log",
     "stages": {
       "buildings": {
         "started": "2026-10-05 19:19:28,365",
@@ -12,7 +12,7 @@
         ],
         "computed": "2026-10-05 19:19:37,240",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -30,7 +30,7 @@
         ],
         "computed": "2026-10-05 19:33:00,315",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -45,7 +45,7 @@
         ],
         "computed": "2026-10-05 19:50:08,477",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -60,7 +60,7 @@
         ],
         "computed": "2026-10-05 19:50:10,911",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -76,7 +76,7 @@
         ],
         "computed": "2026-10-05 20:19:16,595",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -91,7 +91,7 @@
         ],
         "computed": "2026-10-05 20:22:50,170",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_stages_to_pois.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_stages_to_pois.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
@@ -106,7 +106,7 @@
         ],
         "computed": "2026-10-06 10:40:25,214",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220_sightlines.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220_sightlines.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": null
         }
@@ -118,7 +118,7 @@
         ],
         "computed": "2026-10-06 12:31:24,342",
         "run": {
-          "log": "/mnt/home/gabriele/runs/prep_london_220.log",
+          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_london_220.log",
           "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=50.0",
           "cityImage": {
             "version": "2.2.0",
