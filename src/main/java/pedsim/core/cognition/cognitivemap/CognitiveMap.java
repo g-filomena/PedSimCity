@@ -1,6 +1,7 @@
 package pedsim.core.cognition.cognitivemap;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -508,6 +509,8 @@ public class CognitiveMap extends SharedCognitiveMap {
    * {@code BarrierIntegration} test membership of this set, so an empty one leaves barrier-based
    * navigation with no effect on either cost or routing.
    *
+   * <p>The set is for reading only, and can be asked for at every step of a search.
+   *
    * @return the barrier IDs this agent perceives
    */
   public Set<Integer> getAgentKnownBarriers() {
@@ -517,9 +520,9 @@ public class CognitiveMap extends SharedCognitiveMap {
       // configured to seek or avoid may be one it can never see. What narrows the candidates for
       // such an agent is its {@code AgentBarrierType}, which is the only filter that applied before
       // the known-barrier restriction existed.
-      return new HashSet<>(PedSimCity.barriersMap.keySet());
+      return Collections.unmodifiableSet(PedSimCity.barriersMap.keySet());
     }
-    return agentKnownBarriers;
+    return Collections.unmodifiableSet(agentKnownBarriers);
   }
 
   /**

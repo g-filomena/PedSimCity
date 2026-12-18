@@ -3,6 +3,22 @@
 Notable changes to PedSimCity, most recent first, dated by the day they landed. The format
 follows [Keep a Changelog](https://keepachangelog.com); the project is not yet versioned.
 
+## 2026-12-18
+
+### Fixed
+- `PathFinder.routeSequence` looked for a sub-goal already passed among the junctions the walked
+  streets are drawn from, so it missed some: the route went round to reach the sub-goal again, or
+  back along a street it had just walked. It now looks among the junctions the walk reached. On
+  1,000 origin-destination pairs of Torino with 1 to 3 sub-goals near the straight line, 4 routes
+  by road distance and 1 by angular change were affected, one of them 3,019 m instead of 1,796 m.
+- A leg that backtracked to the origin and found a direct street there took the street but routed
+  the next leg from the origin again, which left a gap in the route.
+
+### Changed
+- `CognitiveMap.getAgentKnownBarriers` returns a read-only view. It copied the set of all barriers
+  at every street a search looked at, for agents without an individualised map in every model but
+  pure minimisation. Routes do not change.
+
 ## 2026-11-27
 
 ### Changed

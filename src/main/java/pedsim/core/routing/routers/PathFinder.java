@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import org.locationtech.jts.planargraph.DirectedEdge;
 import pedsim.core.agents.Agent;
 import pedsim.core.cognition.cognitivemap.SharedCognitiveMap;
@@ -47,8 +46,9 @@ public class PathFinder {
    * result into {@code completeSequence}.
    *
    * <p>The loop is shared because the sub-goal sequence is the same idea whatever routes its legs:
-   * take the waypoints in order, skip one already traversed, take a direct edge where there is one,
-   * otherwise route to it and backtrack if that fails. Only the leg routing differs.
+   * take the waypoints in order, cut the walk at one already traversed, take a direct street where
+   * there is one, otherwise route to it and backtrack if that fails. A sub-goal at
+   * the origin is skipped. Only the leg routing differs.
    *
    * @param sequence the sub-goals, origin first and destination last
    * @param agent the agent being routed
@@ -86,13 +86,11 @@ public class PathFinder {
       moveOn = false;
       tmpDestination = currentNode;
 
-      if (nodesFromEdgesSequence(completeSequence).contains(tmpDestination)) {
-        controlPath(tmpDestination);
-        tmpOrigin = tmpDestination;
+      if (tmpDestination.equals(originNode) || cutAtTraversed(tmpDestination)) {
         continue;
       }
 
-      if (haveEdgesBetween()) {
+      if (takeDirectStreet()) {
         continue;
       }
 
@@ -103,12 +101,8 @@ public class PathFinder {
       }
 
       if (moveOn) {
-        // backtracking sets moveOn two ways. Reaching the origin means this sub-goal was skipped
-        // and the agent has not moved, so tmpOrigin stays; finding a direct edge on the way back
-        // means it has, and updateTmpOrigin has already moved it.
-        if (tmpOrigin != originNode) {
-          tmpOrigin = tmpDestination;
-        }
+        // The sub-goal was skipped, or reached by a direct street; tmpOrigin is where the walk
+        // ends.
         continue;
       }
 
@@ -145,11 +139,7 @@ public class PathFinder {
     updateTmpOrigin();
 
     // check if there's a segment between the new tmpOrigin and the destination
-    final DirectedEdge edge = network.getDirectedEdgeBetween(tmpOrigin, tmpDestination);
-    if (edge != null) {
-      if (!completeSequence.contains(edge)) {
-        completeSequence.add(edge);
-      }
+    if (takeDirectStreet()) {
       moveOn = true; // No need to backtrack anymore
       return;
     }
@@ -176,19 +166,20 @@ public class PathFinder {
   }
 
   /**
-   * Cuts the walk so far at the first point it reaches {@code destinationNode}, a sub-goal it has
-   * already passed.
+   * Cuts the walk so far at the first point it reaches {@code subGoal}, and goes on from there.
    *
-   * @param destinationNode The sub-goal already traversed.
+   * @param subGoal The sub-goal.
+   * @return true if the walk had reached it, false if it is still ahead.
    */
-  protected void controlPath(NodeGraph destinationNode) {
-    for (final DirectedEdge directedEdge : completeSequence) {
-      if (directedEdge.getToNode().equals(destinationNode)) {
-        int lastIndex = completeSequence.indexOf(directedEdge);
-        completeSequence = new ArrayList<>(completeSequence.subList(0, lastIndex + 1));
-        return;
+  private boolean cutAtTraversed(NodeGraph subGoal) {
+    for (int i = 0; i < completeSequence.size(); i++) {
+      if (completeSequence.get(i).getToNode().equals(subGoal)) {
+        completeSequence = new ArrayList<>(completeSequence.subList(0, i + 1));
+        tmpOrigin = subGoal;
+        return true;
       }
     }
+    return false;
   }
 
   /**
@@ -217,20 +208,17 @@ public class PathFinder {
   }
 
   /**
-   * Checks if there are directed edges between two nodes.
+   * Walks the street that joins {@code tmpOrigin} and {@code tmpDestination}, if there is one. The
+   * walk has not used it: it has not reached {@code tmpDestination}.
    *
-   * @return true if edges exist, false otherwise.
+   * @return true if there is one, false otherwise.
    */
-  protected boolean haveEdgesBetween() {
-    // check if edge in between
-    DirectedEdge edge = network.getDirectedEdgeBetween(tmpOrigin, tmpDestination);
-
-    if (edge == null) {
+  private boolean takeDirectStreet() {
+    DirectedEdge street = network.getDirectedEdgeBetween(tmpOrigin, tmpDestination);
+    if (street == null) {
       return false;
     }
-    if (!completeSequence.contains(edge)) {
-      completeSequence.add(edge);
-    }
+    completeSequence.add(street);
     tmpOrigin = tmpDestination;
     return true;
   }
@@ -250,24 +238,5 @@ public class PathFinder {
       }
     }
     return newSequence;
-  }
-
-  public List<NodeGraph> nodesFromEdgesSequence(List<DirectedEdge> directedEdgesSequence) {
-
-    List<NodeGraph> nodes = new ArrayList<>();
-    if (directedEdgesSequence.isEmpty()) {
-      return nodes;
-    }
-
-    nodes =
-        directedEdgesSequence.stream()
-            .map(directedEdge -> ((EdgeGraph) directedEdge.getEdge()).getFromNode())
-            .collect(Collectors.toList());
-
-    EdgeGraph lastEdge =
-        (EdgeGraph) directedEdgesSequence.get(directedEdgesSequence.size() - 1).getEdge();
-    nodes.add(lastEdge.getToNode());
-
-    return nodes;
   }
 }
