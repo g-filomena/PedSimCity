@@ -24,7 +24,7 @@ completed stages unless ``--force``):
               with --remove-dead-ends no) -> consolidate -> clean again (consolidation leaves
               pseudo-nodes and near-copies of a street) -> betweenness centrality (Bc_Rd) -> dual graph
   districts   drive network -> dual graph -> Louvain regions (angular) -> polygonised
-              partitions -> district + gateway per pedestrian node
+              partitions -> district + gateway per pedestrian node (pipeline/districts.py)
   elevation   node z from an optional <City>_DTM raster (skipped when absent; z stays 0)
   barriers    road/water/railway/park barriers from OSM -> integration into edges
               (a_rivers, w_parks, p_barr, n_barr + structuring barriers)
@@ -88,6 +88,7 @@ import requests
 
 import cityImage as ci
 
+import districts as pedestrian_districts
 import paths
 import provenance
 
@@ -407,9 +408,9 @@ def stage_districts(args, stager: Stager) -> None:
 
     nodes = stager.load("nodes_network")
     edges = stager.load("edges_network")
-    # cityImage's region-membership helpers (amend_nodes_membership) look nodes up by nodeID via
-    # .loc, so index by nodeID: the checkpoint reload gives a plain RangeIndex, which KeyErrors as
-    # soon as a small/disconnected district needs amending.
+    # The region-membership helpers (amend_nodes_membership) look nodes up by nodeID via .loc, so
+    # index by nodeID: the checkpoint reload gives a plain RangeIndex, which KeyErrors as soon as a
+    # small/disconnected district needs amending.
     nodes = nodes.set_index("nodeID", drop=False)
     nodes.index.name = None
 
@@ -445,10 +446,11 @@ def stage_districts(args, stager: Stager) -> None:
     partitions = ci.polygonise_partitions(kept, column, convex_hull=False, buffer=5)
 
     log.info("districts: assigning %d partitions to the pedestrian nodes", len(partitions))
-    nodes = ci.district_to_nodes_from_polygons(nodes, partitions, column)
+    # The pedestrian nodes take their districts here (pipeline/districts.py), not in cityImage.
+    nodes = pedestrian_districts.districts_to_nodes_from_polygons(nodes, partitions, column)
     nodes[column] = nodes[column].astype(int)
-    nodes = ci.amend_nodes_membership(nodes, edges, column, args.district_min_size)
-    nodes = ci.find_gateways(nodes, edges, column)
+    nodes = pedestrian_districts.amend_nodes_membership(nodes, edges, column, args.district_min_size)
+    nodes = pedestrian_districts.find_gateways(nodes, edges, column)
 
     # Java contract: integer 'district' + 0/1 'gateway' on the nodes.
     nodes["district"] = nodes[column].astype(int)

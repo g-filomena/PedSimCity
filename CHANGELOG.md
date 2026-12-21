@@ -3,6 +3,18 @@
 Notable changes to PedSimCity, most recent first, dated by the day they landed. The format
 follows [Keep a Changelog](https://keepachangelog.com); the project is not yet versioned.
 
+## 2026-12-21
+
+### Changed
+- The city preparation's districts stage assigns the pedestrian nodes their districts and gateways
+  with `pipeline/districts.py` (`districts_to_nodes_from_polygons`, `amend_nodes_membership`,
+  `find_gateways`), copied from cityImage's master of 21 December 2026, instead of calling
+  cityImage, where those functions are to be deprecated. The copies are today's cityImage code,
+  newer than the PyPI release `build_city.bat` installs (3.1.0): ties are broken by geometry, not
+  by the order of the rows (a node in or near several polygons takes the district most of them
+  have, then the lowest; amending prefers the larger part, then the nearest neighbour), so a
+  rebuilt city may have a few nodes in another district than before.
+
 ## 2026-12-18
 
 ### Fixed
