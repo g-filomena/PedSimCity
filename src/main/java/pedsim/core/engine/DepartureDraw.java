@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import pedsim.core.utilities.Seeds;
 
 /**
  * Draws who sets off by chance, and at what moment.
@@ -80,16 +81,7 @@ final class DepartureDraw {
   }
 
   private void set(Clock clock, int agentID) {
-    long mixed = mix(mix(mix(seed) + agentID) + clock.departures);
-    random.setSeed(mixed);
+    random.setSeed(Seeds.of(seed, agentID, clock.departures));
     clock.remaining = -Math.log(1.0 - random.nextDouble());
-  }
-
-  /** Spreads a key over all the bits, the lower 32 above all: the generator takes only those. */
-  private static long mix(long key) {
-    long z = key + 0x9E3779B97F4A7C15L;
-    z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-    z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-    return z ^ (z >>> 31);
   }
 }

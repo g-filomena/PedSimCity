@@ -12,6 +12,7 @@ import pedsim.core.agents.Agent;
 import pedsim.core.cognition.cognitivemap.SharedCognitiveMap;
 import pedsim.core.parameters.Pars;
 import pedsim.core.utilities.LoggerUtil;
+import pedsim.core.utilities.Seeds;
 import sim.graph.NodeGraph;
 import sim.graph.NodesLookup;
 
@@ -38,6 +39,26 @@ public class Populate {
   /** Seeds the populate-time generator from the model seed. Call before drawing anything. */
   protected void seedFrom(PedSimCity state) {
     random = new MersenneTwisterFast(state.seed() * 104729L);
+  }
+
+  /** What a stretch of the populate-time draws is for: each has streams of its own. */
+  protected enum Draws {
+    RESIDENT,
+    INBOUND_FLOW,
+    TOURIST,
+    PARKING_TURN,
+    PARKING_SPACE
+  }
+
+  /**
+   * Restarts the generator for one person or flow, so that how many draws one of them takes does not
+   * move the others'.
+   *
+   * @param draws what the draws are for
+   * @param id which one, among those of its kind
+   */
+  protected void drawFor(Draws draws, int id) {
+    random.setSeed(Seeds.of(state.seed(), 104729L, draws.ordinal(), id));
   }
 
   protected NodeGraph homeNode;
@@ -68,7 +89,13 @@ public class Populate {
     int totalAgents = Pars.numAgents;
     logger.info("Creating " + totalAgents + " Agents. Building Their Cognitive Maps");
     List<Agent> newAgents =
-        IntStream.range(0, totalAgents).mapToObj(this::createAgent).collect(Collectors.toList());
+        IntStream.range(0, totalAgents)
+            .mapToObj(
+                id -> {
+                  drawFor(Draws.RESIDENT, id);
+                  return createAgent(id);
+                })
+            .collect(Collectors.toList());
 
     // Step 2: Register agents sequentially (Thread-safe state update)
     for (Agent agent : newAgents) {

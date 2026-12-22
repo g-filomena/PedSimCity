@@ -11,6 +11,11 @@ follows [Keep a Changelog](https://keepachangelog.com); the project is not yet v
   the first move of a leg covers the time up to the next step. A leg used to wait for a step to
   start and lasted until the end of the step it ended in. `duration_min`, `start_step` and
   `end_step` in the trip files are exact, so durations are shorter than before by some minutes.
+- The population is drawn with a generator for each resident, inbound flow, tourist and parking
+  claim (`Populate.drawFor`). All came from one, so a street less that made one more or one fewer
+  person look for a parking space gave the city other tourists (`to_fix.md`, 46). Tourists are
+  added before the inbound commuters by car, and have lower IDs than they. **A seed gives another
+  population than before.**
 - Agents leave home at a moment of their own instead of in batches every 20 minutes. Every agent has
   a clock (`DepartureDraw`), an exponential draw run down at the rate the departure share and its
   persona's weight give it while it is at home; commuters leave at the minute already drawn for them.

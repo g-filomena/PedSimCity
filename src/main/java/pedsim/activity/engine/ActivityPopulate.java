@@ -46,8 +46,10 @@ public class ActivityPopulate extends Populate {
     }
     super.populate(state);
     logRealisedSexRatio();
-    allocateCarParks(addInboundCommuters());
+    List<CarClaim> inboundByCar = addInboundCommuters();
     addTourists();
+    // Last: how many inbound commuters find a space decides how many agents this adds.
+    allocateCarParks(inboundByCar);
   }
 
   /**
@@ -62,10 +64,12 @@ public class ActivityPopulate extends Populate {
     }
     double expected =
         Tourists.nightsOn(TimePars.SIMULATION_START_DATE) * Pars.percentagePopulationAgent;
+    drawFor(Draws.TOURIST, -1);
     int count = (int) Math.floor(expected) + (random.nextDouble() < expected % 1.0 ? 1 : 0);
     int nextID = state.agentsList.stream().mapToInt(a -> a.agentID).max().orElse(-1) + 1;
     int firstID = nextID;
     for (int i = 0; i < count; i++) {
+      drawFor(Draws.TOURIST, i);
       NodeGraph accommodation = Tourists.drawAccommodation(random);
       ActivityAgent agent = createNonResidentAgent(nextID++);
       agent.setHomeAndWorkplace(accommodation, null);
@@ -92,6 +96,14 @@ public class ActivityPopulate extends Populate {
   /** An inbound commuter who drives to a workplace in the zone, built once a space is found. */
   protected record CarClaim(InboundCommuters.Flow flow, NodeGraph work) {}
 
+  /** The place in the queue for a space of a resident or a {@link CarClaim}. */
+  private record ParkingTurn(Object claim, int id, long rank) {}
+
+  private ParkingTurn parkingTurn(Object claim, int id) {
+    drawFor(Draws.PARKING_TURN, id);
+    return new ParkingTurn(claim, id, random.nextLong());
+  }
+
   /**
    * Gives every commuter who drives into the limited-traffic zone a space ({@link
    * CarParks#reserve}), residents and inbound commuters alike, in an order drawn from the seed so
@@ -115,18 +127,24 @@ public class ActivityPopulate extends Populate {
       }
     }
     residents.sort(java.util.Comparator.comparingInt(a -> a.agentID));
-    List<Object> claims = new ArrayList<>(residents);
-    claims.addAll(inbound);
-    for (int i = claims.size() - 1; i > 0; i--) {
-      java.util.Collections.swap(claims, i, random.nextInt(i + 1));
+    List<ParkingTurn> turns = new ArrayList<>();
+    for (ActivityAgent resident : residents) {
+      turns.add(parkingTurn(resident, resident.agentID));
     }
+    for (int i = 0; i < inbound.size(); i++) {
+      turns.add(parkingTurn(inbound.get(i), -1 - i));
+    }
+    turns.sort(
+        java.util.Comparator.comparingLong(ParkingTurn::rank).thenComparingInt(ParkingTurn::id));
     int nextID = state.agentsList.stream().mapToInt(a -> a.agentID).max().orElse(-1) + 1;
     int residentsParked = 0;
     int residentsToTransit = 0;
     int residentsOff = 0;
     int inboundParked = 0;
     int inboundOff = 0;
-    for (Object claim : claims) {
+    for (ParkingTurn turn : turns) {
+      Object claim = turn.claim();
+      drawFor(Draws.PARKING_SPACE, turn.id());
       if (claim instanceof ActivityAgent resident) {
         NodeGraph park = CarParks.reserve(resident.workNode, random);
         if (park != null) {
@@ -185,7 +203,9 @@ public class ActivityPopulate extends Populate {
     int stop = 0;
     int unplaced = 0;
     double offStreet = 0.0;
+    int flowIndex = 0;
     for (InboundCommuters.Flow flow : flows) {
+      drawFor(Draws.INBOUND_FLOW, flowIndex++);
       if (flow.arrival() == InboundCommuters.Arrival.OFF_STREET) {
         offStreet += flow.people();
         continue;
