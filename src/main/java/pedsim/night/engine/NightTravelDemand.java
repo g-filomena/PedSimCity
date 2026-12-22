@@ -105,8 +105,8 @@ public class NightTravelDemand extends ActivityTravelDemand {
     // The pair differs in vulnerability and in nothing else: the twins share their random streams
     // (NightPopulate), so they draw the same agenda, destinations and decisions as long as they
     // make the same legs.
-    vulnAgent.startWalkingAlone();
-    normalAgent.startWalkingAlone();
+    vulnAgent.leaveAt(steps);
+    normalAgent.leaveAt(steps);
     pairsReleased++;
 
     LoggerUtil.getLogger()

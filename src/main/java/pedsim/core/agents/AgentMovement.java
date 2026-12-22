@@ -19,10 +19,13 @@ public class AgentMovement {
   // How much to move the agent by in each step()
   protected double reach = 0.0;
 
-  /** Share of the current step spent walking, and of the next one. */
+  /** Steps' worth of walking in the current move, and in the next one. */
   private double stepShare = 1.0;
 
   private double nextStepShare = 1.0;
+
+  /** Whether the current move is made at the faster pace. */
+  private boolean hurrying;
 
   // start, current, end position along current line
   protected DirectedEdge firstDirectedEdge = null;
@@ -118,12 +121,21 @@ public class AgentMovement {
   }
 
   /**
-   * The path starts part of the way through a step: the first move covers only the rest of it.
+   * The path starts at a moment other than the current step: the first move, at the next step, covers
+   * the time between the two.
    *
-   * @param elapsed share of the step gone when the agent sets off, in {@code [0, 1)}
+   * @param steps from the current step to the start, below 1; negative for a start already past
    */
-  public void startInsideStep(double elapsed) {
-    nextStepShare = 1.0 - elapsed;
+  public void startAfter(double steps) {
+    nextStepShare = 1.0 - steps;
+  }
+
+  /**
+   * Metres the agent covers in a whole step at the pace of the current move.
+   */
+  private double metresPerStep() {
+    return Pars.moveRate * (agent != null ? agent.getSpeedFactor() : 1.0)
+        + (hurrying ? Pars.moveRate * Pars.SPEED_INCREMENT_FACTOR : 0.0);
   }
 
   /**
@@ -166,6 +178,7 @@ public class AgentMovement {
     // directedEdgesSequence already
     if (indexOnSequence >= directedEdgesSequence.size()) {
       agent.reachedDestination.set(true);
+      agent.arriveAt(state.schedule.getSteps() - residualMove / metresPerStep());
       indexOnSequence -= 1; // make sure index is correct
       updateData();
       return;
@@ -212,14 +225,16 @@ public class AgentMovement {
   protected void resetReach() {
     stepShare = nextStepShare;
     nextStepShare = 1.0;
-    reach = stepShare * Pars.moveRate * (agent != null ? agent.getSpeedFactor() : 1.0);
+    hurrying = false;
+    reach = stepShare * metresPerStep();
   }
 
   /**
    * Increases the agent's movement reach based on the speed factor for night time.
    */
   protected void increaseReach() {
-    reach = reach + (stepShare * Pars.moveRate * Pars.SPEED_INCREMENT_FACTOR);
+    hurrying = true;
+    reach = stepShare * metresPerStep();
   }
 
   /**
@@ -253,11 +268,7 @@ public class AgentMovement {
         .getState()
         .tripRecorder
         .recordTrip(
-            agent,
-            agent.tripStartStep,
-            state.schedule.getSteps(),
-            edgesWalkedSoFar,
-            agent.isVulnerable());
+            agent, agent.tripStartStep, agent.moment(), edgesWalkedSoFar, agent.isVulnerable());
   }
 
   /**

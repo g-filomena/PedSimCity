@@ -97,8 +97,12 @@ public class Agent implements Steppable {
   public double metersWalkedDay = 0.0;
   public double tripStartStep = 0.0;
 
-  /** When the agent last left home or is about to, in steps; a fraction falls inside a step. */
-  private double departureStep = 0.0;
+  /**
+   * The moment up to which the agent's day is settled, in steps, with a fraction inside a step: when
+   * it leaves, arrives, ends a stay or gets off a vehicle. A leg starts then, and its first move
+   * makes up the difference with the step.
+   */
+  private double moment = 0.0;
 
   public List<Coordinate> spookLocations = new ArrayList<>();
 
@@ -171,7 +175,7 @@ public class Agent implements Steppable {
       handleReachedDestination();
     } else if (isAway()) {
       stepAway();
-    } else if (isAtDestination() && timeAtDestination <= state.schedule.getSteps()) {
+    } else if (isAtDestination() && stayEnds()) {
       goHome();
     } else if (isAtDestination()) {
       ;
@@ -188,9 +192,32 @@ public class Agent implements Steppable {
     return WALK_LEG;
   }
 
+  /** Whether the stay ends within the current step; if so, the agent's next leg starts there. */
+  protected boolean stayEnds() {
+    if (timeAtDestination >= state.schedule.getSteps() + 1) {
+      return false;
+    }
+    moment = Math.max(moment, timeAtDestination);
+    return true;
+  }
+
+  /**
+   * The moment, in steps, at which the agent left, arrived, ended a stay or got off a vehicle,
+   * whichever came last.
+   */
+  protected double moment() {
+    return moment;
+  }
+
+  /** The walk ends at this moment, in steps. */
+  void arriveAt(double step) {
+    moment = step;
+  }
+
   /** While away, waits for {@link #awayUntilStep} and then reappears. */
   protected void stepAway() {
-    if (awayUntilStep <= state.schedule.getSteps()) {
+    if (awayUntilStep < state.schedule.getSteps() + 1) {
+      moment = awayUntilStep;
       awayUntilStep = Double.MAX_VALUE;
       returnFromAway();
     }
@@ -281,10 +308,10 @@ public class Agent implements Steppable {
   public void reinitializeMovementPath() {
     planRoute();
     spookLocations.clear();
-    tripStartStep = Math.max(state.schedule.getSteps(), departureStep);
+    tripStartStep = moment;
     agentMovement = createMovement();
     agentMovement.initialisePath(getRoute());
-    agentMovement.startInsideStep(tripStartStep - state.schedule.getSteps());
+    agentMovement.startAfter(moment - state.schedule.getSteps());
   }
 
   /**
@@ -316,19 +343,18 @@ public class Agent implements Steppable {
   }
 
   /**
-   * Sends the agent out at a moment that need not be the start of a step. On its first step it walks
-   * for what is left of it.
+   * Sends the agent out at a moment that need not be the start of a step.
    *
    * @param step when it leaves, in steps, now or later
    */
   public void leaveAt(double step) {
-    departureStep = step;
+    moment = step;
     startWalkingAlone();
   }
 
   /** Whether the agent sent out leaves within the current step rather than in a later one. */
   protected boolean isDue() {
-    return departureStep < state.schedule.getSteps() + 1;
+    return moment < state.schedule.getSteps() + 1;
   }
 
   public void startWalkingAlone() {
@@ -595,7 +621,7 @@ public class Agent implements Steppable {
    */
   protected void handleReachedSoloDestination() {
     status = AgentStatus.AT_DESTINATION;
-    calculateTimeAtDestination(state.schedule.getSteps());
+    calculateTimeAtDestination(moment);
   }
 
   /**
@@ -613,9 +639,9 @@ public class Agent implements Steppable {
    * like when nothing is known about what the stop is for. Subclasses that know the purpose —
    * {@code ActivityAgent} has the persona's stay distributions — answer from that instead.
    *
-   * @param steps the current simulation step.
+   * @param steps when the agent arrived, in steps.
    */
-  protected void calculateTimeAtDestination(long steps) {
+  protected void calculateTimeAtDestination(double steps) {
     int randomMinutes = 15 + random.nextInt(106);
     timeAtDestination = (randomMinutes * TimePars.MINUTE_TO_STEPS) + steps;
   }

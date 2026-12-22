@@ -6,6 +6,11 @@ follows [Keep a Changelog](https://keepachangelog.com); the project is not yet v
 ## 2026-12-22
 
 ### Changed
+- Every leg starts and ends at its own moment, not at a multiple of the step. An agent keeps the
+  moment it left, arrived, ended a stay or got off a vehicle; stays and rides count from there, and
+  the first move of a leg covers the time up to the next step. A leg used to wait for a step to
+  start and lasted until the end of the step it ended in. `duration_min`, `start_step` and
+  `end_step` in the trip files are exact, so durations are shorter than before by some minutes.
 - Agents leave home at a moment of their own instead of in batches every 20 minutes. Every agent has
   a clock (`DepartureDraw`), an exponential draw run down at the rate the departure share and its
   persona's weight give it while it is at home; commuters leave at the minute already drawn for them.

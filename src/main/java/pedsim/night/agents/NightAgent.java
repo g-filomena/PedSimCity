@@ -138,7 +138,7 @@ public class NightAgent extends ActivityAgent {
     } else if (isAway()) {
       stepAway();
     } else if (isAtDestination()) {
-      if (timeAtDestination <= state.schedule.getSteps()) {
+      if (stayEnds()) {
         goHome();
       }
       // else: still resting at the destination.

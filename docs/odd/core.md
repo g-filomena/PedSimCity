@@ -164,7 +164,8 @@ lunch, evening and night peaks and a weekday, Friday and weekend shape). Each ag
 a moment of its own: an exponential clock, drawn for the agent, runs at the rate the departure share
 gives the people at home at that time. The demand and who is at home are read every
 `releaseAgentsEveryMinutes` (5 minutes, one step); an agent that leaves inside a step walks, in its
-first step, for what is left of it. The number of departures varies around the expected one.
+first step, for what is left of it. The same holds for every leg: arrivals, the ends of stays and of
+rides have their own moment, and what follows is counted from there. The number of departures varies around the expected one.
 
 At each step, for every agent:
 

@@ -653,7 +653,7 @@ public class ActivityAgent extends Agent {
     state.agentsWalking.remove(this);
     pedsim.core.engine.SimulationStateStore.getInstance().removeAgent(agentID);
     status = AgentStatus.AWAY;
-    awayUntilStep = state.schedule.getSteps() + ride.minutes() * TimePars.MINUTE_TO_STEPS;
+    awayUntilStep = moment() + ride.minutes() * TimePars.MINUTE_TO_STEPS;
   }
 
   /** Off the vehicle: walks from the stop or the car park to where the leg was going. */
@@ -729,8 +729,7 @@ public class ActivityAgent extends Agent {
     if (onLunchBreak && lunchAtHome && homeNode.equals(lastDestination)) {
       state.agentsAtHome.remove(this);
       status = AgentStatus.AT_DESTINATION;
-      timeAtDestination =
-          state.schedule.getSteps() + lunchHomeStayMinutes * TimePars.MINUTE_TO_STEPS;
+      timeAtDestination = moment() + lunchHomeStayMinutes * TimePars.MINUTE_TO_STEPS;
       return;
     }
     super.handleReachedSoloDestination();
@@ -1009,7 +1008,7 @@ public class ActivityAgent extends Agent {
    * discretionary stops, and the core uniform draw otherwise.
    */
   @Override
-  protected void calculateTimeAtDestination(long steps) {
+  protected void calculateTimeAtDestination(double steps) {
     boolean atWork = lastDestination != null && lastDestination.equals(workNode);
     if (persona != null && atWork) {
       timeAtDestination =
