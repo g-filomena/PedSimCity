@@ -278,6 +278,11 @@ public class ActivityTravelDemand extends BaselineTravelDemand {
     return due;
   }
 
+  @Override
+  public int scheduledMinute(Agent agent, LocalDateTime time) {
+    return ((ActivityAgent) agent).mandatoryDepartureMinute();
+  }
+
   /**
    * One departure sets a whole trip chain in motion, so the count handed to the release manager is
    * a count of chains. The conversion from the day's leg budget to chains is this module's - see

@@ -10,7 +10,12 @@ public class TimePars {
   // in seconds. One step = 5 minutes (finer than the historical 20 so that trips span several
   // steps and intra-hour flow dynamics are resolved; moveRate is derived from this in Pars).
   public static double STEP_DURATION = 300; // seconds
-  public static int releaseAgentsEveryMinutes = 20;
+
+  /**
+   * Minutes between release events. Each agent leaves at a moment of its own inside the interval, so
+   * this only sets how often the demand and who is at home are read; one step is the finest useful.
+   */
+  public static int releaseAgentsEveryMinutes = 5;
 
   /**
    * Calendar date of simulation step 0 (00:00). Gives the simulation real dates so that day-of-week

@@ -48,6 +48,17 @@ public interface TravelDemand {
   java.util.List<Agent> scheduledDepartures(LocalDateTime time);
 
   /**
+   * The minute of the day at which an agent of {@link #scheduledDepartures} sets out.
+   *
+   * @param agent an agent due in this release event
+   * @param time the moment of the release event
+   * @return the minute, at or after {@code time}; that of {@code time} unless the module knows better
+   */
+  default int scheduledMinute(Agent agent, LocalDateTime time) {
+    return time.getHour() * 60 + time.getMinute();
+  }
+
+  /**
    * Departures one person makes by chance on an average day.
    *
    * <p>What is left of the day's travel once the scheduled departures have taken theirs. A count of

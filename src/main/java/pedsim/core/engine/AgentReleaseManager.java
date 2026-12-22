@@ -1,6 +1,5 @@
 package pedsim.core.engine;
 
-import ec.util.MersenneTwisterFast;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -9,9 +8,7 @@ import java.io.PrintWriter;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.logging.Logger;
 import pedsim.core.agents.Agent;
 import pedsim.core.parameters.Pars;
@@ -32,7 +29,7 @@ public class AgentReleaseManager implements AutoCloseable {
   protected LocalDateTime currentTime;
 
   /** Seeded from the model's seed and the day, so a release schedule is repeatable. */
-  protected MersenneTwisterFast random;
+  private final DepartureDraw draw;
 
   protected PedSimCity state;
 
@@ -59,7 +56,7 @@ public class AgentReleaseManager implements AutoCloseable {
     this.state = state;
     this.demand = state.travelDemand();
     this.dayNumber = dayNumber;
-    random = new MersenneTwisterFast(state.seed() * 7919L + dayNumber);
+    draw = new DepartureDraw(state.seed() * 7919L + dayNumber);
     resetMetersWalkedSoFar();
     state.trace().reset();
     metersWalkedSoFarToday = 0.0;
@@ -90,10 +87,10 @@ public class AgentReleaseManager implements AutoCloseable {
 
     // Scheduled departures first. People with somewhere they have to be are not a matter of
     // chance, and the unscheduled count below has already had their travel subtracted.
-    int agentsReleased = releaseScheduled();
+    int agentsReleased = releaseScheduled(steps);
     double departuresPerPerson = demand.unscheduledDeparturesPerPerson(currentTime);
     if (departuresPerPerson > 0.0) {
-      agentsReleased += releaseAgentsByCount(departuresPerPerson);
+      agentsReleased += releaseByChance(steps, departuresPerPerson);
     }
 
     logRelease(steps, agentsReleased);
@@ -110,91 +107,59 @@ public class AgentReleaseManager implements AutoCloseable {
    * job means going to it, so a commute is generated rather than drawn; what is left to chance is
    * the discretionary travel around it.
    *
+   * @param steps the current simulation step count
    * @return the number of agents released
    */
-  private int releaseScheduled() {
+  private int releaseScheduled(double steps) {
     int released = 0;
+    int now = currentTime.getHour() * 60 + currentTime.getMinute();
     for (Agent agent : demand.scheduledDepartures(currentTime)) {
-      agent.startWalkingAlone();
+      int minutesAhead = Math.max(0, demand.scheduledMinute(agent, currentTime) - now);
+      agent.leaveAt(steps + minutesAhead * TimePars.MINUTE_TO_STEPS);
       released++;
     }
     return released;
   }
 
-  /** Fractional part of a release event's agent count, carried to the next event. */
-  private double residualAgents = 0.0;
-
   /**
-   * Releases the agents the day's activity pattern says should set off now.
+   * Releases the agents that set off by chance in this release event.
    *
-   * <p>The count is the population's daily departures spread over the day by the departure share.
-   * Fractions are carried rather than rounded away: a share that asks for 0.4 agents at every one
-   * of seventy-two events is asking for twenty-nine agents over the day, not zero.
+   * <p>The expected number is the population's daily departures spread over the day by the departure
+   * share; {@link DepartureDraw} says who leaves and at what moment of the interval.
    *
    * <p>Nothing here consults a distance. How far these people walk is settled where they choose
    * where to go, and the day's metres are an outcome to be compared against
    * {@code metersPerDayPerPerson} rather than a budget arranged to match it.
    *
+   * @param steps the current simulation step count
    * @param departuresPerPerson unscheduled departures one person makes on an average day
    * @return the number of agents released
    */
-  private int releaseAgentsByCount(double departuresPerPerson) {
-    double wanted =
+  private int releaseByChance(double steps, double departuresPerPerson) {
+    double expected =
         Pars.numAgents
-                * departuresPerPerson
-                * demand.departureShare(currentTime)
-                * demand.releaseBudgetMultiplier(currentTime)
-            + residualAgents;
-    int toRelease = (int) Math.floor(wanted);
-    residualAgents = wanted - toRelease;
-    if (toRelease <= 0) {
-      return 0;
+            * departuresPerPerson
+            * demand.departureShare(currentTime)
+            * demand.releaseBudgetMultiplier(currentTime);
+
+    // Sorted by ID: the key set of a ConcurrentHashMap iterates in identity-hash order.
+    List<Agent> atHome = new ArrayList<>(state.agentsAtHome);
+    atHome.sort(Comparator.comparingInt(agent -> agent.agentID));
+    int hour = currentTime.getHour();
+    int[] agentIDs = new int[atHome.size()];
+    double[] weights = new double[atHome.size()];
+    for (int i = 0; i < agentIDs.length; i++) {
+      agentIDs[i] = atHome.get(i).agentID;
+      weights[i] = demand.releaseCandidateWeight(atHome.get(i), hour);
     }
 
-    // Ordered by agent ID before anything draws from it. state.agentsAtHome is a
-    // ConcurrentHashMap key set and Agent overrides no hashCode, so it iterates in identity-hash
-    // order - which HotSpot derives from a per-JVM generator. Copying it into a list and then
-    // indexing that list by position meant the same seed drew the same index into a differently
-    // ordered list, and released a different agent, on a different machine. The draw below is
-    // uniform over the list, so imposing an order changes no distribution; it only fixes which
-    // agent sits at each index.
-    List<Agent> candidates = new ArrayList<>(state.agentsAtHome);
-    if (candidates.isEmpty()) {
-      return 0;
+    List<DepartureDraw.Departure> departures = draw.over(agentIDs, weights, expected);
+    for (DepartureDraw.Departure departure : departures) {
+      atHome
+          .get(departure.index())
+          .leaveAt(steps + departure.share() * TimePars.releaseAgentsEverySteps);
     }
-    candidates.sort(Comparator.comparingInt(candidate -> candidate.agentID));
-
-    int hour = currentTime != null ? currentTime.getHour() : 0;
-    // Insertion-ordered, so the order agents are started - and therefore the order they enter the
-    // schedule and plan their routes - follows the draw order rather than identity-hash order.
-    Set<Agent> released = new LinkedHashSet<>();
-    int attempts = 0;
-    int maxAttempts = Math.max(100, candidates.size() * 20);
-
-    while (released.size() < toRelease
-        && released.size() < candidates.size()
-        && attempts < maxAttempts) {
-      attempts++;
-      // Uniform among the agents at home, which leaves the per-agent trip count binomial - the
-      // no-information baseline. Real walking is concentrated on fewer people than that, but
-      // nothing
-      // measured says by how much; a propensity, once the data support one, belongs in
-      // releaseCandidateWeight below rather than in a bias applied here.
-      Agent candidate = candidates.get(random.nextInt(candidates.size()));
-      if (released.contains(candidate)) {
-        continue;
-      }
-      double weight = demand.releaseCandidateWeight(candidate, hour);
-      if (weight < 1.0 && random.nextDouble() >= weight) {
-        continue;
-      }
-      released.add(candidate);
-    }
-
-    for (Agent agent : released) {
-      agent.startWalkingAlone();
-    }
-    return released.size();
+    return departures.size();
   }
 
   /**

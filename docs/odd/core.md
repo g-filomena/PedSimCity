@@ -158,11 +158,13 @@ network is measured (300 node pairs between 200 and 3,000 m apart, routed by A*)
 model is executed for a certain number of jobs, in parallel or sequentially; job *n* uses seed
 `seed + n`. For each job the simulation is populated with the agents (see 5. Initialization).
 
-Time is organised in days. Every `releaseAgentsEveryMinutes` (20 minutes) the model releases a
-number of agents from home: the day's departures are `departuresPerPersonPerDay` times the number of
-agents, spread over the day by a departure share (a density over the 24 hours, with morning, lunch,
-evening and night peaks and a weekday, Friday and weekend shape). Agents at home are drawn at random
-among those available.
+Time is organised in days. The day's expected departures are `departuresPerPersonPerDay` times the number
+of agents, spread over the day by a departure share (a density over the 24 hours, with morning,
+lunch, evening and night peaks and a weekday, Friday and weekend shape). Each agent at home leaves at
+a moment of its own: an exponential clock, drawn for the agent, runs at the rate the departure share
+gives the people at home at that time. The demand and who is at home are read every
+`releaseAgentsEveryMinutes` (5 minutes, one step); an agent that leaves inside a step walks, in its
+first step, for what is left of it. The number of departures varies around the expected one.
 
 At each step, for every agent:
 

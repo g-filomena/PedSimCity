@@ -19,6 +19,11 @@ public class AgentMovement {
   // How much to move the agent by in each step()
   protected double reach = 0.0;
 
+  /** Share of the current step spent walking, and of the next one. */
+  private double stepShare = 1.0;
+
+  private double nextStepShare = 1.0;
+
   // start, current, end position along current line
   protected DirectedEdge firstDirectedEdge = null;
   public EdgeGraph currentEdge = null;
@@ -113,6 +118,15 @@ public class AgentMovement {
   }
 
   /**
+   * The path starts part of the way through a step: the first move covers only the rest of it.
+   *
+   * @param elapsed share of the step gone when the agent sets off, in {@code [0, 1)}
+   */
+  public void startInsideStep(double elapsed) {
+    nextStepShare = 1.0 - elapsed;
+  }
+
+  /**
    * Moves the agent along the current path.
    */
   public void keepWalking() {
@@ -196,14 +210,16 @@ public class AgentMovement {
    * speed factor (1.0 unless a module assigns one).
    */
   protected void resetReach() {
-    reach = Pars.moveRate * (agent != null ? agent.getSpeedFactor() : 1.0);
+    stepShare = nextStepShare;
+    nextStepShare = 1.0;
+    reach = stepShare * Pars.moveRate * (agent != null ? agent.getSpeedFactor() : 1.0);
   }
 
   /**
    * Increases the agent's movement reach based on the speed factor for night time.
    */
   protected void increaseReach() {
-    reach = reach + (Pars.moveRate * Pars.SPEED_INCREMENT_FACTOR);
+    reach = reach + (stepShare * Pars.moveRate * Pars.SPEED_INCREMENT_FACTOR);
   }
 
   /**

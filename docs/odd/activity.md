@@ -107,8 +107,9 @@ Once per simulated day, before the first step (submodel 7.4):
 4. The departure profile of the day is built from the personas' windows, the purposes' opening
    hours and the realised persona mix (submodel 7.5).
 
-At each release event, the agents due to commute are released unconditionally; the discretionary
-departures of the event are drawn among the agents at home, weighted by their persona.
+The agents due to commute leave at their own minute, unconditionally; the discretionary departures
+are drawn agent by agent among those at home (core, 3. Process overview), at a rate weighted by their
+persona.
 
 An agent released for a discretionary chain composes its agenda (submodel 7.6) and visits its
 activities in turn: home, then one or more activities, then home. For each leg the agent chooses a

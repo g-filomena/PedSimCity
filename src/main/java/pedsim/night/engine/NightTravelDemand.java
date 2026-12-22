@@ -53,7 +53,7 @@ public class NightTravelDemand extends ActivityTravelDemand {
     announceCapacityOnce(dayNumber);
 
     // A pair released into daylight is a pair the manipulated variable cannot reach.
-    if (!night.isDark) {
+    if (!night.isDark || !isPairEvent(steps)) {
       return 0;
     }
 
@@ -75,6 +75,12 @@ public class NightTravelDemand extends ActivityTravelDemand {
       released += releasePair(pairsReleased, steps);
     }
     return 2 * released;
+  }
+
+  /** Whether pairs are due at this release event; the first event of a run is at step 1. */
+  static boolean isPairEvent(double steps) {
+    double minutes = (steps - 1.0) / TimePars.MINUTE_TO_STEPS;
+    return minutes % NightPars.abReleaseEveryMinutes < TimePars.releaseAgentsEveryMinutes;
   }
 
   /**
@@ -134,7 +140,7 @@ public class NightTravelDemand extends ActivityTravelDemand {
             requested,
             darkEvents,
             dateOf(dayNumber),
-            TimePars.releaseAgentsEveryMinutes,
+            NightPars.abReleaseEveryMinutes,
             pairsPerEvent(requested, darkEvents));
     if (darkEvents == 0) {
       LoggerUtil.getLogger()
@@ -151,11 +157,11 @@ public class NightTravelDemand extends ActivityTravelDemand {
    */
   private int darkReleaseEventsToday(int dayNumber) {
     LocalDate date = dateOf(dayNumber);
-    int eventsPerDay = (24 * 60) / Math.max(1, TimePars.releaseAgentsEveryMinutes);
+    int eventsPerDay = (24 * 60) / Math.max(1, NightPars.abReleaseEveryMinutes);
     int dark = 0;
     for (int event = 0; event < eventsPerDay; event++) {
       LocalDateTime time =
-          date.atStartOfDay().plusMinutes((long) event * TimePars.releaseAgentsEveryMinutes);
+          date.atStartOfDay().plusMinutes((long) event * NightPars.abReleaseEveryMinutes);
       if (Daylight.isDark(time)) {
         dark++;
       }

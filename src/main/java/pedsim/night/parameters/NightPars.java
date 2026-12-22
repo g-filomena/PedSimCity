@@ -47,6 +47,9 @@ public class NightPars {
   // User-configurable; independent of the census-derived population size.
   public static int abTestPairs = 72;
 
+  /** Minutes between the releases of twin pairs: 72 opportunities a day, part of them dark. */
+  public static int abReleaseEveryMinutes = 20;
+
   /**
    * Lower bound of the illuminance at which darkness stops mattering to an agent, in lux. Each
    * agent draws its own level uniformly between this and {@link #maxReassuranceLux}. Reassurance

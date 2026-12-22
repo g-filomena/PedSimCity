@@ -3,6 +3,20 @@
 Notable changes to PedSimCity, most recent first, dated by the day they landed. The format
 follows [Keep a Changelog](https://keepachangelog.com); the project is not yet versioned.
 
+## 2026-12-22
+
+### Changed
+- Agents leave home at a moment of their own instead of in batches every 20 minutes. Every agent has
+  a clock (`DepartureDraw`), an exponential draw run down at the rate the departure share and its
+  persona's weight give it while it is at home; commuters leave at the minute already drawn for them.
+  On its first step an agent walks for what is left of the step, and `trip_diagnostic.csv` has the
+  minute it left. The day's departures now vary around the number asked for, as a Poisson count,
+  where they were fixed. `releaseAgentsEveryMinutes` is 5 (it was 20) and only sets how often the
+  demand is read. **A seed gives another run than before.**
+- Who leaves no longer depends on a position in the list of who is at home, where one person more or
+  less changed the departures of the whole city for the rest of the day (`to_fix.md`, 46).
+- The light A/B experiment keeps releasing its pairs every 20 minutes (`NightPars.abReleaseEveryMinutes`).
+
 ## 2026-12-21
 
 ### Changed

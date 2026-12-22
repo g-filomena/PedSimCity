@@ -96,6 +96,10 @@ public class Agent implements Steppable {
   public double metersWalkedTot = 0.0;
   public double metersWalkedDay = 0.0;
   public double tripStartStep = 0.0;
+
+  /** When the agent last left home or is about to, in steps; a fraction falls inside a step. */
+  private double departureStep = 0.0;
+
   public List<Coordinate> spookLocations = new ArrayList<>();
 
   private Heuristics heuristics;
@@ -159,7 +163,7 @@ public class Agent implements Steppable {
       return;
     }
     if (isWalkingAlone() && destinationNode == null) {
-      {
+      if (isDue()) {
         if (!cognitiveMap.formed) getCognitiveMap().formCognitiveMap();
         planTrip();
       }
@@ -277,9 +281,10 @@ public class Agent implements Steppable {
   public void reinitializeMovementPath() {
     planRoute();
     spookLocations.clear();
-    tripStartStep = state.schedule.getSteps();
+    tripStartStep = Math.max(state.schedule.getSteps(), departureStep);
     agentMovement = createMovement();
     agentMovement.initialisePath(getRoute());
+    agentMovement.startInsideStep(tripStartStep - state.schedule.getSteps());
   }
 
   /**
@@ -308,6 +313,22 @@ public class Agent implements Steppable {
    */
   public double getSpeedFactor() {
     return 1.0;
+  }
+
+  /**
+   * Sends the agent out at a moment that need not be the start of a step. On its first step it walks
+   * for what is left of it.
+   *
+   * @param step when it leaves, in steps, now or later
+   */
+  public void leaveAt(double step) {
+    departureStep = step;
+    startWalkingAlone();
+  }
+
+  /** Whether the agent sent out leaves within the current step rather than in a later one. */
+  protected boolean isDue() {
+    return departureStep < state.schedule.getSteps() + 1;
   }
 
   public void startWalkingAlone() {

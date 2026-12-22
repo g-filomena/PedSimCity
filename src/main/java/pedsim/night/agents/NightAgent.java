@@ -125,6 +125,9 @@ public class NightAgent extends ActivityAgent {
       return;
     }
     if (isWalkingAlone() && destinationNode == null) {
+      if (!isDue()) {
+        return;
+      }
       if (!cognitiveMap.formed) {
         getCognitiveMap().buildSimpleActivityBone();
         cognitiveMap.formed = true;
