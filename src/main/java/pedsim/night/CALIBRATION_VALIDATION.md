@@ -383,7 +383,7 @@ separated by these runs. The 16 arms on the centreline network follow, on the sa
 **27 Nov 2026, the 16 twin arms on the centreline network, with shared streams.** 80 runs on
 `~/checkouts/perf-twins` with Torino's resources smudged from `e4187e6` (a first attempt found LFS pointers
 there and failed at populate), 11:45-13:03 UTC, all exit 0, no enclosure warning; `results/twins/sixteen_arms.txt`
-and `.csv`, full table in `src/main/java/pedsim/night/TODO.md`. Both zero arms match every leg on
+and `.csv`. Both zero arms match every leg on
 the same streets. The findings stated in the paper hold: darkness alone separates the twins on
 lighting as much as all four terms (under 10 lx -5.1 +/- 0.2% against -4.7 +/- 0.2%) and saturates
 (-6.8% at 4 / 2); empty streets remove legs (-3.3%, -5.2%; -4.8% with all terms); park and water

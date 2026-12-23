@@ -1,7 +1,39 @@
 # Changelog
 
 Notable changes to PedSimCity, most recent first, dated by the day they landed. The format
-follows [Keep a Changelog](https://keepachangelog.com); the project is not yet versioned.
+follows [Keep a Changelog](https://keepachangelog.com).
+
+**Version 2.0.0** is everything below, since 1.22 (February 2024). It is a major version because the
+modules, the city data and what a seed gives have all changed: results of 1.x are not reproduced by
+it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021` and `jenv-2022`.
+
+## 2026-12-23
+
+### Added
+- `pipeline/barriers.py`: the rivers, parks, railways and main roads along each street, assigned here
+  instead of by cityImage, where those functions are deprecated. Same values as cityImage 3.3.0 on
+  Muenster, Melbourne and Torino.
+- `pipeline/dependencies.py`: checks that the environment has the cityImage and walkspace the city
+  preparation needs, before a run.
+
+### Changed
+- The city preparation runs on cityImage 3.3 (below 4) and takes the pedestrian network, the streets
+  and the isovists from [walkspace](https://github.com/g-filomena/walkspace). A network has the
+  sidewalks, or the road where none are drawn: `--sidewalk-policy keep_both` is gone, and a saved
+  `keep_both` becomes `sidewalks`. What else changes in a rebuilt city is in `pipeline/README.md`.
+  **The shipped cities are not rebuilt**: they are those of cityImage 2.2.0.
+- The published package has the code and not the city layers; clone the repository to run a city.
+
+### Fixed
+- The learning module's `streetVolumes` files had 0 for every street and agent type: passages were
+  counted by agent type and hour, and read by agent type alone. The files of `routes` were right.
+- A node the terrain raster has no value for stood at sea level in the sight lines, and one below sea
+  level was raised to it. The first is now left out of the observers, the second keeps its elevation.
+- The release workflow could not build: it did not fetch the MASON jar from Git LFS, and four Javadoc
+  comments stopped the package.
+
+### Removed
+- `src/main/java/pedsim/learning/FUTURE_WORK.md`, an assessment of July 2026 of code since replaced.
 
 ## 2026-12-22
 
@@ -13,7 +45,7 @@ follows [Keep a Changelog](https://keepachangelog.com); the project is not yet v
   `end_step` in the trip files are exact, so durations are shorter than before by some minutes.
 - The population is drawn with a generator for each resident, inbound flow, tourist and parking
   claim (`Populate.drawFor`). All came from one, so a street less that made one more or one fewer
-  person look for a parking space gave the city other tourists (`to_fix.md`, 46). Tourists are
+  person look for a parking space gave the city other tourists. Tourists are
   added before the inbound commuters by car, and have lower IDs than they. **A seed gives another
   population than before.**
 - Agents leave home at a moment of their own instead of in batches every 20 minutes. Every agent has
@@ -24,7 +56,7 @@ follows [Keep a Changelog](https://keepachangelog.com); the project is not yet v
   where they were fixed. `releaseAgentsEveryMinutes` is 5 (it was 20) and only sets how often the
   demand is read. **A seed gives another run than before.**
 - Who leaves no longer depends on a position in the list of who is at home, where one person more or
-  less changed the departures of the whole city for the rest of the day (`to_fix.md`, 46).
+  less changed the departures of the whole city for the rest of the day.
 - The light A/B experiment keeps releasing its pairs every 20 minutes (`NightPars.abReleaseEveryMinutes`).
 
 ## 2026-12-21

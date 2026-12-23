@@ -1,6 +1,6 @@
 # Liverpool and Busan night-model cases
 
-This folder is a separate checkout of `g-filomena/PedSimCity` main at commit `02ea00f41446e50b7e5b77eec2f126897a86226d` (1 December 2026), with Liverpool and Busan city resources prepared from the separate Liverpool working copy. The night-model Java rules have not been changed for these cases. The web dashboard city selector includes the two cities.
+Liverpool and Busan run on the night module as it is, with networks prepared for them. The dashboard's city selector includes both.
 
 ## Start the dashboard
 

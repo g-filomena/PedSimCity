@@ -103,16 +103,18 @@ routes chosen origin-destination pairs.
 | Barcelona | buildings, POIs, sight lines, barriers | learning, route choice |
 | Münster | landmarks, barriers, route-choice survey | empirical, route choice |
 | Paris | network, districts, barriers | urban subdivisions |
+| Liverpool, Busan | prepared networks, partial data: see [`CITY_CASES_README.md`](CITY_CASES_README.md) | night, exploratory |
 
 ### Your own city
 
 The layers are built from OpenStreetMap (and from official data where you have it) by a Python
-pipeline on [cityImage](https://github.com/g-filomena/cityImage):
+pipeline on [cityImage](https://github.com/g-filomena/cityImage) and
+[walkspace](https://github.com/g-filomena/walkspace):
 
 ```bash
 conda env create -f environment-prep.yml
 conda activate pedsimcity-prep
-pip install -U cityImage
+pip install -U "cityImage>=3.3,<4" "git+https://github.com/g-filomena/walkspace"
 python pipeline/00_city_preparation.py --city Bologna --place "Bologna, Italy"
 ```
 
@@ -151,12 +153,12 @@ The `-website` launchers start a REST server on `http://localhost:8081` and open
 - **Empirical ABM** (Münster): *Empirical characterisation of agents' spatial behaviour in
   pedestrian movement simulation*, [Journal of Environmental Psychology](https://doi.org/10.1016/j.jenvp.2022.101807) (2022).
   Code: tag `jenv-2022`. Simulation outputs and analysis: [Zenodo](https://doi.org/10.5281/zenodo.6574818).
-
-The outputs and analysis of these three studies were kept in
-[PedSimCity-Evaluation](https://github.com/g-filomena/PedSimCity-Evaluation), now archived; Zenodo
-holds a copy of each of its releases.
 - **Turin after dark**: walking at night, street lighting and the gap between women and men -
   [pedsimcity.inclusivestreets.org](https://pedsimcity.inclusivestreets.org).
+
+The outputs and analysis of the first three studies were kept in
+[PedSimCity-Evaluation](https://github.com/g-filomena/PedSimCity-Evaluation), now archived; Zenodo
+holds a copy of each of its releases.
 
 The model is described following the ODD protocol in [`docs/odd/`](docs/odd/): a complete ODD for
 the core and a delta-ODD for each module, as Markdown and PDF.
