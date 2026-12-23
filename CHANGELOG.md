@@ -25,6 +25,8 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
 - The published package has the code and not the city layers; clone the repository to run a city.
 
 ### Fixed
+- A learner knew a region one update of its cognitive map late: the regions were read from the known
+  network before it was rebuilt. The learning module only.
 - The learning module's `streetVolumes` files had 0 for every street and agent type: passages were
   counted by agent type and hour, and read by agent type alone. The files of `routes` were right.
 - A node the terrain raster has no value for stood at sea level in the sight lines, and one below sea

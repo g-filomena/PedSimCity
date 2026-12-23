@@ -298,8 +298,9 @@ public class CognitiveMap extends SharedCognitiveMap {
     }
 
     fuseBoneWithCommunityNetwork();
-    identifyKnownUrbanElements();
+    // The network first: which regions are known is read from its streets.
     networkBuilder.buildKnownNetwork();
+    identifyKnownUrbanElements();
   }
 
   /**
