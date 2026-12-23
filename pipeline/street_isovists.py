@@ -1,11 +1,11 @@
 """Street isovists for a city: how open each street is and how many corners along it hide what is
-beyond them, from cityImage.street_isovists over the city's building footprints.
+beyond them, from walkspace's street_isovists over the city's building footprints.
 
 Writes ``src/main/resources/<City>/<City>_street_isovists.csv`` (the measures by ``edgeID``, which
 the night module reads), and for looking at them ``<out>/<City>_street_isovists.gpkg`` and two
 maps, ``<City>_isovist_area.png`` and ``<City>_isovist_occlusions.png``. The measures are keyed by
 ``edgeID``, so they must be recomputed after every network rebuild.
-Run in the pedsimcity-prep environment, with cityImage installed from ../cityImage:
+Run in the pedsimcity-prep environment, with walkspace (see pipeline/dependencies.py):
 
     python pipeline/street_isovists.py Torino --workers 8
 """
@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-import cityImage as ci  # noqa: E402
+from walkspace.isovists import ISOVIST_COLUMNS, street_isovists  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -54,21 +54,21 @@ def main():
     edges = gpd.read_file(res / f"{args.city}_edges.gpkg", columns=["edgeID", "highway", "name"])
     buildings = gpd.read_file(res / f"{args.city}_buildings.gpkg", columns=[])
     t0 = time.time()
-    measures = ci.street_isovists(
+    measures = street_isovists(
         edges, buildings, spacing=args.spacing, n_rays=args.rays,
         max_distance=args.max_distance, num_workers=args.workers)
     print(f"{len(edges)} edges, {int(measures.iso_points.sum())} observer points, "
           f"{time.time() - t0:.0f} s")
     out = edges.join(measures)
     table = res / f"{args.city}_street_isovists.csv"
-    out[["edgeID", *ci.visibility2d.ISOVIST_COLUMNS]].astype({"edgeID": int}).round(3).to_csv(
+    out[["edgeID", *ISOVIST_COLUMNS]].astype({"edgeID": int}).round(3).to_csv(
         table, index=False)
     print(f"-> {table}")
     args.out.mkdir(parents=True, exist_ok=True)
     target = args.out / f"{args.city}_street_isovists.gpkg"
     target.unlink(missing_ok=True)
     out.to_file(target, driver="GPKG")
-    print(out[ci.visibility2d.ISOVIST_COLUMNS].describe().round(2).to_string())
+    print(out[ISOVIST_COLUMNS].describe().round(2).to_string())
     draw(out, "iso_area_mean", f"{args.city}: mean isovist area along each street (log10 m2)",
          args.out / f"{args.city}_isovist_area.png", log=True)
     draw(out, "iso_occlusions_mean", f"{args.city}: corners per isovist along each street",

@@ -1,7 +1,7 @@
 """A city whose road centrelines are removed wherever sidewalks are drawn on both sides.
 
 Where OSM draws a street's sidewalks as ways of their own, a pedestrian network built with
-cityImage's ``keep_both`` policy carries the street two or three times: the centreline, which
+cityImage 2.x's ``keep_both`` policy (as the shipped cities are) carries the street two or three times: the centreline, which
 nobody walks, and the sidewalks. This writes a copy of a built city without those centrelines,
 editing its layers in place instead of rebuilding them, so every edge and node that stays keeps
 its ``edgeID`` / ``nodeID`` and the two cities can be compared edge for edge:
@@ -9,7 +9,7 @@ its ``edgeID`` / ``nodeID`` and the two cities can be compared edge for edge:
     python drop_duplicate_centrelines.py --city Torino --out Torino_sidewalks
 
 1. **Candidates**: roads with a walkway drawn along both sides over ``--min-coverage`` of their
-   length (cityImage's ``sidewalk_coverage``: parallel within 20 degrees, within 25 m, crossings
+   length (walkspace's ``sidewalk_coverage``: parallel within 20 degrees, within 25 m, crossings
    excluded). Tags are not read: ``sidewalk=separate`` is on a minority of such roads.
 2. **Removal**, longest first: a centreline goes only if its two ends stay joined by a route at
    most ``--detour-ratio`` times its length or ``--detour-slack`` metres longer, whichever is more,
@@ -33,12 +33,12 @@ import argparse
 import json
 import shutil
 
-import cityImage as ci
 import geopandas as gpd
 import networkx as nx
 import numpy as np
 import pandas as pd
 from shapely.geometry import LineString
+from walkspace.sidewalks import sidewalk_coverage
 
 import paths
 import provenance
@@ -163,7 +163,7 @@ def main() -> None:
     nodes = gpd.read_file(src("nodes.gpkg"))
     edges["length"] = edges.geometry.length
 
-    coverage = ci.sidewalk_coverage(edges)
+    coverage = sidewalk_coverage(edges)
     both = coverage.min(axis=1) >= args.min_coverage
     candidates = edges[both.values]
 

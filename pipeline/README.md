@@ -51,7 +51,10 @@ produced it, which is what the comparison is read off.
 ## City preparation (step 0)
 
 `00_city_preparation.py` is one parameterised, **resumable** pipeline built on the
-cityImage API (installed from PyPI by `scripts/build_city.bat`). Stages — `network`, `districts`,
+cityImage API (>= 3.3), with the pedestrian network from
+[walkspace](https://github.com/g-filomena/walkspace). `scripts/build_city.bat` installs them when
+the environment lacks them (cityImage from PyPI, walkspace from a checkout beside this repository,
+otherwise from GitHub), and `python pipeline/dependencies.py` says whether it does. Stages — `network`, `districts`,
 `elevation`, `barriers`, `pois`, `buildings`, `sightlines`, `landmarks` — are checkpointed under
 `inputData/<City>/prep_staging/`; re-running resumes after the last completed stage
 (`--force` recomputes; `--stages` selects a subset, e.g. `--stages sightlines,landmarks`).
@@ -70,7 +73,7 @@ partition was topological.
 
 **Every city says how it was built: `src/main/resources/<City>/<City>_provenance.json`.**
 `00_city_preparation.py` writes its `preparation` section: the command line, every setting, the
-pedsimcity and cityImage commits (and whether either had local changes), the package versions, the
+pedsimcity, cityImage and walkspace commits (and whether any had local changes), the package versions, the
 inputs and the outputs with size, sha256 and feature count, and one record per stage - when it
 computed its checkpoints and with what, or that this run reused them. A stage records itself in
 `prep_staging/stage_provenance.json` when it computes, because a checkpoint reused by a later run
@@ -83,14 +86,18 @@ the file, not the data. For layers built before this existed, `python pipeline/p
 
 **How the network is shaped is saved with the city.** `--consolidate-network`,
 `--consolidate-tolerance`, `--remove-dead-ends`, `--network-clip-buffer`, `--sidewalk-policy`
-(cityImage's: `keep_both`, the default, or `sidewalks`, which drops a centreline whose sidewalks
-are all drawn as walkways) and `--min-building-area` (the smallest analysed footprint; smaller
+(walkspace's: `sidewalks`, the default, drops a centreline whose sidewalks are drawn
+as walkways; `centrelines` drops the sidewalks) and `--min-building-area` (the smallest analysed footprint; smaller
 buildings only occlude) are
 written to `prep_config.json` like the place and EPSG, and a later run without them uses the saved values, so
 a rebuild cannot fall back to a default that changes every node. Torino and Melbourne are built
 without consolidation (Melbourne clipped 100 m inside its boundary): at 15 m it folds the
 separately mapped sidewalks into the roads, and on Torino it halves the network (30,900 -> 13,526
 nodes). The launchers pass these only when answered, so a blank answer keeps the saved choice.
+
+The shipped Torino, Melbourne and London carry both the sidewalks and the centrelines (cityImage
+2.x's `keep_both`). A rebuild gives a network of sidewalks: a road stays only where its sidewalks are
+not drawn, flagged `ped="noEvidence"` when no tag says people walk on it.
 
 Two options for where the data comes from. `--districts-place '<OSM place>'` identifies the
 districts on that place's drive network rather than the study area's, then assigns them to the
@@ -157,8 +164,26 @@ Output filenames and columns follow the Java readers exactly: `_sight_lines2D`,
 `_nodesDual`/`_edgesDual`, barrier kind in a `type` column, `district`/`gateway` ints on
 nodes, `deg` on dual edges.
 
-**What a rebuild produces depends on the cityImage version**, since it is installed unpinned from
-PyPI. From 2.2.0 (2.1.2 was never released):
+**What a rebuild produces depends on the cityImage version.** From 3.3.0:
+
+- the pedestrian network is walkspace's: ways are cut at junctions and the sidewalk rules judge
+  every road before the pedestrian filter;
+- districts are numbered by size and do not depend on the order of the streets, and are drawn as the
+  Voronoi cells of their streets (`district_polygons`), which tile the hull of the pedestrian nodes;
+- the facade area (`fac`) is measured on the side facing the nearest street, and `3dvis` is 0 only
+  for a building no sight line reaches;
+- a term of a landmark score that is unknown is skipped instead of counting 0;
+- each park is a barrier of its own, however near the next one, and a street between two parks is
+  within neither (`w_parks`);
+- a street merged from several ways keeps all their names, joined by `"; "`; `lit` is the value
+  covering most of its length;
+- a building with no terrain cell under its footprint takes its `base` from the ground around it.
+
+The pipeline, not cityImage, puts districts and gateways on the nodes (`pipeline/districts.py`) and
+barriers on the streets (`pipeline/barriers.py`). A node the DTM has no value for keeps an empty `z` and
+is not an observer of the sight lines.
+
+From 2.2.0 (2.1.2 was never released):
 
 - the network keeps `service=alley` laneways, and topology is fixed before islands are removed, so
   streets joined only at an unnoded crossing are no longer dropped;
@@ -232,7 +257,8 @@ the SSH host / key / remote base directory from **`server.properties`** (the sam
 remote-run uses; copy `server.properties.example` and fill it in), then over SSH it clones the
 checkout on first use (public repo, HTTPS — override the URL with a `server.repoUrl` key),
 `git pull`s the latest, and runs the pipeline in the `pedsimcity-prep` conda environment
-(created from `environment-prep.yml` on first use; cityImage installed from PyPI; on first use it
+(created from `environment-prep.yml` on first use; cityImage and walkspace brought up to date on
+every run, unless `PREP_SKIP_CITYIMAGE_UPGRADE=1`; on first use it
 also accepts the Anaconda default-channel Terms of Service so `conda env create` can proceed —
 packages still resolve from conda-forge). It prompts
 for city / place / EPSG / stages / consolidation just like `scripts/build_city.bat`. The two helper
@@ -334,15 +360,15 @@ takes the node it enters by. The previous IDs are kept as `<column>_old`, with `
 | Script | Effect |
 |---|---|
 | `employment_istat.py` | **ISTAT adapter**: downloads the 2011 industry-census employees per census section (`dati-sce_2011.zip`) and the 2011 section polygons into `inputData/<City>/istat_employment_2011/`, writes `<City>_employment.gpkg` (`zoneID`, `employees`, and by firms / public / non-profit) in the network's CRS. When present it is the WORK attraction. `python pipeline/employment_istat.py --city Torino --procom 1272` |
-| `street_corridors.py` | writes `<City>_streets.csv`: for every `edgeID` of `<City>_edges.gpkg`, the street it belongs to (`street_id`, `street_name`, `street_role`), from cityImage's `street_corridors` - a corso with its controviali and sidewalks, or a pedestrian street with its arcades, is one street. Reads the network and never rewrites it, so edge IDs stay valid; re-run after a network rebuild. Not read by the sim; for per-street volumes and lighting. `python pipeline/street_corridors.py --city Torino` |
-| `drop_duplicate_centrelines.py` | writes a copy of a built city (`--out`, e.g. `Torino_sidewalks`) without the road centrelines that have sidewalks drawn along both sides (cityImage's `sidewalk_coverage`, 80% of the length), editing the layers instead of rebuilding them: surviving edges and nodes keep their IDs. A centreline goes only if its ends stay joined within 1.5x its length or +50 m; dead-end stubs under 25 m the removal leaves go too; pseudo-nodes it creates are dissolved where both edges carry the same attributes, keeping the longer edge's ID. Carries over the lit edges, the directional lighting lookup and the street isovists; copies the layers that do not depend on the network. On Torino: 1,558 centrelines (60.7 km) removed, 41,893 -> 39,265 edges. Re-run `street_corridors.py --city <out>` after. |
+| `street_corridors.py` | writes `<City>_streets.csv`: for every `edgeID` of `<City>_edges.gpkg`, the street it belongs to (`street_id`, `street_name`, `street_role`), from walkspace's `street_corridors` - a corso with its controviali and sidewalks, or a pedestrian street with its arcades, is one street. Reads the network and never rewrites it, so edge IDs stay valid; re-run after a network rebuild. Not read by the sim; for per-street volumes and lighting. `python pipeline/street_corridors.py --city Torino` |
+| `drop_duplicate_centrelines.py` | writes a copy of a built city (`--out`, e.g. `Torino_sidewalks`) without the road centrelines that have sidewalks drawn along both sides (walkspace's `sidewalk_coverage`, 80% of the length), editing the layers instead of rebuilding them: surviving edges and nodes keep their IDs. A centreline goes only if its ends stay joined within 1.5x its length or +50 m; dead-end stubs under 25 m the removal leaves go too; pseudo-nodes it creates are dissolved where both edges carry the same attributes, keeping the longer edge's ID. Carries over the lit edges, the directional lighting lookup and the street isovists; copies the layers that do not depend on the network. The shipped `Torino_sidewalks` was made with cityImage 2.x's coverage, which counted any walkway beside the road (1,558 centrelines, 60.7 km, removed; 41,893 -> 39,265 edges); walkspace's counts drawn sidewalks only and finds fewer candidates (747 against 2,001). Re-run `street_corridors.py --city <out>` after. |
 | `inbound_commuters_istat.py` | **ISTAT adapter**: the 2011 commuting matrix (`matrici_pendolarismo_2011.zip`, into `inputData/<City>/istat_pendolarismo_2011/`) → `<City>_inbound_commuters.csv`, everyone who lives elsewhere and works or studies in the city. Generic schema, which any national adapter must write: `origin_id`, `origin_x`/`origin_y` (centroid in the network CRS), `motive` (`work`/`study`), `mode` (`train`, `tram`, `metro`, `bus`, `coach`, `works_bus`, `car_driver`, `car_passenger`, `motorbike`, `bicycle`, `walk`, `other`), `leave_from_min`/`leave_to_min`, `journey_from_min`/`journey_to_min`, `female`, `people`. ISTAT's open-ended bands become minutes here (before 7:15 from 6:00, after 9:14 to 10:30, over an hour to 90 min). `python pipeline/inbound_commuters_istat.py --city Torino --procom 1272` |
 | `rail_reach.py` | **generic**: one or more rail GTFS feeds (`--gtfs`, default `inputData/<City>/rail_gtfs/*.zip`; `route_type` 2 or 100-199) → `<City>_rail_stations.csv` (the feeds' stations inside the network, merged within 300 m and snapped) and `<City>_rail_reach.csv` (for each origin of `--origins`, default the inbound commuters, the city stations its trains call at, and how many trains). A train commuter alights at the reachable station nearest its workplace. Torino: Regione Piemonte regional trains (CC-BY 2.5) + SFM 2014-2016 (the last open SFM feed); pass `--source` for each feed so the provenance says where it came from |
 | `parking.py` | **generic**: parking structures (`--parking`, a CSV with `lat`/`lon` or any vector file, capacity in `--capacity-column`; OpenStreetMap multi-storey and underground car parks with a `capacity` tag when omitted) and the zone where a car is left in one (`--zone`, any polygon layer, `zip://` included) → `<City>_parking.csv` and `<City>_restricted_zone_nodes.csv`. A car driven into the zone is parked within the structures' capacity and the rest walked; elsewhere it is left at the door |
 | `accommodation.py` | **generic**: tourist accommodation (`--accommodation`, a CSV with `lat`/`lon` and `beds`, or any vector file; OpenStreetMap `tourism` = hotel, hostel, guest_house, motel, apartment when omitted, beds from the `beds` tag, twice `rooms`, else `--default-beds`) → `<City>_accommodation.csv`, beds per establishment snapped to a node. The night's tourists sleep there in proportion to the beds |
 | `accommodation_torino.py` | **Turin adapter** for `accommodation.py`: the Regione Piemonte register of accommodation (six tables, Comune di Torino open data, CC-BY, 2020), cached in `inputData/Torino/accommodation/register/`, → `inputData/Torino/accommodation/accommodation.csv`. A third of the beds have no coordinates; each type's located establishments are scaled up to the type's total. No short-term lets |
 | `sights.py` | **generic**: the POIs whose `tourism` tag is a sight (attraction, museum, gallery, viewpoint, zoo, theme_park) plus `--visitors` (a CSV of counted sites: `name`, `lat`, `lon`, `visitors`, each replacing the POIs within `--merge-metres`) → `<City>_sights.csv`, yearly visitors per sight, the SIGHTSEEING attraction. An uncounted sight weighs `--default-visitors` (10,000, unsourced). Torino: the nine most visited museums in the city, Osservatorio Culturale del Piemonte 2023, in `inputData/Torino/sights/visitors.csv` |
-| `street_isovists.py` | writes `<City>_street_isovists.csv`, how open each street is (smallest and mean isovist area) and how many corners along it hide what is beyond, from cityImage's `street_isovists` over the building footprints, plus a GeoPackage and two maps for inspection. Read by the night module's enclosure cost. Keyed by `edgeID`: re-run after a network rebuild. `python pipeline/street_isovists.py Torino --workers 8` |
+| `street_isovists.py` | writes `<City>_street_isovists.csv`, how open each street is (smallest and mean isovist area) and how many corners along it hide what is beyond, from walkspace's `street_isovists` over the building footprints, plus a GeoPackage and two maps for inspection. Read by the night module's enclosure cost. Keyed by `edgeID`: re-run after a network rebuild. `python pipeline/street_isovists.py Torino --workers 8` |
 | `parking_5t_torino.py` | **Turin adapter** for `parking.py`: downloads 5T's parking structures (`get_pk`, CC-BY) as `inputData/Torino/parking/parking.csv` and the Comune's ZTL perimeters (`ztl_geo.zip`); then run `parking.py --parking ... --zone zip://...` |
 | `active_frontages.py` | writes `<City>_edges_with_frontages.gpkg` to `inputData/<City>/` — **optional**, not yet read by the sim; run directly |
 

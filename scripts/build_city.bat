@@ -3,7 +3,7 @@ setlocal EnableExtensions
 
 REM PedSimCity city-preparation launcher.
 REM Builds the base simulation layers (network, dual graph, districts, barriers,
-REM landmarks, sight lines) for a city from OSM via cityImage, replacing the
+REM landmarks, sight lines) for a city from OSM via cityImage and walkspace, replacing the
 REM per-city PedSimCity_Preparation notebooks.
 REM No py.exe. No user-specific hardcoded paths. Uses Conda + environment-prep.yml.
 REM
@@ -62,9 +62,9 @@ if errorlevel 1 (
     exit /b 1
 )
 
-call :install_cityimage
+call :install_libraries
 if errorlevel 1 (
-    echo Failed to install cityImage into %ENV_NAME%.
+    echo Failed to install cityImage and walkspace into %ENV_NAME%.
     pause
     exit /b 1
 )
@@ -193,7 +193,30 @@ if not errorlevel 1 (
 
 exit /b 1
 
-:install_cityimage
-echo Installing cityImage from PyPI.
-"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install cityImage
+:install_libraries
+REM Each library is installed only when what the environment imports will not do
+REM (pipeline\dependencies.py), so an editable install of a checkout is left alone.
+call :has_library cityImage
+if errorlevel 1 (
+    echo Installing cityImage from PyPI.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "cityImage>=3.3,<4"
+)
+call :has_library walkspace
+if errorlevel 1 call :install_walkspace
+call :has_library
+exit /b %ERRORLEVEL%
+
+:has_library
+"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\dependencies.py" %1
+exit /b %ERRORLEVEL%
+
+:install_walkspace
+REM walkspace is not on PyPI: a checkout beside this repository, otherwise GitHub.
+if exist "%ROOT%..\walkspace\pyproject.toml" (
+    echo Installing walkspace from the checkout beside this repository.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install -e "%ROOT%..\walkspace"
+) else (
+    echo Installing walkspace from GitHub.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "git+https://github.com/g-filomena/walkspace"
+)
 exit /b %ERRORLEVEL%

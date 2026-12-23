@@ -1,7 +1,7 @@
 """Which street each edge of a city's network belongs to.
 
 Writes ``src/main/resources/<City>/<City>_streets.csv``: one row per edge of ``<City>_edges.gpkg``,
-with the street it is part of, from cityImage's ``street_corridors``. A street in OSM is often
+with the street it is part of, from walkspace's ``street_corridors``. A street in OSM is often
 several parallel edges (a corso and its controviali, a pedestrian street and its arcades, a road
 and its separately mapped sidewalks); counting volumes or lighting per street sums them.
 
@@ -29,6 +29,7 @@ import argparse
 import cityImage as ci
 import geopandas as gpd
 import osmnx as ox
+from walkspace.streets import street_corridors
 
 import paths
 import provenance
@@ -78,9 +79,9 @@ def main() -> None:
     edges = gpd.read_file(source)
     roads_file = paths.raw_dir(args.city) / f"{args.city}_osm_roads.gpkg"
     roads = osm_roads(edges, roads_file)
-    streets = ci.street_corridors(edges, max_width=args.max_width, max_gap=args.max_gap,
-                                  max_offset=args.max_offset, max_angle=args.max_angle,
-                                  reference_roads=roads)
+    streets = street_corridors(edges, max_width=args.max_width, max_gap=args.max_gap,
+                               max_offset=args.max_offset, max_angle=args.max_angle,
+                               reference_roads=roads)
     table = streets.assign(edgeID=edges["edgeID"].values)[
         ["edgeID", "street_id", "street_name", "street_role"]]
 
@@ -93,8 +94,7 @@ def main() -> None:
         print(f"  {role:18} {value:8.1f} km")
     provenance.update(args.city, "streets", {
         "written": provenance.now(),
-        "method": "cityImage.street_corridors",
-        "cityImage": ci.__version__,
+        "method": "walkspace.streets.street_corridors",
         "settings": provenance.settings(args),
         "environment": provenance.environment(),
         "inputs": [provenance.file_info(source), provenance.file_info(roads_file)],

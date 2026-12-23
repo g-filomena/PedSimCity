@@ -6,7 +6,7 @@
 # `git pull` before calling this, so the freshest copy of the script runs. This script:
 #   1. locates conda,
 #   2. ensures the pedsimcity-prep environment exists (from environment-prep.yml),
-#   3. makes sure cityImage is installed (from PyPI),
+#   3. makes sure cityImage (from PyPI) and walkspace (checkout or GitHub) are installed,
 #   4. runs the pipeline, forwarding every argument it was given to the Python script.
 #
 # All arguments are passed straight through to 00_city_preparation.py, e.g.
@@ -72,15 +72,26 @@ else
     conda env create -f "$ENV_FILE"
 fi
 
-# --- ensure cityImage is current (from PyPI) --------------------------------
+# --- ensure cityImage and walkspace are current ----------------------------
 # --upgrade (not install-if-missing) so a new cityImage release actually reaches the server on the
-# next run. Fast when already up to date. Set PREP_SKIP_CITYIMAGE_UPGRADE=1 to skip the PyPI check.
+# next run. Fast when already up to date. walkspace is not on PyPI: a checkout beside this one,
+# otherwise GitHub. Set PREP_SKIP_CITYIMAGE_UPGRADE=1 to leave both as they are in the environment;
+# pipeline/dependencies.py then still says whether they will do.
 if [ -n "${PREP_SKIP_CITYIMAGE_UPGRADE:-}" ]; then
-    echo ">> Skipping cityImage upgrade (PREP_SKIP_CITYIMAGE_UPGRADE set)"
+    echo ">> Skipping cityImage and walkspace upgrade (PREP_SKIP_CITYIMAGE_UPGRADE set)"
 else
     echo ">> Ensuring latest cityImage from PyPI in $ENV_NAME"
-    conda run --no-capture-output -n "$ENV_NAME" python -m pip install --upgrade cityImage
+    conda run --no-capture-output -n "$ENV_NAME" python -m pip install --upgrade "cityImage>=3.3,<4"
+    if [[ -f "$REPO_ROOT/../walkspace/pyproject.toml" ]]; then
+        echo ">> Installing walkspace from $REPO_ROOT/../walkspace"
+        conda run --no-capture-output -n "$ENV_NAME" python -m pip install -e "$REPO_ROOT/../walkspace"
+    else
+        echo ">> Installing walkspace from GitHub"
+        conda run --no-capture-output -n "$ENV_NAME" python -m pip install --upgrade \
+            "git+https://github.com/g-filomena/walkspace"
+    fi
 fi
+conda run --no-capture-output -n "$ENV_NAME" python pipeline/dependencies.py
 
 # --- run --------------------------------------------------------------------
 echo ">> Running city preparation: 00_city_preparation.py $*"

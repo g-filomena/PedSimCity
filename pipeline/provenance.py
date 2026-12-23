@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+import importlib
 import json
 import platform
 import re
@@ -32,8 +33,10 @@ from pathlib import Path
 import paths
 
 STAGE_RECORDS = "stage_provenance.json"
-PACKAGES = ("cityImage", "osmnx", "geopandas", "shapely", "pyogrio", "networkx", "numpy",
+PACKAGES = ("osmnx", "geopandas", "shapely", "pyogrio", "networkx", "numpy",
             "pandas", "rasterio")
+# The libraries that build the layers, recorded with their path and git state too.
+LIBRARIES = ("cityImage", "walkspace")
 
 
 def now() -> str:
@@ -64,12 +67,15 @@ def environment() -> dict:
             continue
     env = {"python": platform.python_version(), "host": platform.node(), "packages": packages,
            "pedsimcity": _git(Path(__file__).resolve().parent)}
-    try:
-        import cityImage
-        location = Path(cityImage.__file__).resolve().parent
-        env["cityImage"] = {"path": str(location), "git": _git(location)}
-    except ImportError:
-        pass
+    # The version the code states: pip's is the one read when an editable install was made.
+    for name in LIBRARIES:
+        try:
+            library = importlib.import_module(name)
+        except ImportError:
+            continue
+        location = Path(library.__file__).resolve().parent
+        packages[name] = library.__version__
+        env[name] = {"path": str(location), "git": _git(location)}
     return env
 
 
