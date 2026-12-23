@@ -113,7 +113,8 @@ public class FlowHandler {
   /**
    * Counts a walked route into the edge volumes: each edge once, under the agent's scenario and the
    * simulation scenario in force when the agent entered that edge, so a trip spanning two hours
-   * counts each street in the hour it was walked.
+   * counts each street in the hour it was walked. A module that declares no simulation scenarios
+   * has columns by agent type alone, and its volumes are counted by agent type alone.
    *
    * @param agent the agent that walked the route
    * @param route the edges walked, in order
@@ -134,7 +135,8 @@ public class FlowHandler {
     Enum<?> lastScenario =
         edgeScenarioValues.isEmpty() ? null : edgeScenarioValues.get(edgeScenarioValues.size() - 1);
     for (int i = 0; i < route.edgesSequence.size(); i++) {
-      String attribute = attribute(agentScenarioValue, edgeScenarioValues.get(i));
+      Enum<?> countedScenario = enumScenarios == null ? null : edgeScenarioValues.get(i);
+      String attribute = attribute(agentScenarioValue, countedScenario);
       Map<String, Integer> edgeVolume =
           volumesMap.computeIfAbsent(route.edgesSequence.get(i).getID(), k -> new HashMap<>());
       edgeVolume.put(attribute, edgeVolume.getOrDefault(attribute, 0) + 1);
