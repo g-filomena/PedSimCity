@@ -1,5 +1,6 @@
 package pedsim.cityimage.agents;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,6 +25,7 @@ import pedsim.core.engine.PedSimCity;
 import pedsim.core.engine.ScenarioConfig;
 import pedsim.core.parameters.Pars;
 import pedsim.core.parameters.RouteChoicePars;
+import sim.graph.Building;
 import sim.graph.NodeGraph;
 import sim.routing.Route;
 
@@ -89,14 +91,14 @@ class RouteChoiceOnACityTest {
    * five: region and barrier navigation, in both their distance and angular forms, plus the two
    * combined.
    *
-   * <p>Eight: region and barrier navigation in both their distance and angular forms, the two
-   * combined, and the three landmark pairs. Muenster carries all of it - {@code lScore_sc},
+   * <p>Nine: region and barrier navigation in both their distance and angular forms, the two
+   * combined, and the four landmark pairs. Muenster carries all of it - {@code lScore_sc},
    * {@code gScore_sc} and 36,732 sight lines on 6,867 buildings - so the landmark models are covered
    * too, which matters more than the rest: the on-route mark that no version of this code had ever
    * inserted lived there, and it stayed hidden for months because three differently-configured
    * landmark models agreeing to four decimal places was read as agreement rather than as absence.
    */
-  private static final int ELEMENT_PAIRS_THIS_CITY_SUPPORTS = 8;
+  private static final int ELEMENT_PAIRS_THIS_CITY_SUPPORTS = 9;
 
   private static PedSimCityImage city;
   private static Map<Scenario, CityImageAgent> agents;
@@ -206,6 +208,7 @@ class RouteChoiceOnACityTest {
     siblings.put(Scenario.LANDMARKS_DISTANCE, Scenario.ROAD_DISTANCE);
     siblings.put(Scenario.LOCAL_LANDMARKS_DISTANCE, Scenario.LANDMARKS_DISTANCE);
     siblings.put(Scenario.DISTANT_LANDMARKS_DISTANCE, Scenario.LANDMARKS_DISTANCE);
+    siblings.put(Scenario.DISTANT_LANDMARKS, Scenario.DISTANT_LANDMARKS_DISTANCE);
 
     List<String> identical = new ArrayList<>();
     List<String> compared = new ArrayList<>();
@@ -256,6 +259,60 @@ class RouteChoiceOnACityTest {
                 + "; skipped for missing data: "
                 + skipped
                 + ")");
+  }
+
+  /**
+   * With no landmark in sight anywhere, {@code DISTANT_LANDMARKS} has nothing to choose by but the
+   * metres, so its route is as long as the shortest one. A cost that counts segments instead, or
+   * favours long ones, gives a longer route here.
+   */
+  @Test
+  void distantLandmarksIsTheShortestPathWhenNoneIsInSight() {
+    CityImageAgent baseline = agents.get(Scenario.ROAD_DISTANCE);
+    CityImageAgent landmarks = agents.get(Scenario.DISTANT_LANDMARKS);
+    Map<NodeGraph, List<Building>> inSight = new LinkedHashMap<>();
+    for (NodeGraph node : PedSimCity.nodesMap.values()) {
+      inSight.put(node, new ArrayList<>(node.visibleBuildings3d));
+    }
+    assertTrue(
+        inSight.values().stream().anyMatch(buildings -> !buildings.isEmpty()),
+        "no junction sees a landmark, so hiding them tests nothing");
+
+    try {
+      inSight.keySet().forEach(node -> node.visibleBuildings3d.clear());
+      for (int trip = 0; trip < odPairs.size(); trip++) {
+        assertEquals(
+            routeLength(baseline, trip),
+            routeLength(landmarks, trip),
+            LENGTH_TOLERANCE_M,
+            "OD " + trip + ": not the shortest route, with no landmark in sight");
+      }
+    } finally {
+      inSight.forEach((node, buildings) -> node.visibleBuildings3d.addAll(buildings));
+    }
+  }
+
+  /** At strength 0 landmarks in sight change nothing; at a high one some route is longer than at 1. */
+  @Test
+  void theStrengthOfDistantLandmarksRunsFromTheShortestPathUp() {
+    CityImageAgent baseline = agents.get(Scenario.ROAD_DISTANCE);
+    CityImageAgent landmarks = agents.get(Scenario.DISTANT_LANDMARKS);
+    double strength = RouteChoicePars.distantLandmarksStrength;
+    double atDefault = 0.0;
+    double atHigh = 0.0;
+    try {
+      for (int trip = 0; trip < odPairs.size(); trip++) {
+        RouteChoicePars.distantLandmarksStrength = 0.0;
+        assertEquals(routeLength(baseline, trip), routeLength(landmarks, trip), LENGTH_TOLERANCE_M);
+        RouteChoicePars.distantLandmarksStrength = strength;
+        atDefault += routeLength(landmarks, trip);
+        RouteChoicePars.distantLandmarksStrength = 4.0 * strength;
+        atHigh += routeLength(landmarks, trip);
+      }
+    } finally {
+      RouteChoicePars.distantLandmarksStrength = strength;
+    }
+    assertTrue(atHigh > atDefault, "routes as long at strength 4 as at 1: it reaches no route");
   }
 
   /** Why this city cannot exercise a scenario, or null when it can. */

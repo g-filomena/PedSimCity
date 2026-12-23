@@ -83,7 +83,7 @@ public class Landmarkness {
       double distanceLandmark = distances.get(anchorIndex);
       // An anchor recorded at zero distance has no defined distance weight, and a non-finite score
       // must never enter the maximum: Math.max propagates NaN, so one such landmark would make the
-      // whole node's landmarkness NaN. The routing cost is then (1 - NaN)/length, and every
+      // whole node's landmarkness NaN. The routing cost is then length * (1 - NaN), and every
       // comparison against it is false - so the node is never relaxed and a destination carrying
       // such an anchor cannot be reached at all, however well connected the graph is.
       if (!(distanceLandmark > 0.0)) {

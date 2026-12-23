@@ -8,6 +8,7 @@ import java.util.Set;
 import org.locationtech.jts.planargraph.DirectedEdge;
 import pedsim.core.agents.Agent;
 import pedsim.core.cognition.metrics.Landmarkness;
+import pedsim.core.parameters.RouteChoicePars;
 import sim.graph.EdgeGraph;
 import sim.graph.NodeGraph;
 import sim.routing.NodeWrapper;
@@ -16,8 +17,9 @@ import sim.routing.NodeWrapper;
  * The class allows computing the route that maximises global landmarkness between an origin and a
  * destination on a primal graph representation of the street network.
  *
- * <p>Each segment costs {@code 1 - globalLandmarkness} of the node it leads to, independent of the
- * segment's length; distance enters only through the number of segments walked.
+ * <p>Each segment costs its length times {@code 1 - globalLandmarkness} of the node it leads to, to the
+ * power of {@link RouteChoicePars#distantLandmarksStrength}: the metres walked, less the more a
+ * landmark is in sight. Where none is, the route is the shortest one.
  */
 public class DijkstraGlobalLandmarks extends Dijkstra {
 
@@ -108,9 +110,10 @@ public class DijkstraGlobalLandmarks extends Dijkstra {
       double globalLandmarkness =
           Landmarkness.globalLandmarknessNode(targetNode, finalDestinationNode);
 
-      // Length-neutral: a segment costs the landmarkness it lacks at its far end, whatever its
-      // length, so neither long nor short segments are favoured for being so.
-      tentativeCost = getBest(currentNode) + (1.0 - globalLandmarkness);
+      // By the metre, so that a street costs the same however many segments it is drawn as.
+      double outOfSight =
+          Math.pow(1.0 - globalLandmarkness, RouteChoicePars.distantLandmarksStrength);
+      tentativeCost = getBest(currentNode) + commonEdge.getLength() * outOfSight;
       isBest(currentNode, targetNode, outEdge);
     }
   }

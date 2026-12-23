@@ -79,6 +79,14 @@ they are routed; that is why OD weighting is varied and reported, not fitted.
 
 ## Changes after scoring began
 
+**23 Dec 2026, after every stage was scored: the cost of bare `DISTANT_LANDMARKS`, again.** From version
+2.0.0 a segment costs its length times `1 - landmarkness`, to the power of `distantLandmarksStrength`
+(1, not calibrated). The cost of 23 Nov counted segments, so it
+depended on how the network is cut and, with no landmark in sight, gave the route with the fewest
+segments. No score here is on the new cost: every figure for this scenario is on the cost its entry names
+(tau-b 0.026 on that of 23 Nov). The scenario has to be run again before it is reported for the current
+code. No other scenario changes.
+
 **14-15 Dec 2026, after Validation: Comparison read against each model's own heuristic.** The
 protocol's reference is `ROAD_DISTANCE` alone; `cityimage_comparison_paired.py` also compares each
 angular scenario with `ANGULAR_CHANGE`, to separate what an element adds from what its heuristic does

@@ -23,6 +23,15 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   `keep_both` becomes `sidewalks`. What else changes in a rebuilt city is in `pipeline/README.md`.
   **The shipped cities are not rebuilt**: they are those of cityImage 2.2.0.
 - The published package has the code and not the city layers; clone the repository to run a city.
+- `DISTANT_LANDMARKS` costs a segment its length times `1 - globalLandmarkness`, to the power of the new
+  parameter `distantLandmarksStrength` (1; 0 gives the shortest route, a higher one longer detours to
+  keep a landmark in sight). It cost
+  `1 - globalLandmarkness` whatever the length, so where no landmark is in sight the route was the one
+  with the fewest segments, and it depended on how the network is cut. On the same trips (seed 1,
+  `perceptionErrorSD=0`; 1,000 in Muenster, 949 in Melbourne) the median route goes from 1.24 to 1.07
+  times the shortest in Muenster and from 1.10 to 1.00 in Melbourne, the 90th percentile from 1.98 to
+  1.57 and from 1.90 to 1.22. It still differs from `DISTANT_LANDMARKS_DISTANCE` on about half of the
+  trips. No other model uses this search.
 
 ### Fixed
 - A learner knew a region one update of its cognitive map late: the regions were read from the known

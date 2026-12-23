@@ -71,7 +71,7 @@ soon as it reaches a destination.
 | LANDMARKS_DISTANCE, LANDMARKS_ANGULAR | on-route marks and distant landmarks, with a road distance or angular change local heuristic |
 | LOCAL_LANDMARKS_DISTANCE, LOCAL_LANDMARKS_ANGULAR | on-route marks only, with either local heuristic |
 | DISTANT_LANDMARKS_DISTANCE, DISTANT_LANDMARKS_ANGULAR | distant landmarks only, with either local heuristic |
-| DISTANT_LANDMARKS | distant landmarks alone, no road cost |
+| DISTANT_LANDMARKS | distant landmarks alone: the metres walked, less the more a landmark is in sight |
 | REGION_DISTANCE, REGION_ANGULAR | region-based navigation, with either local heuristic |
 | BARRIER_DISTANCE, BARRIER_ANGULAR | barrier-based navigation, with either heuristic |
 | REGION_BARRIER_DISTANCE, REGION_BARRIER_ANGULAR | regions and barriers combined, with either local heuristic |
@@ -249,7 +249,10 @@ where *V_n* is the set of visible buildings from the node *n* and *A_d* the set 
 landmarks around the destination node *d*. The cost of a segment is its local-heuristic cost
 multiplied by *1 − w·h_n*, with *w* = `globalLandmarknessWeightDistanceCommunity` (0.85) for road
 distance and `globalLandmarknessWeightAngularCommunity` (0.95) for angular change. In the
-DISTANT_LANDMARKS scenario the cost of a segment is *1 − h_n* alone, independent of its length.
+DISTANT_LANDMARKS scenario there is no local heuristic: a segment costs its length multiplied by
+*(1 − h_n)^k*, with *k* = `distantLandmarksStrength` (1, not calibrated). At *k* = 0, and where no
+landmark is in sight, the route is the shortest one; the higher *k*, the longer the detours to keep a
+landmark in sight.
 
 ## 7.5 Region-based navigation
 

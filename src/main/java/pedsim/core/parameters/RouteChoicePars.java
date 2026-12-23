@@ -36,6 +36,13 @@ public class RouteChoicePars {
   // weight Global Landmarkness in combination with edge costs (angular change)
   public static double globalLandmarknessWeightAngularCommunity = 0.95;
 
+  /**
+   * How strongly {@code DISTANT_LANDMARKS} follows landmarks: a segment costs its length times
+   * {@code (1 - globalLandmarkness)} to this power. At 0 it gives the shortest route; the higher it
+   * is, the longer the detours to keep a landmark in sight. Not calibrated.
+   */
+  public static double distantLandmarksStrength = 1.0;
+
   // Wayfinding Easiness threshold
   public static double wayfindingEasinessThresholdCommunity = 0.95; // global navigation for local
   // landmark identification

@@ -166,7 +166,7 @@ public record RouteChoiceModel(
     return landmarks(localHeuristic, true, true);
   }
 
-  /** Distant landmarks with no heuristic under them: landmarkness alone decides the route. */
+  /** Distant landmarks with no heuristic under them: metres count less the more one is in sight. */
   public static RouteChoiceModel distantLandmarksAlone() {
     return landmarks(LocalHeuristicMode.NONE, false, true);
   }
