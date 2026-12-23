@@ -457,7 +457,7 @@ public class ActivityPars {
   /**
    * How many familiar places an agent holds at once, across all purposes.
    *
-   * <p>Alessandretti, Sapiezynski, Sekara, Lehmann & Baronchelli (2018), Nature Human Behaviour
+   * <p>Alessandretti, Sapiezynski, Sekara, Lehmann &amp; Baronchelli (2018), Nature Human Behaviour
    * 2:485-491, follow about 40,000 individuals across four datasets and find that the number of
    * familiar locations a person visits at any point is a conserved quantity of roughly 25: the set
    * of places keeps turning over while its size does not grow. That is the capacity here, and it

@@ -3,9 +3,8 @@ package pedsim.core.parameters;
 import pedsim.core.utilities.StringEnum.AgentBarrierType;
 
 /**
- * The Parameters class contains global parameters and settings for the PedSimCity simulation. These
- * parameters are used to configure various aspects of the simulation, including simulation mode,
- * agent behavior, and data import options.
+ * The parameters of route choice: how streets are perceived, landmarks and anchors, and the part
+ * regions and barriers play.
  */
 public class RouteChoicePars {
 

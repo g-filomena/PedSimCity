@@ -59,7 +59,7 @@ import pedsim.core.utilities.LoggerUtil;
  * Java defaults, then this file, then the command line — so a city file states the city and a
  * parameter sweep still overrides it. Anything derived ({@code setMinMaxTripDistance},
  * {@code recomputeAgentCount}) is computed after both, in
- * {@link Pars#setSimulationParameters()}.
+ * {@link pedsim.core.parameters.Pars#setSimulationParameters()}.
  *
  * <h2>It says what it did</h2>
  *

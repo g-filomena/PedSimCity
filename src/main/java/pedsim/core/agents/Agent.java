@@ -1045,7 +1045,8 @@ public class Agent implements Steppable {
 
   /**
    * Whether this agent is vulnerable after dark. False for every agent core can build; the night
-   * module carries the trait and overrides this. Recorded per trip by {@link TripRouteRecorder}.
+   * module carries the trait and overrides this. Recorded per trip by {@link
+   * pedsim.core.engine.TripRouteRecorder}.
    *
    * @return whether the agent is vulnerable
    */

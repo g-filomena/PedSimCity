@@ -4,9 +4,8 @@ import java.util.HashMap;
 import pedsim.core.utilities.StringEnum.RoadType;
 
 /**
- * The Parameters class contains global parameters and settings for the PedSimCity simulation. These
- * parameters are used to configure various aspects of the simulation, including simulation mode,
- * agent behavior, and data import options.
+ * The parameters every module shares: the city, the population and its trips, the seed, days and
+ * jobs of a run, and what is exported.
  */
 public class Pars {
 

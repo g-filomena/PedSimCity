@@ -193,7 +193,10 @@ public class Exporter {
     return List.of();
   }
 
-  /** Volume in one agent x scenario cell; key is "<agent>_<scenario>" (or "<agent>" with no scenario). */
+  /**
+   * Volume in one agent x scenario cell, keyed {@code <agent>_<scenario>}, or {@code <agent>} with no
+   * scenario.
+   */
   protected static int cellVolume(
       Map<String, Integer> edgeVolumes, Enum<?> agent, Enum<?> scenario) {
     String key = (scenario != null) ? agent + "_" + scenario : agent.toString();

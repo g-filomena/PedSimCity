@@ -11,11 +11,21 @@ jobs:
     permissions:
       contents: read
       packages: write
-    
+
     steps:
       - name: Standard Checkout
         uses: actions/checkout@v7
-      
+
+      # The build needs the vendored MASON jar; without this the checkout holds its LFS pointer,
+      # which fails the repository's checksum.
+      - name: Fetch MASON from Git LFS
+        run: git lfs pull --include="lib/sim/mason/21/mason-21.jar"
+
+      # The package carries the code, not the cities: their layers are over a gigabyte in Git LFS,
+      # and a pointer in the jar would look like a layer that cannot be read.
+      - name: Leave the city layers out of the package
+        run: git lfs ls-files --name-only | grep '^src/main/resources/' | xargs -d '\n' rm --
+
       - name: Set up JDK 21
         uses: actions/setup-java@v6
         with:
@@ -24,9 +34,9 @@ jobs:
           server-id: github
           server-username: g-filomena
           server-password: ${{ secrets.G_TOKEN }}
-            
+
       - name: Publish package
-        run: mvn clean deploy --settings $GITHUB_WORKSPACE/.m2/settings.xml
+        run: mvn -B clean deploy --settings $GITHUB_WORKSPACE/.m2/settings.xml
         env:
           GITHUB_USER: g-filomena
           GITHUB_TOKEN: ${{ secrets.G_TOKEN }}
