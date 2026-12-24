@@ -1,7 +1,7 @@
 # Conda environment for the city-preparation pipeline (pipeline/00_city_preparation.py).
 # Heavier than the census environment: it needs cityImage plus its optional extras for
 # centrality (igraph), regions (python-louvain) and 3D sight lines (dask, psutil).
-# cityImage (>= 3.3, from PyPI) and walkspace (a checkout beside this repository, or GitHub) are
+# cityImage (>= 3.3, from PyPI) and walkscape (a checkout beside this repository, or GitHub) are
 # installed by build_city.bat / run_prep_remote.sh; pipeline/dependencies.py checks them.
 name: pedsimcity-prep
 channels:

@@ -36,7 +36,7 @@ STAGE_RECORDS = "stage_provenance.json"
 PACKAGES = ("osmnx", "geopandas", "shapely", "pyogrio", "networkx", "numpy",
             "pandas", "rasterio")
 # The libraries that build the layers, recorded with their path and git state too.
-LIBRARIES = ("cityImage", "walkspace")
+LIBRARIES = ("cityImage", "walkscape")
 
 
 def now() -> str:

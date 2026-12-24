@@ -254,7 +254,10 @@ public enum ActivityPurpose {
     "amenity", "use", "fclass", "type", "building", "landuse", "land_use"
   };
 
-  /** {@code tourism} values that make a feature a sight, as {@code pipeline/sights.py} reads them. */
+  /**
+   * {@code tourism} values that make a feature a sight, as {@code pipeline/activity/sights.py} reads
+   * them.
+   */
   private static final Set<String> SIGHT_VALUES =
       Set.of("attraction", "museum", "gallery", "viewpoint", "zoo", "theme_park");
 

@@ -110,15 +110,15 @@ it feeds, and the run log says so.
 
 | File | Written by | Feeds |
 |---|---|---|
-| `<City>_censusData.gpkg` | `pipeline/01_census_istat.py` | homes, headcount, sex and persona shares per census zone |
+| `<City>_censusData.gpkg` | `pipeline/activity/01_census_istat.py` (Italy), `01_census_ons.py` (England and Wales) | homes, headcount, sex and persona shares per census zone |
 | `<City>_POIs.gpkg`, tags on `<City>_buildings.gpkg` | `pipeline/00_city_preparation.py` (`pois`) | attraction per purpose (`PoiClassifier`) |
-| `<City>_employment.gpkg` | `pipeline/employment_istat.py` | WORK attraction: employees per census section |
+| `<City>_employment.gpkg` | `pipeline/activity/employment_istat.py` (Italy), `employment_bres.py` (England and Wales) | WORK attraction: employees per zone |
 | `<City>_transit_stops.csv` | `scripts/build_transit_layer.py` | stops and their weekday departures |
-| `<City>_parking.csv`, `<City>_restricted_zone_nodes.csv` | `pipeline/parking.py` | car parks with capacity; where a car is parked in one |
-| `<City>_inbound_commuters.csv` | `pipeline/inbound_commuters_istat.py` | people who come in to work or study |
-| `<City>_rail_stations.csv`, `<City>_rail_reach.csv` | `pipeline/rail_reach.py` | the stations a commuter's trains reach |
-| `<City>_accommodation.csv` | `pipeline/accommodation.py` | beds per node, where tourists sleep |
-| `<City>_sights.csv` | `pipeline/sights.py` | SIGHTSEEING attraction, visitors per sight |
+| `<City>_parking.csv`, `<City>_restricted_zone_nodes.csv` | `pipeline/activity/parking.py` | car parks with capacity; where a car is parked in one |
+| `<City>_inbound_commuters.csv` | `pipeline/activity/inbound_commuters_istat.py` | people who come in to work or study |
+| `<City>_rail_stations.csv`, `<City>_rail_reach.csv` | `pipeline/activity/rail_reach.py` | the stations a commuter's trains reach |
+| `<City>_accommodation.csv` | `pipeline/activity/accommodation.py` | beds per node, where tourists sleep |
+| `<City>_sights.csv` | `pipeline/activity/sights.py` | SIGHTSEEING attraction, visitors per sight |
 | `<City>.properties` | by hand | the city's behavioural facts, with their sources (`CityConfig`) |
 
 The census columns:

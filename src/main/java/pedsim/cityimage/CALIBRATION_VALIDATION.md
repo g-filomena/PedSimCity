@@ -300,7 +300,7 @@ cost and are reported as such; VISTA Comparison is re-run for it before Calibrat
   and ending in the City of Melbourne, departing 07:00-18:59, n = 2,308, weighted) has a median of
   416 m and a 90th percentile of 1,052 m, so that range left out about three quarters of the
   walking the counters see. The primary arm now draws each trip's walked length from that
-  distribution (`--routeLengths=walkLengths`, `pipeline/vista_walk_lengths.py`; the destination is
+  distribution (`--routeLengths=walkLengths`, `pipeline/cityimage/vista_walk_lengths.py`; the destination is
   drawn from the 30 nodes whose shortest-path distance from the origin is nearest the length, so
   no circuity factor enters). `vistadist` is taken as a
   walked length: the document does not define it, and the median implied speed is 4.0 km/h.

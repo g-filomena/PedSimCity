@@ -61,7 +61,7 @@ if "%CITY_NAME%"=="" (
 
 echo Building street lighting for: "%CITY_NAME%"
 
-"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\build_lighting.py" --city "%CITY_NAME%"
+"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\night\build_lighting.py" --city "%CITY_NAME%"
 set "EXITCODE=%ERRORLEVEL%"
 pause
 exit /b %EXITCODE%

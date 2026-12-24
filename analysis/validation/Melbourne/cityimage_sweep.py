@@ -27,7 +27,7 @@ counters it is judged on.
 **Route lengths.** Without `--route-lengths` the OD matrix draws each destination between
 `minRouteLength` and `maxRouteLength` (900-2,700 m walked). With `--route-lengths walkLengths` every
 run of the design draws its walked length from `Melbourne_walkLengths.csv` (VISTA weekday walking
-stages in the City of Melbourne, `pipeline/vista_walk_lengths.py`), and its run ID gains `_L` so
+stages in the City of Melbourne, `pipeline/cityimage/vista_walk_lengths.py`), and its run ID gains `_L` so
 both arms can sit in one output folder.
 
 **Controls built in.** `ROAD_DISTANCE` is the null model: least distance over the same trips, i.e.

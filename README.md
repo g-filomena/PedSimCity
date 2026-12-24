@@ -109,12 +109,12 @@ routes chosen origin-destination pairs.
 
 The layers are built from OpenStreetMap (and from official data where you have it) by a Python
 pipeline on [cityImage](https://github.com/g-filomena/cityImage) and
-[walkspace](https://github.com/g-filomena/walkspace):
+[walkscape](https://github.com/g-filomena/walkscape):
 
 ```bash
 conda env create -f environment-prep.yml
 conda activate pedsimcity-prep
-pip install -U "cityImage>=3.3,<4" "git+https://github.com/g-filomena/walkspace"
+pip install -U "cityImage>=3.3,<4" "git+https://github.com/g-filomena/walkscape"
 python pipeline/00_city_preparation.py --city Bologna --place "Bologna, Italy"
 ```
 
@@ -176,7 +176,7 @@ If you use PedSimCity, please cite the software (GitHub's *Cite this repository*
 | `src/test/java/` | JUnit 5 tests |
 | `src/main/resources/<City>/` | the layers the simulation reads, `<City>_<layer>.gpkg` |
 | `inputData/<City>/` | raw material for the pipeline |
-| `pipeline/` | the Python data pipeline |
+| `pipeline/` | the Python data pipeline, one folder per module |
 | `analysis/` | notebooks and scripts for analysing runs |
 | `scripts/` | launchers for the pipeline and the dashboard |
 

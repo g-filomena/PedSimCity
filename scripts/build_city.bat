@@ -3,7 +3,7 @@ setlocal EnableExtensions
 
 REM PedSimCity city-preparation launcher.
 REM Builds the base simulation layers (network, dual graph, districts, barriers,
-REM landmarks, sight lines) for a city from OSM via cityImage and walkspace, replacing the
+REM landmarks, sight lines) for a city from OSM via cityImage and walkscape, replacing the
 REM per-city PedSimCity_Preparation notebooks.
 REM No py.exe. No user-specific hardcoded paths. Uses Conda + environment-prep.yml.
 REM
@@ -14,8 +14,6 @@ REM   [3] landmarks (buildings, network, elevation, sightlines, landmarks) - hea
 REM   [4] custom stage list
 REM Buildings runs first (defines the network clip extent); stages execute in pipeline order, so a
 REM group only needs to include its prerequisites - already-checkpointed stages are skipped.
-REM After the stage choice it also asks whether to consolidate network nodes (merge nearby graph
-REM nodes in the network stage) and, when yes, the consolidation tolerance in metres.
 REM The OSM place query and EPSG are asked only on the FIRST run for a city; they are
 REM saved to <City>\prep_config.json and reused, so stage re-runs cannot mismatch them.
 REM Stages checkpoint under <City>\prep_staging\ - re-running resumes automatically.
@@ -64,7 +62,7 @@ if errorlevel 1 (
 
 call :install_libraries
 if errorlevel 1 (
-    echo Failed to install cityImage and walkspace into %ENV_NAME%.
+    echo Failed to install cityImage and walkscape into %ENV_NAME%.
     pause
     exit /b 1
 )
@@ -79,7 +77,6 @@ if "%FOLDER_NAME%"=="" (
 REM Raw inputs are read from inputData\<City>; outputs land in src\main\resources\<City>.
 REM Place/EPSG: asked once per city, then read back from prep_config.json by the script.
 set "CITY_ARGS="
-set "CONSOLIDATE_ARGS="
 if exist "%ROOT%inputData\%FOLDER_NAME%\prep_config.json" (
     echo Using saved place/EPSG from "%ROOT%inputData\%FOLDER_NAME%\prep_config.json".
     goto :choose_stages
@@ -113,7 +110,7 @@ set /p STAGE_CHOICE=Choice [1]:
 set "STAGE_ARGS="
 if "%STAGE_CHOICE%"=="2" set "STAGE_ARGS=--stages buildings,network,districts,elevation,barriers,pois"
 if "%STAGE_CHOICE%"=="3" set "STAGE_ARGS=--stages buildings,network,elevation,sightlines,landmarks"
-if not "%STAGE_CHOICE%"=="4" goto :consolidation
+if not "%STAGE_CHOICE%"=="4" goto :run_pipeline
 
 set /p CUSTOM_STAGES=Enter stages ^(comma-separated: buildings,network,districts,elevation,barriers,pois,sightlines,landmarks^):
 if "%CUSTOM_STAGES%"=="" (
@@ -123,24 +120,11 @@ if "%CUSTOM_STAGES%"=="" (
 )
 set "STAGE_ARGS=--stages %CUSTOM_STAGES%"
 
-:consolidation
-echo.
-echo Network node consolidation (merges nearby graph nodes; affects the network stage).
-echo Blank keeps the city's saved choice (prep_config.json), or yes / 15 m for a new city.
-set /p CONSOLIDATE=Consolidate network nodes? yes/no [saved]:
-if "%CONSOLIDATE%"=="" goto :run_pipeline
-set "CONSOLIDATE_ARGS=--consolidate-network %CONSOLIDATE%"
-if /I "%CONSOLIDATE%"=="no" goto :run_pipeline
-if /I "%CONSOLIDATE%"=="n" goto :run_pipeline
-set /p CONS_TOL=Consolidation tolerance in metres [saved]:
-if "%CONS_TOL%"=="" goto :run_pipeline
-set "CONSOLIDATE_ARGS=%CONSOLIDATE_ARGS% --consolidate-tolerance %CONS_TOL%"
-
 :run_pipeline
 echo Preparing city layers for: "%FOLDER_NAME%"
 echo (Stages are checkpointed under inputData\%FOLDER_NAME%\prep_staging\ - re-running resumes where it stopped.)
 
-"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\00_city_preparation.py" --city "%FOLDER_NAME%" %CITY_ARGS% %STAGE_ARGS% %CONSOLIDATE_ARGS%
+"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\00_city_preparation.py" --city "%FOLDER_NAME%" %CITY_ARGS% %STAGE_ARGS%
 set "EXITCODE=%ERRORLEVEL%"
 pause
 exit /b %EXITCODE%
@@ -201,8 +185,8 @@ if errorlevel 1 (
     echo Installing cityImage from PyPI.
     "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "cityImage>=3.3,<4"
 )
-call :has_library walkspace
-if errorlevel 1 call :install_walkspace
+call :has_library walkscape
+if errorlevel 1 call :install_walkscape
 call :has_library
 exit /b %ERRORLEVEL%
 
@@ -210,13 +194,13 @@ exit /b %ERRORLEVEL%
 "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\dependencies.py" %1
 exit /b %ERRORLEVEL%
 
-:install_walkspace
-REM walkspace is not on PyPI: a checkout beside this repository, otherwise GitHub.
-if exist "%ROOT%..\walkspace\pyproject.toml" (
-    echo Installing walkspace from the checkout beside this repository.
-    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install -e "%ROOT%..\walkspace"
+:install_walkscape
+REM walkscape is not on PyPI: a checkout beside this repository, otherwise GitHub.
+if exist "%ROOT%..\walkscape\pyproject.toml" (
+    echo Installing walkscape from the checkout beside this repository.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install -e "%ROOT%..\walkscape"
 ) else (
-    echo Installing walkspace from GitHub.
-    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "git+https://github.com/g-filomena/walkspace"
+    echo Installing walkscape from GitHub.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "git+https://github.com/g-filomena/walkscape"
 )
 exit /b %ERRORLEVEL%

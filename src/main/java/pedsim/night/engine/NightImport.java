@@ -26,7 +26,7 @@ public class NightImport extends ActivityImport {
 
   /**
    * Loads each street's smallest isovist area ({@code iso_area_min} of {@code
-   * <City>_street_isovists.csv}, written by {@code pipeline/street_isovists.py}) into {@link
+   * <City>_street_isovists.csv}, written by {@code pipeline/night/street_isovists.py}) into {@link
    * PedSimCityNight#streetIsovistAreaMin}, by {@code edgeID}. A city without the file has no
    * enclosed streets.
    */

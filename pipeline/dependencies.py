@@ -1,16 +1,16 @@
 #!/usr/bin/env python
-"""The cityImage and walkspace the pipeline needs, and whether this environment has them.
+"""The cityImage and walkscape the pipeline needs, and whether this environment has them.
 
 - cityImage >= 3.3: networks and their cleaning, centrality, districts, barriers, buildings, sight
   lines and landmark scores.
-- walkspace (its OSM modules): the pedestrian network from OSM, the sidewalks drawn beside a road,
-  the street each edge belongs to and the street isovists.
+- walkscape (its OSM modules): the pedestrian network from OSM, the street each edge belongs to and
+  its class, and the street isovists.
 
 What is imported is checked, not what pip lists: an editable install keeps the version pip read
 when it was installed, whatever the checkout has become since.
 
   python pipeline/dependencies.py                 # both; exits 1 and says what is missing
-  python pipeline/dependencies.py walkspace      # one
+  python pipeline/dependencies.py walkscape      # one
 """
 from __future__ import annotations
 
@@ -19,10 +19,11 @@ import re
 import sys
 
 CITYIMAGE_MIN = (3, 3)
-WALKSPACE_NEEDS = {
-    "walkspace.sidewalks": ("pedestrian_network_from_osm", "sidewalk_coverage"),
-    "walkspace.streets": ("street_corridors",),
-    "walkspace.isovists": ("street_isovists", "ISOVIST_COLUMNS"),
+WALKSCAPE_NEEDS = {
+    "walkscape.from_osm": ("pedestrian_network_from_osm", "highways_from_osm", "buildings_from_osm"),
+    "walkscape.from_osm.sidewalks": ("SIDEWALK_POLICIES",),
+    "walkscape.streets": ("street_corridors",),
+    "walkscape.isovists": ("street_isovists", "ISOVIST_COLUMNS"),
 }
 
 
@@ -38,19 +39,19 @@ def _cityimage_problem() -> str | None:
     return None
 
 
-def _walkspace_problem() -> str | None:
-    for name, functions in WALKSPACE_NEEDS.items():
+def _walkscape_problem() -> str | None:
+    for name, functions in WALKSCAPE_NEEDS.items():
         try:
             module = importlib.import_module(name)
         except ImportError as e:
-            return f"walkspace with its OSM modules is needed ({e})"
+            return f"walkscape with its OSM modules is needed ({e})"
         missing = [f for f in functions if not hasattr(module, f)]
         if missing:
             return f"{name} at {module.__file__} lacks {', '.join(missing)}"
     return None
 
 
-CHECKS = {"cityImage": _cityimage_problem, "walkspace": _walkspace_problem}
+CHECKS = {"cityImage": _cityimage_problem, "walkscape": _walkscape_problem}
 
 
 def problems(names=tuple(CHECKS)) -> list[str]:

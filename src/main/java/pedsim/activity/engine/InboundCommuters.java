@@ -18,10 +18,11 @@ import sim.graph.NodeGraph;
 
 /**
  * The people who live outside the city and come into it every day to work or study ({@code
- * <City>_inbound_commuters.csv}, written by {@code pipeline/inbound_commuters_istat.py} from the
- * ISTAT 2011 commuting matrix), the railway stations they can arrive at ({@code
+ * <City>_inbound_commuters.csv}, written by {@code pipeline/activity/inbound_commuters_istat.py}
+ * from the ISTAT 2011 commuting matrix), the railway stations they can arrive at ({@code
  * <City>_rail_stations.csv}) and which of them trains from each origin reach ({@code
- * <City>_rail_reach.csv}), both from the rail timetables by {@code pipeline/rail_reach.py}.
+ * <City>_rail_reach.csv}), both from the rail timetables by {@code
+ * pipeline/activity/rail_reach.py}.
  *
  * <p>Only those whose journey reaches the street are built as agents: by train they arrive at a
  * station, by tram, metro, urban bus, coach or works bus at a stop near where they are going, by

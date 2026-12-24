@@ -23,10 +23,11 @@ import sim.graph.NodeGraph;
  * The city's overnight visitors: where they sleep and what they come to see.
  *
  * <p>Two files, both written by the pipeline. {@code <City>_accommodation.csv} ({@code
- * pipeline/accommodation.py}) gives the beds at each street node, and a night's tourists are placed
- * in proportion to them. {@code <City>_sights.csv} ({@code pipeline/sights.py}) gives each sight's
- * yearly visitors, which become the {@link ActivityPurpose#SIGHTSEEING} attraction in place of the
- * tag-based one. How many tourists there are is {@link ActivityPars#touristNightsByMonth}.
+ * pipeline/activity/accommodation.py}) gives the beds at each street node, and a night's tourists
+ * are placed in proportion to them. {@code <City>_sights.csv} ({@code pipeline/activity/sights.py})
+ * gives each sight's yearly visitors, which become the {@link ActivityPurpose#SIGHTSEEING}
+ * attraction in place of the tag-based one. How many tourists there are is {@link
+ * ActivityPars#touristNightsByMonth}.
  */
 public final class Tourists {
 

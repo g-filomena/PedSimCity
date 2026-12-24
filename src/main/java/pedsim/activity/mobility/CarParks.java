@@ -22,7 +22,7 @@ import sim.graph.NodeGraph;
  * The city's parking structures ({@code <City>_parking.csv}, their capacity and the street node each
  * is snapped to) and the street nodes inside the zone where a car is left in one, such as a
  * limited-traffic zone ({@code <City>_restricted_zone_nodes.csv}), both written by {@code
- * pipeline/parking.py}.
+ * pipeline/activity/parking.py}.
  *
  * <p>A car driven to a destination inside the zone is left in a structure and the rest of the way
  * is walked; anywhere else it is left at the door, and the journey puts no one on the street.

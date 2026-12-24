@@ -193,21 +193,11 @@ switch ($stageChoice) {
     }
 }
 
-Write-Host ''
-# Blank keeps the city's saved choice (prep_config.json), or yes / 15 m for a new city.
-$consolidate = Read-Host 'Consolidate network nodes? yes/no [saved]'
-$consTol = ''
-if ($consolidate -ne '' -and $consolidate -notmatch '^(no|n)$') {
-    $consTol = Read-Host 'Consolidation tolerance in metres [saved]'
-}
-
 # --- build the python argument list ----------------------------------------
 $pyArgs = @('--city', $city)
 if ($place -ne '') { $pyArgs += @('--place', $place) }
 if ($epsg  -ne '') { $pyArgs += @('--epsg', $epsg) }
 if ($stages -ne '') { $pyArgs += @('--stages', $stages) }
-if ($consolidate -ne '') { $pyArgs += @('--consolidate-network', $consolidate) }
-if ($consTol -ne '') { $pyArgs += @('--consolidate-tolerance', $consTol) }
 $remoteArgs = ($pyArgs | ForEach-Object { BashQuote $_ }) -join ' '
 
 # --- phase 1: clone on first use, pull latest, ensure inputData/<City> exists & is writable ---

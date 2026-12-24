@@ -7,18 +7,58 @@ follows [Keep a Changelog](https://keepachangelog.com).
 modules, the city data and what a seed gives have all changed: results of 1.x are not reproduced by
 it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021` and `jenv-2022`.
 
+## 2026-12-24
+
+### Added
+- `pipeline/activity/01_census_ons.py` and `employment_bres.py`: the census and the employment layer of any
+  city of England and Wales, from the 2021 census and the Business Register and Employment Survey. For the
+  Liverpool City Region the census gives the shipped values in all 1,003 zones; employment differs in 19
+  of 200, 0.5% in total, because the survey has been revised since.
+- The generic lamp adapter reads the power and height an inventory gives lamp by lamp (`power_w`,
+  `height_m`) and leaves out the lamps far from the network.
+- `pipeline/core/junctions.py`: the nodes of one junction, of which a network with sidewalks has several.
+  The city preparation computes betweenness by junction, counts a building once per junction it is seen
+  from, and gives every node the buildings seen from its junction. The nodes have a `junctionID`;
+  `--junction-tolerance` sets how close they are (15 m).
+- `streetClass` on the edges of a rebuilt city, from walkscape: for a sidewalk or a side road, the class of
+  its street; a crossing keeps its own `highway`. The simulation reads
+  it to tell the main roads, which every agent knows; without the column it reads `highway`, as before.
+- `pipeline/cityimage/barriers.py` builds the park barriers from OSM, as cityImage 3.3.0 did: there they are
+  deprecated, and gone from 4.0.
+- `pipeline/tests`: tests of the rules for barriers, districts, junctions, lamps and the adapters of
+  England and Wales.
+
+### Changed
+- `pipeline/` is divided like the modules of the model: `core/`, `cityimage/`, `activity/` and `night/`.
+  `00_city_preparation.py` and the launchers stay where they were; every other script has moved.
+- The city preparation always keeps dead ends and never merges nodes, as in Torino, Melbourne and London.
+  Merging within 15 m and dropping dead ends were the defaults: `--consolidate-network`,
+  `--consolidate-tolerance` and `--remove-dead-ends` are gone, and a saved `yes` is ignored with a warning.
+- In the city preparation the two banks of a river are one barrier, from one confluence to the next, and a
+  street is along it when it is the first one from the water on its side, within 100 m
+  (`--along-water-limit`), or the first road behind a path. It was any street within 200 m of the river's
+  axis with no other street between. Only a rebuilt city changes.
+
+### Removed
+- `sep_barr` from the edges of a rebuilt city: no module read it.
+- `pipeline/active_frontages.py` and `verify_step3.py`, used by nothing, and
+  `drop_duplicate_centrelines.py`, which made `Torino_sidewalks`: a network from walkscape has no centreline
+  beside its sidewalks. The last commit that has them is `1677c38`.
+- The scripts written for Liverpool and Busan alone, replaced by the general ones. The layers of the two
+  cities are unchanged; `CITY_CASES_README.md` says how they were built.
+
 ## 2026-12-23
 
 ### Added
 - `pipeline/barriers.py`: the rivers, parks, railways and main roads along each street, assigned here
-  instead of by cityImage, where those functions are deprecated. Same values as cityImage 3.3.0 on
-  Muenster, Melbourne and Torino.
-- `pipeline/dependencies.py`: checks that the environment has the cityImage and walkspace the city
+  instead of by cityImage, where those functions are deprecated. Parks, railways and main roads have the
+  values of cityImage 3.3.0 on Muenster, Melbourne and Torino.
+- `pipeline/dependencies.py`: checks that the environment has the cityImage and walkscape the city
   preparation needs, before a run.
 
 ### Changed
 - The city preparation runs on cityImage 3.3 (below 4) and takes the pedestrian network, the streets
-  and the isovists from [walkspace](https://github.com/g-filomena/walkspace). A network has the
+  and the isovists from [walkscape](https://github.com/g-filomena/walkscape). A network has the
   sidewalks, or the road where none are drawn: `--sidewalk-policy keep_both` is gone, and a saved
   `keep_both` becomes `sidewalks`. What else changes in a rebuilt city is in `pipeline/README.md`.
   **The shipped cities are not rebuilt**: they are those of cityImage 2.2.0.

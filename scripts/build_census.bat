@@ -2,7 +2,7 @@
 setlocal EnableExtensions
 
 REM PedSimCity census-only launcher — ISTAT adapter (Italian cities).
-REM Runs pipeline\01_census_istat.py: raw ISTAT census sections in (from
+REM Runs pipeline\activity\01_census_istat.py: raw ISTAT census sections in (from
 REM inputData\<City> or the resources folder), the country-neutral enriched census
 REM layer out to src\main\resources\<City>. Other countries need their own adapter
 REM script producing the same output schema (e.g. a future UK one).
@@ -61,7 +61,7 @@ if "%CITY_NAME%"=="" (
 
 echo Building census data for: "%CITY_NAME%"
 
-"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\01_census_istat.py" --city "%CITY_NAME%"
+"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\activity\01_census_istat.py" --city "%CITY_NAME%"
 set "EXITCODE=%ERRORLEVEL%"
 pause
 exit /b %EXITCODE%

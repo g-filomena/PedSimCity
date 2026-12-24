@@ -2,7 +2,7 @@
 """PedSimCity city preparation: build the base simulation layers for a city from OSM.
 
 One parameterised, resumable pipeline built on the cityImage API (>= 3.3), with
-the pedestrian network from walkspace (see pipeline/dependencies.py).
+the pedestrian network from walkscape (see pipeline/dependencies.py).
 
 Folders (see pipeline/paths.py): raw inputs are read from ``inputData/<City>/``, the
 final layers the Java simulation loads are written to ``src/main/resources/<City>/``,
@@ -21,19 +21,21 @@ completed stages unless ``--force``):
               groups -> DMA) on the whole obstructions set; official footprints borrow them from
               OSM by largest overlap. The obstructions extent drives the network clip below.
   network     pedestrian network from OSM, clipped to the study area (or the obstructions' convex
-              hull) + a fixed margin (--network-clip-buffer, default 300 m) -> clean (dead ends kept
-              with --remove-dead-ends no) -> consolidate -> clean again (consolidation leaves
-              pseudo-nodes and near-copies of a street) -> betweenness centrality (Bc_Rd) -> dual graph
+              hull) + a fixed margin (--network-clip-buffer, default 300 m) -> clean (dead ends are
+              kept, nodes are not merged) -> the junction of each node (junctionID,
+              core/junctions.py) and its betweenness centrality (Bc_Rd) -> the class of the
+              street each edge belongs to (streetClass) -> dual graph
   districts   drive network -> dual graph -> Louvain regions (angular) -> district
-              polygons -> district + gateway per pedestrian node (pipeline/districts.py)
+              polygons -> district + gateway per pedestrian node (pipeline/cityimage/districts.py)
   elevation   node z from an optional <City>_DTM raster (skipped when absent; z stays 0)
-  barriers    road/water/railway/park barriers from OSM -> integration into edges
-              (a_rivers, w_parks, p_barr, n_barr + structuring barriers; pipeline/barriers.py)
+  barriers    road/water/railway/park barriers from OSM, both banks of a river's reach being one ->
+              integration into edges (a_rivers, w_parks, p_barr, n_barr; cityimage/barriers.py)
   pois        activity POIs from OSM (amenity/shop/leisure/tourism/sport/office tags,
               the vocabulary pedsim.activity.agents.ActivityPurpose classifies)
   sightlines  3D sight lines nodes -> analysed buildings, occluded by the obstructions
               (requires building heights; skipped when unavailable). Capped at
-              --max-sightline-distance metres; occlusion is computed analytically.
+              --max-sightline-distance metres; occlusion is computed analytically. In the output
+              every node sees what any node of its junction sees
   landmarks   structural (against the full obstructions) + visibility + cultural (historic OSM
               elements) + pragmatic components -> global & local landmarkness scores
 
@@ -53,8 +55,9 @@ gives node z and building base; surface + terrain additionally give building hei
 Final outputs, written to ``src/main/resources/<City>/`` with the names the Java
 simulation reads (see ``pedsim.core.engine.Import`` / ``Environment``):
 
-  <City>_nodes.gpkg           nodeID, Bc_Rd, district, gateway, z
-  <City>_edges.gpkg           edgeID, u, v, highway, lit, a_rivers, w_parks, p_barr, n_barr
+  <City>_nodes.gpkg           nodeID, junctionID, Bc_Rd, district, gateway, z
+  <City>_edges.gpkg           edgeID, u, v, highway, streetClass, lit, a_rivers, w_parks, p_barr,
+                              n_barr
   <City>_nodesDual.gpkg       edgeID (dual centroids)
   <City>_edgesDual.gpkg       u, v, deg (deflection angle)
   <City>_barriers.gpkg        barrierID, type (road|secondary_road|railway|water|park)
@@ -92,10 +95,13 @@ import dependencies
 dependencies.require()
 
 import cityImage as ci  # noqa: E402
-from walkspace.sidewalks import SIDEWALK_POLICIES, pedestrian_network_from_osm  # noqa: E402
+from walkscape.from_osm import highways_from_osm, pedestrian_network_from_osm  # noqa: E402
+from walkscape.from_osm.sidewalks import SIDEWALK_POLICIES  # noqa: E402
+from walkscape.streets import street_corridors  # noqa: E402
 
-import barriers as street_barriers  # noqa: E402
-import districts as pedestrian_districts  # noqa: E402
+from cityimage import barriers as street_barriers  # noqa: E402
+from cityimage import districts as pedestrian_districts  # noqa: E402
+from core import junctions  # noqa: E402
 import paths  # noqa: E402
 import provenance  # noqa: E402
 
@@ -165,7 +171,7 @@ def _from_osm(stage: str, download, *args, **kwargs):
 # Columns that hold Python lists in memory and strings on disk.
 LIST_COLUMNS = (
     "a_rivers", "w_parks", "p_barr", "n_barr",
-    "land_uses", "land_uses_overlap", "intersecting", "old_nodeID", "oldNodeIDs", "old_nodeIDs",
+    "land_uses", "land_uses_overlap", "intersecting",
 )
 
 
@@ -374,45 +380,36 @@ def stage_network(args, stager: Stager) -> None:
     # crossings — which share no coordinate with the way below — are left intact.
     nodes, edges = ci.clean_network(
         nodes, edges,
-        dead_ends=args.remove_dead_ends, remove_islands=True,
+        dead_ends=False, remove_islands=True,
         same_vertices_edges=True, self_loops=True, fix_topology=True,
     )
 
-    if args.consolidate_network:
-        log.info("network: consolidating nodes (tolerance %.1f m)", args.consolidate_tolerance)
-        nodes, edges = ci.consolidate_nodes(
-            nodes, edges, consolidate_edges_too=True, tolerance=args.consolidate_tolerance
-        )
-        # Consolidation leaves pseudo-nodes, dead ends and streets mapped twice within cityImage's
-        # same-street tolerance (5 m): merging a junction turns a street and the sidewalk beside
-        # it into near copies. So the network is cleaned again, with the same rules; sidewalks
-        # further apart than that stay as parallel edges.
-        log.info("network: cleaning the consolidated network (%d nodes, %d edges)",
-                 len(nodes), len(edges))
-        nodes, edges = ci.clean_network(
-            nodes, edges,
-            dead_ends=args.remove_dead_ends, remove_islands=True,
-            same_vertices_edges=True, self_loops=True, fix_topology=True,
-        )
-    else:
-        log.info("network: node consolidation disabled (--consolidate-network no)")
-
-    log.info("network: computing betweenness centrality")
-    graph = ci.graph_from_gdf(nodes, edges)
-    centrality = ci.calculate_centrality(graph, measure="betweenness", weight="length")
-    nodes["Bc_Rd"] = nodes.nodeID.map(centrality)
+    nodes["junctionID"] = nodes.nodeID.map(
+        junctions.junctions(nodes, edges, args.junction_tolerance))
+    log.info("network: %d nodes in %d junctions (tolerance %.1f m); computing their betweenness "
+             "centrality", len(nodes), nodes["junctionID"].nunique(), args.junction_tolerance)
+    nodes["Bc_Rd"] = nodes.nodeID.map(
+        junctions.junction_centrality(nodes, edges, args.junction_tolerance))
 
     # Observer elevation for the sight lines; missing/negative -> ground level.
     if "z" not in nodes.columns:
         nodes["z"] = 0.0
     nodes["z"] = pd.to_numeric(nodes["z"], errors="coerce").fillna(0.0).clip(lower=0.0)
 
+    # The class of the street an edge belongs to: a sidewalk has that of its road, which may not be in
+    # the network. Every highway of the area, the same request as the network's, so from OSMnx's cache.
+    highways = _from_osm(
+        "network", highways_from_osm, args.query, crs=args.crs, download_method=args.query_method)
+    edges["streetClass"] = street_corridors(edges, reference_roads=highways)["street_class"]
+    log.info("network: %d edges have the class of their street and not their own",
+             int((edges["streetClass"] != edges["highway"]).sum()))
+
     # The simulation reads 'lit' from the edges (street-lighting flag from OSM).
     edges["lit"] = edges["lit_flag"].fillna(0).astype(int)
     edges = edges.drop(columns="lit_flag")
 
     # Re-declare the CRS before saving. The dual graph is handed args.crs explicitly because
-    # ci.dual_gdf takes it, but the primal frames pass through clean_network / consolidate_nodes
+    # ci.dual_gdf takes it, but the primal frames pass through clean_network
     # and inherit whatever those preserve. Torino's shipped network was written with srs_id 99999
     # ("Undefined SRS") while its dual carried 3003, and an undeclared CRS makes the GeoPackage
     # unreadable to the simulation: the graph import fails and the run dies on an empty graph.
@@ -477,7 +474,7 @@ def stage_districts(args, stager: Stager) -> None:
     partitions = ci.district_polygons(kept, column, nodes.union_all().convex_hull)
 
     log.info("districts: assigning %d partitions to the pedestrian nodes", len(partitions))
-    # The pedestrian nodes take their districts here (pipeline/districts.py), not in cityImage.
+    # The pedestrian nodes take their districts here (pipeline/cityimage/districts.py), not in cityImage.
     nodes = pedestrian_districts.districts_to_nodes_from_polygons(nodes, partitions, column)
     nodes[column] = nodes[column].astype(int)
     nodes = pedestrian_districts.amend_nodes_membership(nodes, edges, column, args.district_min_size)
@@ -515,7 +512,8 @@ def stage_elevation(args, stager: Stager) -> None:
     stager.save("nodes_z", nodes[["nodeID", "z", "geometry"]])
 
 
-# Per-edge columns the barriers stage writes; replaced wholesale when it re-runs.
+# Per-edge barrier columns, those of older builds (c_barr, sep_barr) included: they are dropped from a
+# shipped layer before the barriers stage writes its own.
 BARRIER_EDGE_COLUMNS = ["a_rivers", "w_parks", "p_barr", "n_barr", "c_barr", "sep_barr"]
 
 
@@ -546,8 +544,30 @@ def stage_barriers(args, stager: Stager) -> None:
     log.info("barriers: downloading barrier features for %s", args.query_label)
     barriers = _from_osm(
         "barriers", ci.barriers_from_osm, args.query, download_method=args.query_method, crs=args.crs,
-        include_primary=True, include_secondary=False, parks_min_area=100000,
+        include_primary=True, include_secondary=False,
     )
+    parks = street_barriers.park_barriers(_from_osm(
+        "barriers", ci.features_from_osm, args.query, {"leisure": "park"},
+        download_method=args.query_method, crs=args.crs,
+    ))
+    barriers = pd.concat([barriers, parks], ignore_index=True)
+    # The axes of the rivers and canals, which tell what banks go together, and the water surfaces.
+    water = _from_osm(
+        "barriers", ci.features_from_osm, args.query,
+        {"waterway": ["river", "canal"], "natural": "water"},
+        download_method=args.query_method, crs=args.crs,
+    )
+    # OSM gives a river whole, far beyond the study area: only its water's edge here is looked at.
+    envelope = edges.union_all().envelope.buffer(50)
+    is_water = barriers["barrier_type"] == "water"
+    barriers = pd.concat(
+        [barriers[~is_water], gpd.clip(barriers[is_water], envelope)], ignore_index=True)
+    lines = water.geom_type.isin(["LineString", "MultiLineString"])
+    pieces = int((barriers["barrier_type"] == "water").sum())
+    barriers = street_barriers.one_barrier_per_reach(barriers, water[lines])
+    log.info("barriers: %d pieces of water's edge are %d barriers, both banks of a reach being one",
+             pieces, int((barriers["barrier_type"] == "water").sum()))
+    surfaces = water.geometry[water.geom_type.isin(["Polygon", "MultiPolygon"])]
     barriers = barriers.reset_index(drop=True)
     barriers["barrierID"] = barriers.index.astype(int)
     # Java (Environment.generateBarriersMap) reads the barrier kind from a 'type' column, cityImage
@@ -555,7 +575,6 @@ def stage_barriers(args, stager: Stager) -> None:
     barriers["type"] = barriers["barrier_type"]
 
     # Clip to the study area (+ margin) so barrier-edge integration stays local.
-    envelope = edges.union_all().envelope.buffer(50)
     whole = barriers.geometry
     barriers = gpd.clip(barriers, envelope)
     whole = whole.loc[barriers.index].values
@@ -565,8 +584,9 @@ def stage_barriers(args, stager: Stager) -> None:
     log.info("barriers: integrating %d barriers into the edges", len(barriers))
     barriers_within = barriers[barriers.intersects(envelope)]
 
-    # The streets take their barriers here (pipeline/barriers.py), not in cityImage.
-    edges = street_barriers.along_water(edges, barriers_within)
+    # The streets take their barriers here (pipeline/cityimage/barriers.py), not in cityImage.
+    edges = street_barriers.along_water(
+        edges, barriers_within, limit=args.along_water_limit, water_surfaces=surfaces)
     # Park membership polygonises each outline, and a ring the clip cut open yields no polygon.
     whole_within = barriers_within.set_geometry(
         gpd.GeoSeries(whole, index=barriers.index, crs=barriers.crs).loc[barriers_within.index])
@@ -576,7 +596,6 @@ def stage_barriers(args, stager: Stager) -> None:
 
     negative = barriers_within[barriers_within["barrier_type"].isin(["railway", "road"])]
     edges["n_barr"] = street_barriers.barriers_along(edges, negative, offset=25)
-    edges = street_barriers.assign_structuring_barriers(edges, barriers_within)
 
     stager.save("barriers", barriers)
     stager.save("edges_barriers", edges)
@@ -837,6 +856,14 @@ def stage_buildings(args, stager: Stager) -> None:
 MIN_TARGET_HEIGHT_M = 3.0
 
 
+def _node_junctions(args, stager: Stager) -> pd.Series:
+    """The junction of each node of the staged network, by ``nodeID``."""
+    nodes = stager.load("nodes_network")
+    if "junctionID" in nodes.columns:
+        return nodes.set_index("nodeID")["junctionID"]
+    return junctions.junctions(nodes, stager.load("edges_network"), args.junction_tolerance)
+
+
 def stage_sightlines(args, stager: Stager) -> None:
     if stager.done("sight_lines"):
         log.info("sightlines: checkpoint present, skipping")
@@ -942,11 +969,15 @@ def stage_landmarks(args, stager: Stager) -> None:
     )
     log.info("landmarks: structural component done in %.1f s", time.perf_counter() - start)
 
-    sight_lines = (
-        stager.load("sight_lines") if stager.path("sight_lines").exists() else None
-    )
-    log.info("landmarks: visibility component (%s sight lines)",
-             "with" if sight_lines is not None else "no")
+    sight_lines = None
+    if stager.path("sight_lines").exists():
+        # A building seen from a junction counts once, not once per corner.
+        every_line = stager.load("sight_lines")
+        sight_lines = junctions.one_line_per_junction(every_line, _node_junctions(args, stager))
+        log.info("landmarks: visibility component (%d sight lines, one per junction and building, "
+                 "of %d)", len(sight_lines), len(every_line))
+    else:
+        log.info("landmarks: visibility component (no sight lines)")
     buildings = ci.visibility_score(buildings, sight_lines=sight_lines, method="combined",
                                     edges_gdf=edges)
 
@@ -1042,8 +1073,6 @@ def finalize(args, stager: Stager) -> None:
         edges = stager.load("edges_barriers") if stager.path("edges_barriers").exists() \
             else stager.load("edges_network")
 
-        # The consolidation's merged-node lists (cityImage names the column old_nodeID).
-        nodes = nodes.drop(columns=["old_nodeID", "oldNodeIDs", "old_nodeIDs"], errors="ignore")
         _stringify_list_columns(nodes).pipe(_write_output, f"{prefix}_nodes.gpkg")
         _stringify_list_columns(edges).pipe(_write_output, f"{prefix}_edges.gpkg")
 
@@ -1088,6 +1117,8 @@ def finalize(args, stager: Stager) -> None:
         sight_lines = stager.load("sight_lines")
         if not sight_lines.empty:
             from shapely import force_2d
+            if stager.path("nodes_network").exists():
+                sight_lines = junctions.seen_from_junction(sight_lines, _node_junctions(args, stager))
             sight_lines = sight_lines.copy()
             sight_lines["geometry"] = force_2d(sight_lines.geometry.values)
             keep = [c for c in ("buildingID", "nodeID", "length", "geometry")
@@ -1142,23 +1173,12 @@ def _save_config(args) -> None:
 # a rebuild that silently fell back to a default here would change every node, edge or landmark.
 # CLI wins, then prep_config.json, then these defaults.
 SAVED_OPTIONS = {
-    "consolidate_network": True,
-    "consolidate_tolerance": 15.0,
-    "remove_dead_ends": True,
     "network_clip_buffer": 300.0,
     "min_building_area": 0.0,
     "sidewalk_policy": "sidewalks",
+    "junction_tolerance": junctions.JUNCTION_M,
+    "along_water_limit": street_barriers.ALONG_WATER_M,
 }
-
-
-def _yes_no(value):
-    """argparse type: parse a yes/no (y/n, true/false, 1/0) string into a bool."""
-    v = str(value).strip().lower()
-    if v in ("yes", "y", "true", "t", "1"):
-        return True
-    if v in ("no", "n", "false", "f", "0"):
-        return False
-    raise argparse.ArgumentTypeError(f"expected yes/no, got {value!r}")
 
 
 def parse_args(argv=None):
@@ -1175,19 +1195,6 @@ def parse_args(argv=None):
                              f"(optional once {CONFIG_NAME} exists in inputData/<City>)")
     parser.add_argument("--download_method", default=None,
                         help="cityImage download method (default OSMplace)")
-    parser.add_argument("--consolidate-network", type=_yes_no, default=None,
-                        metavar="yes/no",
-                        help="consolidate nearby network nodes in the network stage "
-                             f"(yes/no, default yes; saved in {CONFIG_NAME}); uses "
-                             "--consolidate-tolerance")
-    parser.add_argument("--consolidate-tolerance", type=float, default=None,
-                        help="node consolidation tolerance in metres, used when "
-                             f"--consolidate-network yes (default 15; saved in {CONFIG_NAME})")
-    parser.add_argument("--remove-dead-ends", type=_yes_no, default=None, metavar="yes/no",
-                        help="drop dead-end streets when cleaning the network (yes/no, default "
-                             "yes). Laneways and cul-de-sacs are dead ends, so a network matched "
-                             "to footpath counters on them needs no. Saved in "
-                             f"{CONFIG_NAME}")
     parser.add_argument("--overpass-url", default=None,
                         help="Overpass API endpoint for every OSM download, e.g. "
                              "https://maps.mail.ru/osm/tools/overpass/api (default: OSMnx's, "
@@ -1210,9 +1217,17 @@ def parse_args(argv=None):
     parser.add_argument("--sidewalk-policy", default=None,
                         choices=SIDEWALK_POLICIES,
                         help="how separately mapped sidewalks and road centrelines are reconciled "
-                             "(walkspace's sidewalk_policy): sidewalks drops a centreline whose "
+                             "(walkscape's sidewalk_policy): sidewalks drops a centreline whose "
                              "sidewalks are drawn as walkways; centrelines drops the sidewalks "
                              f"(default sidewalks; saved in {CONFIG_NAME})")
+    parser.add_argument("--junction-tolerance", type=float, default=None,
+                        help="largest distance in metres between two nodes of one junction, for the "
+                             "centrality of the junctions and what is seen from them; the network "
+                             "keeps its nodes (default 15, 0 takes each node as a junction; saved "
+                             f"in {CONFIG_NAME})")
+    parser.add_argument("--along-water-limit", type=float, default=None,
+                        help="how far from the water, in metres, the first street on each side can "
+                             f"be and count as along it (default 100; saved in {CONFIG_NAME})")
     parser.add_argument("--min-building-area", type=float, default=None,
                         help="smallest footprint, in m2, among the analysed buildings (landmark "
                              "scores and sight-line targets); smaller ones only occlude "
@@ -1249,6 +1264,10 @@ def parse_args(argv=None):
         log.warning("sidewalk_policy %s is not offered any more: using %s",
                     args.sidewalk_policy, SAVED_OPTIONS["sidewalk_policy"])
         args.sidewalk_policy = SAVED_OPTIONS["sidewalk_policy"]
+    gone = [option for option in ("consolidate_network", "remove_dead_ends") if config.get(option)]
+    if gone:
+        log.warning("%s: not offered any more; nodes are not merged and dead ends are kept",
+                    ", ".join(gone))
     extent_path = _find_raw(args, "extent.gpkg")
     if (not args.place and extent_path is None) or not args.epsg:
         parser.error(

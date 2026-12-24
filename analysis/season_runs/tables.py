@@ -56,7 +56,7 @@ def load_edges(city):
     edges = edges.merge(lux, on="edgeID", how="left")
     iso = pd.read_csv(res / f"{city}_street_isovists.csv")[["edgeID", "iso_area_min"]]
     edges = edges.merge(iso, on="edgeID", how="left")
-    # The street each edge belongs to (pipeline/street_corridors.py): a corso with its controviali
+    # The street each edge belongs to (pipeline/core/street_corridors.py): a corso with its controviali
     # and sidewalks, or Via Roma with its portici, is one street; same-named streets elsewhere are not.
     streets = pd.read_csv(res / f"{city}_streets.csv", usecols=["edgeID", "street_id", "street_name"])
     edges = edges.merge(streets.astype({"edgeID": int}), on="edgeID", how="left")
