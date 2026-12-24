@@ -39,6 +39,9 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   street is along it when it is the first one from the water on its side, within 100 m
   (`--along-water-limit`), or the first road behind a path. It was any street within 200 m of the river's
   axis with no other street between. Only a rebuilt city changes.
+- `analysis/validation/Torino/` keeps the scripts of the validation series at its root; the later readings are
+  in `checks/`, the figures in `plots/` and the first comparison in `september/`. The scripts read the
+  observed data where `analysis/validation/observed.py` says, outside this repository.
 
 ### Removed
 - `sep_barr` from the edges of a rebuilt city: no module read it.
@@ -47,6 +50,12 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   beside its sidewalks. The last commit that has them is `1677c38`.
 - The scripts written for Liverpool and Busan alone, replaced by the general ones. The layers of the two
   cities are unchanged; `CITY_CASES_README.md` says how they were built.
+- Observed data on people, which the model does not read: Muenster's survey (`Muenster/empiricalStudy/`),
+  London's GPS tracks and the table of Barcelona's matched tracks. They are kept with the other observed
+  data, outside this repository. What the model reads stays: `Muenster_clusters.csv` (means by group),
+  `London_distances.csv` and `Melbourne_walkLengths.csv` (lengths of walks). `remap_track_nodes.py`
+  takes the path of the track layer.
+- `vodafone_compare.py` and `cuebiq_compare.py` of Torino's validation: `night_score.py` has their measures.
 
 ## 2026-12-23
 

@@ -29,8 +29,10 @@ from matplotlib import font_manager  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
-sys.path.insert(0, str(HERE))
+TORINO = HERE.parent                                # data/ and figures/ are there
+REPO = TORINO.parents[2]
+sys.path[:0] = [str(HERE), str(TORINO.parent)]
+from observed import TORINO_PRESENCE as VODAFONE  # noqa: E402,F401
 from vfgrid import BANDS, city_boundary  # noqa: E402,F401
 from vfstyle import FIG_H, FIG_W, FPS  # noqa: E402,F401
 
@@ -38,14 +40,13 @@ from vfstyle import FIG_H, FIG_W, FPS  # noqa: E402,F401
 CITY = os.environ.get("NIGHT_CITY") or "Torino_sidewalks"   # the network the validation runs were made on
 RESOURCES = REPO / "src" / "main" / "resources" / CITY
 RUNS = REPO / "outputs" / "PedSimCityNight"         # val_<month>_<wed|sun>[_s<seed>]/data/edge_volume.csv
-VODAFONE = HERE / "data" / "torino_presence.gpkg"
 CENSUS = REPO / "src" / "main" / "resources" / "Torino" / "Torino_censusData.gpkg"
 DEM = REPO / "inputData" / "Torino" / "Torino_DEM.tif"
 # $NIGHT_FIGURES and $NIGHT_CACHE send the figures and the cache elsewhere, so one set of runs (the
 # results site's, say) can be drawn without overwriting another's.
-OUT = Path(os.environ.get("NIGHT_FIGURES") or HERE / "figures" / "night")
+OUT = Path(os.environ.get("NIGHT_FIGURES") or TORINO / "figures" / "night")
 VIDEOS, IMAGES, TABLES = OUT / "videos", OUT / "images", OUT / "tables"
-CACHE = Path(os.environ.get("NIGHT_CACHE") or HERE / "data" / "night_cache.pkl")
+CACHE = Path(os.environ.get("NIGHT_CACHE") or TORINO / "data" / "night_cache.pkl")
 
 
 def video_path(name: str) -> Path:

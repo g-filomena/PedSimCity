@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -35,8 +36,11 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import LineCollection, PolyCollection
 from matplotlib.colors import LinearSegmentedColormap, LogNorm, Normalize
 
-from vfgrid import BANDS, city_boundary
-from vfstyle import (BOUNDARY, DIVERGING, FPS, HOLD_FRAMES, INK, INK_MUTED,
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "plots"), str(Path(__file__).resolve().parents[2])]
+from observed import TORINO_PRESENCE  # noqa: E402
+from vfgrid import BANDS, city_boundary  # noqa: E402
+from vfstyle import (  # noqa: E402
+                     BOUNDARY, DIVERGING, FPS, HOLD_FRAMES, INK, INK_MUTED,
                      NO_DATA, SURFACE)
 
 log = logging.getLogger("sim-anim")
@@ -219,7 +223,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--sim", default="data/torino_simulation.gpkg")
-    parser.add_argument("--api", default="data/torino_presence.gpkg")
+    parser.add_argument("--api", default=TORINO_PRESENCE)
     parser.add_argument("--season", default="autumn")
     parser.add_argument("--out", default="figures/torino_sim.mp4")
     parser.add_argument("--hold", type=int, default=HOLD_FRAMES)

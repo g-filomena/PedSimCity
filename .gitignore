@@ -110,12 +110,20 @@ desktop.ini
 # (results/), small and aggregate. The observed data and the raw runs never come here.
 !/analysis/validation/*/stages/**
 !/analysis/validation/*/results/**
-/analysis/validation/Torino/RERUN_BRIEF.md
-/analysis/validation/Torino/night_torino_*.md
+/analysis/validation/Torino/september/RERUN_BRIEF.md
+/analysis/validation/Torino/september/night_torino_*.md
 # Season runs keep their scripts; the tables they write are results, not documentation.
 /analysis/season_runs/**
 !/analysis/season_runs/**/
 !/analysis/season_runs/**/*.py
+
+# Observed data live in PedSimCity-observed, never here. These are written by scripts of this
+# folder, so the rules come after the ones that let results/ in: a row per piece of an OSM trace,
+# weekly values of Vodafone Analytics, a row per track of Larroya et al.
+/analysis/validation/Torino/results/validation/osm_routes/segments.csv
+/analysis/validation/Torino/results/validation/identifiability/observed_weeks.csv
+/analysis/validation/Barcelona/results/larroya/
+
 /analysis/cityImage/figures/
 /pipeline/cache/
 

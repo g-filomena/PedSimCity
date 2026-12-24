@@ -30,12 +30,15 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from night_score import BAND_KEYS, CENTRE_M, DAY_BANDS, HOUR_BAND, NIGHT_BANDS, RING_M, month_volume
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from night_score import (  # noqa: E402
+    BAND_KEYS, CENTRE_M, DAY_BANDS, HOUR_BAND, NIGHT_BANDS, RING_M, month_volume)
 
 SEASONS = {"autumn": ("2025-10-15", "2025-11-15"), "winter": ("2026-01-15", "2026-02-15"),
            "spring": ("2026-04-01", "2026-04-30"), "summer": ("2026-07-01", "2026-07-31")}

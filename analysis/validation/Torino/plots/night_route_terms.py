@@ -35,13 +35,13 @@ from matplotlib.patches import Rectangle
 from PIL import Image
 
 import night_common as nc
-from night_common import AXIS, BG, FIG_H, FIG_W, GRID, HERE, IMAGES, INK, REPO, fs, style_axis
+from night_common import AXIS, BG, FIG_H, FIG_W, GRID, IMAGES, INK, REPO, TORINO, fs, style_axis
 
 sys.path.insert(0, str(REPO / "scripts"))
 import render_cost_terms as rct  # noqa: E402  (the site's renderer; its drawing is used, with our colours)
 
 CITY = "Torino"
-TERMS = HERE / "data" / "terms"
+TERMS = TORINO / "data" / "terms"
 OUT = IMAGES / "route_terms"
 PANELS = OUT / "panels"
 PANEL_PX = 900

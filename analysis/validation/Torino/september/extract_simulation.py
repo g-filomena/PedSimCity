@@ -16,6 +16,7 @@ import ast
 import json
 import logging
 import re
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -24,7 +25,9 @@ import pandas as pd
 from pyproj import Transformer
 from shapely.geometry import LineString
 
-from vfgrid import BANDS
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "plots"), str(Path(__file__).resolve().parents[2])]
+from observed import TORINO_PRESENCE  # noqa: E402
+from vfgrid import BANDS  # noqa: E402
 
 log = logging.getLogger("sim")
 
@@ -281,7 +284,7 @@ def main() -> int:
                         help="legacy self-contained page (used only if --edges is absent)")
     parser.add_argument("--edges", default="sim/edges.gpkg")
     parser.add_argument("--volume", default="sim/edge_volume.csv")
-    parser.add_argument("--grid", default="data/torino_presence.gpkg",
+    parser.add_argument("--grid", default=TORINO_PRESENCE,
                         help="GeoPackage whose quadkeys define the shared grid")
     parser.add_argument("--out", default="data/torino_simulation.gpkg")
     args = parser.parse_args()

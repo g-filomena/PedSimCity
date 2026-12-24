@@ -33,13 +33,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-import night_score
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import night_score  # noqa: E402
 
 TARGETS = ["ped_high=ped_high", "ped_mid=ped_mid", "ped_low=ped_low"]
 MEASURES = ["rho_total_day", "rho_total_night", "mis_day", "mis_night", "rho_diurnal",
             "centre_ratio_day_sim", "centre_ratio_day_obs",
             "centre_ratio_night_sim", "centre_ratio_night_obs"]
-HERE = Path(__file__).resolve().parent
+TORINO = Path(__file__).resolve().parents[1]
 
 
 def parse(spec: str) -> tuple[str, list[str]]:
@@ -95,7 +96,7 @@ def main(argv=None) -> None:
     parser.add_argument("--target", action="append", metavar="NAME=COLUMN[:WOMEN:MEN]",
                         help="repeatable; default " + " ".join(TARGETS) + ". The raw presence, "
                         "passing, is always scored first, as the control")
-    parser.add_argument("--rule", type=Path, default=HERE / "night_validation_rule.py")
+    parser.add_argument("--rule", type=Path, default=TORINO / "night_validation_rule.py")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True)

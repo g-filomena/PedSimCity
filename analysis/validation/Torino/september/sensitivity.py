@@ -33,20 +33,23 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 
-from vfgrid import BANDS
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "plots"), str(Path(__file__).resolve().parents[2])]
+from observed import TORINO_PRESENCE  # noqa: E402
+from vfgrid import BANDS  # noqa: E402
 
 log = logging.getLogger("sens")
 
 BAND_KEYS = [b[0] for b in BANDS]
 BAND_HOURS = {b[0]: b[2] for b in BANDS}
 
-# the full city network, three levels up from analysis/validation/Torino
-RESOURCES = Path(__file__).resolve().parents[3] / "src" / "main" / "resources" / "Torino"
+# the full city network
+RESOURCES = Path(__file__).resolve().parents[4] / "src" / "main" / "resources" / "Torino"
 
 
 def temporal(cells: gpd.GeoDataFrame, api: gpd.GeoDataFrame) -> pd.DataFrame:
@@ -124,7 +127,7 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sim", default="data/torino_simulation.gpkg")
-    p.add_argument("--api", default="data/torino_presence.gpkg")
+    p.add_argument("--api", default=TORINO_PRESENCE)
     p.add_argument("--report", default="sensitivity.csv")
     args = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",

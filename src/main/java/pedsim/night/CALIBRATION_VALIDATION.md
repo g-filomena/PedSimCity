@@ -11,7 +11,7 @@ the text gives for it.
 ## Stages and their names
 
 Two phases: **calibration** - Variability (seed noise and scale), Sensitivity (Morris screening), Calibration - and **validation**, against data the
-calibration never saw. The scripts are in `analysis/validation/Torino/`; what each stage ran (designs,
+calibration never saw. The scripts are in `analysis/validation/Torino/` (those of later readings in `checks/`); what each stage ran (designs,
 sets, drivers, logs) is in `stages/<stage>/` there, and what it found in `results/<stage>/`
 (`analysis/validation/README.md`). File names below are those. `paper/main-night.tex` still names the
 stages by codes that are no longer used.

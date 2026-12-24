@@ -8,6 +8,7 @@ the Vodafone presence layer. Writes ab_networks.md and the per-street table besi
 """
 
 import glob
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -17,6 +18,9 @@ from pyproj import Transformer
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
+sys.path.insert(0, str(REPO / "analysis" / "validation"))
+from observed import TORINO_PRESENCE  # noqa: E402
+
 RES = REPO / "src/main/resources"
 SEASONS = ["winter", "spring", "summer", "autumn"]
 ARMS = {"base": "Torino", "sidewalks": "Torino_sidewalks"}
@@ -40,8 +44,7 @@ def metres(tag, e):
 def main():
     net = {arm: edges(city) for arm, city in ARMS.items()}
     streets = pd.read_csv(RES / "Torino/Torino_streets.csv").set_index("edgeID")
-    vf = gpd.read_file(REPO / "analysis/validation/Torino/data/torino_presence.gpkg",
-                       layer="quadkeys_long")
+    vf = gpd.read_file(TORINO_PRESENCE, layer="quadkeys_long")
     band_cols = [c for c in vf.columns if c.startswith("passing_")]
     vf["passing"] = vf[band_cols].sum(axis=1)
     cells = vf[vf.season == "winter"][["quadkey", "geometry"]].reset_index(drop=True)

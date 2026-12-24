@@ -15,14 +15,15 @@ the rules fixed before scoring, and every change after - is in its module:
 | what | where | in git |
 |---|---|---|
 | observed data: download, preparation, licence | `Scripts/PedSimCity-observed/<city>_<source>/`, beside this repository; copies on `gdsl1` | its code only, in its own private repository |
-| scoring, calibration, figures | `<City>/*.py` | yes |
+| scoring, calibration, figures | `<City>/*.py`; in Torino also `checks/` and `plots/` | yes |
 | what each stage ran: designs, sets, drivers, logs | `<City>/stages/<stage>/` | yes |
 | what each stage found: scores, effects, calibrated point, rule, tables | `<City>/results/<stage>/` | yes |
 | runs | `gdsl1:~/runs/<Model>/<date>_<experiment>/`: `data/` (one file per run), `logs/`, `results/`, `RUN.md` | no |
 
 **Results are read, not recomputed, by whatever reports them.** The paper and the results site take
 their numbers from `results/`, so they cannot disagree with each other or with the protocol. Observed
-data never enter this repository; only aggregate scores against them do.
+data never enter this repository; only aggregate scores against them do. The scripts take the path of the
+observed data from `observed.py`.
 
 `stages/` holds the stage's files as they ran, renamed by stage; a driver or a log may still name the
 file it had on `gdsl1`. A stage that has not been scored has a folder in `stages/` and none in
@@ -44,8 +45,9 @@ street length (`night_score.py baseline`).
 
 **Barcelona** (`gdsl1:~/runs/Learning/`: `2026-11-13_barcelona-sensitivity`,
 `2026-11-27_barcelona-sensitivity-lhs`, `2026-11-30_barcelona-calibration`): `sensitivity/` (Morris),
-`sensitivity_lhs/` (its Latin hypercube), `calibration/` (running); `results/larroya/tracks.csv` is the
-observed tracks measured on the model's network.
+`sensitivity_lhs/` (its Latin hypercube), `calibration/` (running). The
+observed tracks measured on the model's network, by `larroya_routes.py`, are with the observed data:
+`PedSimCity-observed/barcelona_larroya/data/matched/tracks.csv`.
 
 ## Adding a stage's results
 

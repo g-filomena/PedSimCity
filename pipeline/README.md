@@ -278,7 +278,7 @@ back into your local checkout; say no to it when the sim runs on the server. Two
 |---|---|
 | `core/street_corridors.py` | writes `<City>_streets.csv`: for every `edgeID`, the street it belongs to (`street_id`, `street_name`, `street_role`), from walkscape's `street_corridors` - a corso with its controviali and sidewalks, or a pedestrian street with its arcades, is one street. Reads the network and never rewrites it; re-run after a network rebuild. Not read by the simulation; for per-street volumes and lighting |
 | `core/os_mastermap_buildings.py` | official buildings with heights, Great Britain (above) |
-| `core/remap_track_nodes.py` | `--city <City> --tracks <layer>` points a track layer's origin and destination node IDs (London's GPS tracks) at a rebuilt network: each end takes the node nearest the first track point within 25 m, walking in from that end, so a track entering from outside the network takes the node it enters by. The previous IDs are kept as `<column>_old`, with `_snap_m` and `_outside_m` beside them |
+| `core/remap_track_nodes.py` | `--city <City> --tracks <file>` points a track layer's origin and destination node IDs (London's GPS tracks, which are not in this repository) at a rebuilt network: each end takes the node nearest the first track point within 25 m, walking in from that end, so a track entering from outside the network takes the node it enters by. The previous IDs are kept as `<column>_old`, with `_snap_m` and `_outside_m` beside them |
 | `cityimage/vista_walk_lengths.py` | the walked lengths of Melbourne's OD matrix, from the VISTA travel survey |
 
 ## Activity: people and places

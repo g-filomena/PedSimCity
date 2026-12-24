@@ -34,6 +34,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -44,6 +45,9 @@ from cityimage_validation import paired
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
+sys.path.insert(0, str(HERE.parent))
+from observed import MELBOURNE_COUNTS  # noqa: E402
+
 NULL = "ROAD_DISTANCE"
 BLOCKS = range(4)
 FIT_SEEDS, TEST_SEEDS = range(1, 6), range(6, 11)
@@ -183,7 +187,7 @@ def main() -> int:
     p.add_argument("--volumes", type=Path, required=True)
     p.add_argument("--targets", type=Path, required=True)
     p.add_argument("--link", type=Path, required=True)
-    p.add_argument("--blocks", type=Path, default=HERE / "sensor_blocks.csv")
+    p.add_argument("--blocks", type=Path, default=MELBOURNE_COUNTS / "sensor_blocks.csv")
     p.add_argument("--survey", type=Path,
                    default=REPO / "src/main/resources/Muenster/Muenster_clusters.csv")
     p.add_argument("--row", default="POPULATION")

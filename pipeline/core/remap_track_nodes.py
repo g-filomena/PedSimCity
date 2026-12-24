@@ -9,7 +9,8 @@ are kept as ``<column>_old``, the snap distance as ``<column>_snap_m``, and the 
 walked in from the end as ``<column>_outside_m``; ends with no point within tolerance anywhere
 take the nearest node and are listed.
 
-  python pipeline/core/remap_track_nodes.py --city London --tracks London_GPSIES_tracks.gpkg
+  python pipeline/core/remap_track_nodes.py --city London \\
+      --tracks ../PedSimCity-observed/london_gpsies/data/London_GPSIES_tracks.gpkg
 """
 from __future__ import annotations
 
@@ -68,7 +69,7 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--city", required=True)
-    parser.add_argument("--tracks", required=True, help="the track layer in resources/<City>/")
+    parser.add_argument("--tracks", type=Path, required=True, help="the track layer (GeoPackage)")
     parser.add_argument("--nodes", type=Path, default=None,
                         help="the rebuilt nodes (default resources/<City>/<City>_nodes.gpkg)")
     parser.add_argument("--origin", default="origin")
@@ -77,12 +78,11 @@ def main(argv=None) -> int:
     parser.add_argument("--out", type=Path, default=None, help="default: overwrite --tracks")
     args = parser.parse_args(argv)
 
-    resources = paths.resources_dir(args.city)
-    tracks_path = resources / args.tracks
-    nodes = gpd.read_file(args.nodes or resources / f"{args.city}_nodes.gpkg")
-    tracks = gpd.read_file(tracks_path)
+    nodes = gpd.read_file(
+        args.nodes or paths.resources_dir(args.city) / f"{args.city}_nodes.gpkg")
+    tracks = gpd.read_file(args.tracks)
     out = remap(tracks, nodes, args.origin, args.destination, args.tolerance)
-    target = args.out or tracks_path
+    target = args.out or args.tracks
     Path(target).unlink(missing_ok=True)
     out.to_file(target, driver="GPKG", layer=Path(target).stem)
     print(f"written {target}")

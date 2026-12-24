@@ -2,13 +2,14 @@
 
 Inputs: the per-run summaries summarise_run.py wrote on gdsl1 (one set per run, in --runs), the
 network and lighting layers of --city in src/main/resources, the circoscrizioni in
-inputData/Torino, and the Vodafone presence layer in analysis/validation/Torino/data.
+inputData/Torino, and the Vodafone presence layer (analysis/validation/observed.py).
 Every figure is a mean and standard deviation across the five seeds of a season; each seed's value
 is computed over its three simulated days.
 """
 
 import argparse
 import glob
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -16,6 +17,9 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "analysis" / "validation"))
+from observed import TORINO_PRESENCE  # noqa: E402
+
 SEASONS = ["winter", "spring", "summer", "autumn"]
 BANDS = {"06_08": range(6, 8), "08_10": range(8, 10), "10_12": range(10, 12),
          "12_14": range(12, 14), "14_16": range(14, 16), "16_18": range(16, 18),
@@ -225,8 +229,7 @@ def main():
                    f"| {x.evening_legs.mean():,.0f} |")
 
     # 5. validation against Vodafone passing presence, 216 m quadkeys, per band
-    vf = gpd.read_file(REPO / "analysis/validation/Torino/data/torino_presence.gpkg",
-                       layer="quadkeys_long")
+    vf = gpd.read_file(TORINO_PRESENCE, layer="quadkeys_long")
     cells = vf[vf.season == "winter"][["quadkey", "geometry"]].reset_index(drop=True)
     pieces = gpd.overlay(edges[["edgeID", "length", "geometry"]], cells, how="intersection",
                          keep_geom_type=True)

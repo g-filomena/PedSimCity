@@ -23,13 +23,15 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-import night_score
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import night_score  # noqa: E402
 
 DAY_HOURS, NIGHT_HOURS = list(range(6, 20)), list(range(20, 24)) + list(range(6))
 

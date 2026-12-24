@@ -7,7 +7,7 @@
     barcelona_sight_lines_places.png     the sight lines, all of them at low opacity | the places to go to
 
 Reads src/main/resources/Barcelona/Barcelona_*.gpkg and inputData/Barcelona/Barcelona_DEM.tif and writes figures/barcelona/*.png.
-The look (black, white Bahnschrift, the palettes) is the one of the night scripts in analysis/validation/Torino/night_common.py.
+The look (black, white Bahnschrift, the palettes) is the one of the night scripts in analysis/validation/Torino/plots/night_common.py.
 Two further figures are not run unless named (EXTRA): the four components of the landmark score, and the sight lines of the three
 top landmarks.
 """
@@ -26,7 +26,7 @@ import shapely
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path.insert(0, str(REPO / "analysis" / "validation" / "Torino"))
+sys.path.insert(0, str(REPO / "analysis" / "validation" / "Torino" / "plots"))
 import night_common as nc  # noqa: E402
 from night_common import BG, FIG_H, FIG_W, INK, fs  # noqa: E402
 

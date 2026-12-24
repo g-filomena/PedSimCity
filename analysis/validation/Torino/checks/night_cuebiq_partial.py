@@ -22,14 +22,16 @@ from __future__ import annotations
 
 import argparse
 import pickle
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-import night_score
-from night_cuebiq_baseline import DAY_HOURS, NIGHT_HOURS, by_area
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import night_score  # noqa: E402
+from night_cuebiq_baseline import DAY_HOURS, NIGHT_HOURS, by_area  # noqa: E402
 
 
 def residual(y: np.ndarray, controls: np.ndarray) -> np.ndarray:

@@ -24,13 +24,16 @@ from __future__ import annotations
 
 import argparse
 import logging
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 
-from vfgrid import BANDS
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / "plots"), str(Path(__file__).resolve().parents[2])]
+from observed import TORINO_PRESENCE  # noqa: E402
+from vfgrid import BANDS  # noqa: E402
 
 log = logging.getLogger("agents")
 
@@ -108,7 +111,7 @@ def main() -> int:
     p.add_argument("--trips", default="sim/trips.csv")
     p.add_argument("--edges", default="sim/edges.gpkg")
     p.add_argument("--sim", default="data/torino_simulation.gpkg")
-    p.add_argument("--api", default="data/torino_presence.gpkg")
+    p.add_argument("--api", default=TORINO_PRESENCE)
     p.add_argument("--min-piece-m", type=float, default=0.0)
     p.add_argument("--report", default="agents_vs_crossings.csv")
     args = p.parse_args()

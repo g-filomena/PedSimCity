@@ -98,10 +98,10 @@ routes chosen origin-destination pairs.
 | City | Ships with | Typical use |
 |---|---|---|
 | Torino | census, employment, POIs, street lighting, transit stops, car parks, tourist accommodation | activity, night, learning |
-| London | buildings with heights, landmarks, sight lines, districts, barriers, GPS tracks | route choice |
+| London | buildings with heights, landmarks, sight lines, districts, barriers, lengths of observed walks | route choice |
 | Melbourne | official building footprints, landmarks, sight lines, barriers | route choice, validation against pedestrian counters |
 | Barcelona | buildings, POIs, sight lines, barriers | learning, route choice |
-| Münster | landmarks, barriers, route-choice survey | empirical, route choice |
+| Münster | landmarks, barriers, the groups of a route-choice survey | empirical, route choice |
 | Paris | network, districts, barriers | urban subdivisions |
 | Liverpool, Busan | prepared networks, partial data: see [`CITY_CASES_README.md`](CITY_CASES_README.md) | night, exploratory |
 

@@ -296,4 +296,4 @@ python animate_sim.py --poster 18_20              # three-panel comparison
 
 `build_gpkg.py`, which turns the daily CSVs into the observed GeoPackage, lives
 on the preparation side in `Scripts/PedSimCity-observed/torino_vodafone/`. Run everything in the
-activated `geovis` environment — see `README.md`.
+activated `geovis` environment — see `../README.md`.

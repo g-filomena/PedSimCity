@@ -11,7 +11,7 @@
 #
 #   ssh gdsl1; cd /mnt/home/gabriele/PedSimCity; git pull; mvn -Pall-modules compile
 #   mvn -q -Pall-modules dependency:build-classpath -Dmdep.outputFile=cp.txt
-#   analysis/validation/Torino/run_validation.sh 0.5        # share of the census residents
+#   analysis/validation/Torino/plots/run_validation.sh 0.5        # share of the census residents
 #
 # Outputs land in outputs/PedSimCityNight/<tag>/data/{edge_volume.csv,trips.csv}.
 set -euo pipefail

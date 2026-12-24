@@ -22,13 +22,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from night_calibrate import CUTOFF, SAMPLE, discrepancy_sd, emulate, emulator, loo_check, transform
-from night_sweep import FACTORS
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from night_calibrate import CUTOFF, SAMPLE, discrepancy_sd, emulate, emulator, loo_check, transform  # noqa: E402
+from night_sweep import FACTORS  # noqa: E402
 
 NAMES = ["distanceWeight", "walkShareHalfDistance", "emptyStreetWeight", "emptyStreetRatio"]
 MATCHED = {"women_change": ("women_change_sim", "women_change_obs", "identity"),
