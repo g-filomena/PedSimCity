@@ -258,10 +258,19 @@ public class Environment {
     for (EdgeGraph edge : edges) {
       int edgeID = edge.attributes.get("edgeID").getInteger();
 
-      edge.attributes.put("roadType", edge.attributes.get("highway"));
+      edge.attributes.put("roadType", roadType(edge));
       edge.setID(edgeID);
       PedSimCity.edgesMap.put(edgeID, edge);
     }
+  }
+
+  /**
+   * The class of the street an edge belongs to: the layer's {@code streetClass}, where a sidewalk
+   * has that of its road, or the edge's own {@code highway} in a city without it.
+   */
+  static AttributeValue roadType(EdgeGraph edge) {
+    AttributeValue ofItsStreet = edge.attributes.get("streetClass");
+    return ofItsStreet != null ? ofItsStreet : edge.attributes.get("highway");
   }
 
   /**
