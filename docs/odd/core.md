@@ -119,7 +119,7 @@ route; the properties are a working copy rebuilt from it at the start of every t
 
 | Variable | Description |
 |---|---|
-| community known network | The nodes and edges everyone in the city is taken to know: primary and secondary roads (and tertiary, optionally), the city-centre regions, the salient junctions |
+| community known network | The nodes and edges everyone in the city is taken to know: primary and secondary roads (and tertiary, optionally), with their sidewalks where the network gives the class of the street (Section 6), the city-centre regions, the salient junctions |
 | agent known network | The agent's own known network: an *activity bone* around its anchors (home, work) fused with the community known network |
 | known regions, barriers, landmarks | The regions, barriers and local and global landmarks the agent can use when planning |
 | anchors | The places the activity bone is built around |
@@ -308,7 +308,9 @@ stochastic parameters.
 The model reads the geographical layers of a city from `src/main/resources/<City>/`, as GeoPackages
 named `<City>_<layer>.gpkg`:
 
-- `_edges` and `_nodes`: the street network, with each street's length, class, and region.
+- `_edges` and `_nodes`: the street network, with each street's length, class, and region. The class is
+  `streetClass`, where the layer has it: there a sidewalk has the class of its road. Otherwise it is the
+  edge's own OpenStreetMap `highway` value, and a sidewalk drawn apart from its road is a footway.
 - `_buildings` (or `_landmarks`): buildings, with land use and, when computed, landmark scores.
 - `_barriers`: water bodies, parks, railways and major roads.
 - `_sight_lines`: lines of sight between nodes and global landmarks, when computed.

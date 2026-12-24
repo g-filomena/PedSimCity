@@ -27,6 +27,7 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   deprecated, and gone from 4.0.
 - `pipeline/tests`: tests of the rules for barriers, districts, junctions, lamps and the adapters of
   England and Wales.
+- The tests of the learning module, which were not in the repository although the module is.
 
 ### Changed
 - `pipeline/` is divided like the modules of the model: `core/`, `cityimage/`, `activity/` and `night/`.
