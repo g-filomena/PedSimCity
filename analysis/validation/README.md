@@ -41,7 +41,7 @@ arms, `superseded/` = Validation's first twins, which drew their days apart); `s
 `results/validation/baseline_street.csv` is the yardstick the site compares against, walking spread by
 street length (`night_score.py baseline`).
 
-**Melbourne** (`gdsl1:~/runs/CityImage/<date>_melbourne-<stage>/`): `variability/`, `comparison/`, `vista_comparison/`,
+**Melbourne** (`gdsl1:~/runs/PedSimCityImage/<date>_melbourne-<stage>/`): `variability/`, `comparison/`, `vista_comparison/`,
 `barrier_comparison/`, `sensitivity/`, `local_landmark_sensitivity/`, `calibration/`, `validation/`
 (one score file per year and day type); `smoke/`.
 

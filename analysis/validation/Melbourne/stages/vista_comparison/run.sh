@@ -2,7 +2,7 @@
 # Melbourne with VISTA route lengths, from ~/checkouts/pub2: the comparison of elements, that of barriers, Sensitivity (Morris).
 # N = 8000 from Variability. See PROTOCOL.md, entry of 15 Nov 2026.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/CityImage/2026-11-17_melbourne-vista-comparison
+cd /mnt/home/gabriele/runs/PedSimCityImage/2026-11-17_melbourne-vista-comparison
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 REPO=/mnt/home/gabriele/checkouts/pub2

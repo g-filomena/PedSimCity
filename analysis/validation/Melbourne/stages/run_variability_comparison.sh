@@ -1,11 +1,11 @@
 #!/bin/bash
 # Melbourne Variability (convergence) then Comparison (elements) at the trips Variability selects. See PROTOCOL.md.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/CityImage/2026-11-15_melbourne-variability
+cd /mnt/home/gabriele/runs/PedSimCityImage/2026-11-15_melbourne-variability
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 SCORE="--repo /mnt/home/gabriele/checkouts/pub --targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"
-cp /mnt/home/gabriele/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE PROVENANCE
+cp /mnt/home/gabriele/runs/PedSimCityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE PROVENANCE
 echo "Variability start $(date -Is)" >> SUMMARY
 $PY cityimage_sweep.py design convergence --seeds 5 --out design_A1.csv
 $PY cityimage_sweep.py run design_A1.csv --repo /mnt/home/gabriele/checkouts/pub --parallel 12 --heap 8g > run_A1.log 2>&1

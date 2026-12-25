@@ -5,7 +5,7 @@
 # hypercube for each (100 points x seeds 101-103, VISTA lengths, floor-area OD) run from ~/checkouts/pub2,
 # scored and calibrated leave-one-block-out with Sobol indices.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/CityImage/2026-11-26_melbourne-calibration
+cd /mnt/home/gabriele/runs/PedSimCityImage/2026-11-26_melbourne-calibration
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 SCORE="--targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"

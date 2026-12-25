@@ -2,7 +2,7 @@
 # Sensitivity of the local landmarks: Morris on the local-landmark models (LOCAL_LANDMARKS_DISTANCE and _ANGULAR), over the five parameters that act on them.
 # Starts once Sensitivity (stage_a2L.sh) has written DONE. See PROTOCOL.md, entry of 24 Nov 2026.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/CityImage/2026-11-24_melbourne-landmark-sensitivity
+cd /mnt/home/gabriele/runs/PedSimCityImage/2026-11-24_melbourne-landmark-sensitivity
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 REPO=/mnt/home/gabriele/checkouts/pub2

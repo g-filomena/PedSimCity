@@ -4,7 +4,7 @@
 # from ~/checkouts/pub2 with VISTA lengths and floor-area OD; scored on the 2025 weekday 07-19 target (with
 # held-out blocks), 2025 weekday all day, Saturday and Sunday, and the 2026 targets.
 set -uo pipefail
-cd /mnt/home/gabriele/runs/CityImage/2026-11-28_melbourne-validation
+cd /mnt/home/gabriele/runs/PedSimCityImage/2026-11-28_melbourne-validation
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 REPO=/mnt/home/gabriele/checkouts/pub2

@@ -3,7 +3,7 @@
 Fixed before any run of this series is scored. A change after scoring starts is recorded at the end
 with its date and reason.
 
-**Runs on gdsl1.** Each stage is one experiment, `~/runs/CityImage/<date>_melbourne-<stage>/`, with `data/` (one file per run),
+**Runs on gdsl1.** Each stage is one experiment, `~/runs/PedSimCityImage/<date>_melbourne-<stage>/`, with `data/` (one file per run),
 `logs/`, `results/` and a `RUN.md`; the layout dates from 14 Dec 2026. The code trees the stages
 ran from, named `~/checkouts/<name>` below, were deleted then: each is identified by the commit
 the text gives for it.
@@ -68,7 +68,7 @@ A table of tau-b (and rho) by model with intervals; the paired difference agains
 overall and by block; Morris mu* and sigma per parameter against the seed-noise line; calibrated
 values with the out-of-block score; residual maps (log ratio of shares per counter) for the null and
 the best model; and the Validation robustness scores. Scripts: `cityimage_sweep.py` (design, run, score,
-morris) and the stage launchers under `gdsl1:~/runs/CityImage/<date>_melbourne-<stage>/`.
+morris) and the stage launchers under `gdsl1:~/runs/PedSimCityImage/<date>_melbourne-<stage>/`.
 
 ## Threats to validity
 
@@ -207,7 +207,7 @@ The pair is the VISTA Comparison floor-area ranking (`LOCAL_LANDMARKS_DISTANCE` 
 +0.054, SD over seeds 0.023 and 0.015). As the 23 Nov entry requires, bare `DISTANT_LANDMARKS` is
 re-run first on the length-neutral cost: VISTA Comparison's 20 runs (both weightings, seeds 1-10), that scenario
 alone, from `~/checkouts/pub3`, which is `~/checkouts/pub2` with only `DijkstraGlobalLandmarks` replaced by its
-`6dba442` version (one class differs; `~/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub3`). Calibration starts only if the two
+`6dba442` version (one class differs; `~/runs/PedSimCityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub3`). Calibration starts only if the two
 best floor-area models are still the pair above; otherwise the stage stops with `HELD`. Calibration itself
 runs from `~/checkouts/pub2`, the code of VISTA Comparison and Local-Landmark Sensitivity, which the local-landmark models share with `~/checkouts/pub3`.
 Launcher `stages/calibration/run.sh`, log `stages/calibration/SUMMARY`, calibration in
@@ -332,5 +332,5 @@ cost and are reported as such; VISTA Comparison is re-run for it before Calibrat
   198/294/469/704/1,059/1,355; VISTA 101/223/416/696/1,052/1,373. Under floor-area weighting the
   shortest trips come out longer, because the nearest 30 nodes with buildings can lie well off
   the drawn length; above the median both match. Code: `~/checkouts/pub2` at `2779e93`
-  (`~/runs/CityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity
+  (`~/runs/PedSimCityImage/2026-11-15_melbourne-series-common/logs/pub_PROVENANCE_pub2`); VISTA Comparison, Barrier Comparison and Sensitivity
   run in sequence from `stages/vista_comparison/run.sh`.

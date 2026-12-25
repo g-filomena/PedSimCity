@@ -26,7 +26,6 @@ buildNumber.properties
 # See: https://github.com/takari/maven-wrapper#usage-without-binary-jar
 .mvn/wrapper/maven-wrapper.jar
 
-src/main/java/pedsim/social/
 
 # -------------------------------------------------------------------
 # Eclipse / m2e
@@ -39,8 +38,6 @@ src/main/java/pedsim/social/
 .loadpath
 .recommenders/
 
-# VS Code: personal editor settings
-.vscode/
 
 
 # -------------------------------------------------------------------
@@ -139,7 +136,6 @@ desktop.ini
 
 # Runtime / analysis output dirs (generated in the working dir = repo root)
 /figures/
-/outputs/
 
 # Stray build artifact
 /META-INF/

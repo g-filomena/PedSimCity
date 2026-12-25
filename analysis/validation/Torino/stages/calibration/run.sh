@@ -9,7 +9,7 @@ PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 REPO=/mnt/home/gabriele/checkouts/pub
 RUNS=$REPO/outputs/PedSimCityNight
 FACTORS=distanceWeight,walkShareHalfDistance,emptyStreetWeight,emptyStreetRatio
-until grep -qx DONE /mnt/home/gabriele/runs/CityImage/2026-11-15_melbourne-smoke/logs/SUMMARY_L; do sleep 600; done
+until grep -qx DONE /mnt/home/gabriele/runs/PedSimCityImage/2026-11-15_melbourne-smoke/logs/SUMMARY_L; do sleep 600; done
 
 # Sensitivity's code, unchanged: nothing under target/classes newer than Sensitivity's PROVENANCE
 changed=$(find $REPO/target/classes -newer PROVENANCE -type f | wc -l)
