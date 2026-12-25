@@ -6,7 +6,7 @@ the rules fixed before scoring, and every change after - is in its module:
 
 | city | module | observed | protocol |
 |---|---|---|---|
-| `Torino/` | night | Vodafone presence, Cuebiq walking pings | `night/CALIBRATION_VALIDATION.md` |
+| `Torino/` | night | Vodafone presence | `night/CALIBRATION_VALIDATION.md` |
 | `Melbourne/` | cityImage | Pedestrian Counting System | `cityimage/CALIBRATION_VALIDATION.md` |
 | `Barcelona/` | learning | Larroya et al. 2023 home-to-school tracks (a reported source, not a target) | `learning/CALIBRATION_VALIDATION.md` |
 

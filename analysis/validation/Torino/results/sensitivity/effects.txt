@@ -11,18 +11,6 @@ centre_ratio_day_sim     minReassuranceLux 10 0.051846  0.001720 0.061152
 centre_ratio_day_sim        enclosureRatio 10 0.035133 -0.026096 0.040301
 centre_ratio_day_sim      emptyStreetRatio 10 0.031984  0.027124 0.040882
 centre_ratio_day_sim         darknessRatio 10 0.020908 -0.003234 0.037486
-      cuebiq_rho_day     minReassuranceLux 10 0.001391  0.000476 0.001619
-      cuebiq_rho_day       enclosureWeight 10 0.001017  0.000423 0.001203
-      cuebiq_rho_day        distanceWeight 10 0.000962 -0.000151 0.001283
-      cuebiq_rho_day walkShareHalfDistance 10 0.000916 -0.000151 0.001296
-      cuebiq_rho_day        darknessWeight 10 0.000882 -0.000027 0.001168
-      cuebiq_rho_day     maxReassuranceLux 10 0.000870 -0.000011 0.001144
-      cuebiq_rho_day        enclosureRatio 10 0.000824 -0.000524 0.001055
-      cuebiq_rho_day       parkWaterWeight 10 0.000811  0.000291 0.001054
-      cuebiq_rho_day     emptyStreetWeight 10 0.000755 -0.000077 0.001002
-      cuebiq_rho_day        parkWaterRatio 10 0.000592 -0.000143 0.000950
-      cuebiq_rho_day      emptyStreetRatio 10 0.000575 -0.000107 0.000928
-      cuebiq_rho_day         darknessRatio 10 0.000468 -0.000053 0.000912
            dim10_gap         darknessRatio 10 0.024339  0.024339 0.032461
            dim10_gap     minReassuranceLux 10 0.013384 -0.005903 0.015121
            dim10_gap     emptyStreetWeight 10 0.008622  0.002795 0.010581

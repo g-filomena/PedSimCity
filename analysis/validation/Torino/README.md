@@ -30,7 +30,6 @@ scoring began are in `src/main/java/pedsim/night/CALIBRATION_VALIDATION.md`.
 | `night_calibrate_night.py` | what Calibration finds on the night targets alone |
 | `night_pedestrian_target.py` | whether the result holds against estimates of pedestrians only |
 | `night_identifiability.py` | whether Vodafone can see the route-choice parameters at all |
-| `night_cuebiq_baseline.py`, `night_cuebiq_partial.py` | how well Cuebiq's map is ranked without a model |
 | `osm_routes.py` | the model's routes against public GPS traces |
 
 ## The figures

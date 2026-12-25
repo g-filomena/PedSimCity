@@ -6,7 +6,7 @@
 `scores.csv` is the output of `night_score.py score` on the sets of both arms (columns season, arm
 and seed). Writes, per season and arm, the mean and the seed standard deviation of each measure
 (`summary.csv`, and `table.tex` for the paper), and the comparisons of the validation rule in src/main/java/pedsim/night/CALIBRATION_VALIDATION.md
-(`rule.csv`): on the held-out seasons and on Cuebiq, the calibrated mean is not worse than the
+(`rule.csv`): on the held-out seasons, the calibrated mean is not worse than the
 default's by more than the default's seed standard deviation, and the implausibility of M3 and M4 is
 under the cutoff at the calibrated mean.
 """
@@ -29,8 +29,7 @@ MATCHED = {"M3 women's change": ("women_change_sim", "women_change_obs", "identi
 MEASURES = {"M1 rho, day": ("rho_total_day", True), "M1 rho, night": ("rho_total_night", True),
             "M2 rho, diurnal": ("rho_diurnal", True),
             "M3 |error|": ("m3_error", False), "M4 |log error|, day": ("m4_day_error", False),
-            "M4 |log error|, night": ("m4_night_error", False),
-            "C rho, day": ("cuebiq_rho_day", True), "C rho, night": ("cuebiq_rho_night", True)}
+            "M4 |log error|, night": ("m4_night_error", False)}
 REPORTED = list(MEASURES) + list(MATCHED)
 
 
@@ -54,7 +53,7 @@ def summarise(scores: pd.DataFrame) -> pd.DataFrame:
                 observed = g[MATCHED[name][1]].iloc[0] if name in MATCHED else np.nan
                 rows.append({"season": season, "arm": arm, "measure": name, "n": values.count(),
                              "mean": values.mean(), "sd": values.std(ddof=1), "observed": observed,
-                             "held_out": season in HELD_OUT or name.startswith("C ")})
+                             "held_out": season in HELD_OUT})
     return pd.DataFrame(rows)
 
 
@@ -69,7 +68,7 @@ def rule(scores: pd.DataFrame, summary: pd.DataFrame, seeds: pd.DataFrame) -> pd
     rows = []
     for season in SEASONS:
         for name, (_, more_is_better) in MEASURES.items():
-            if not (season in HELD_OUT or name.startswith("C ")) or (season, "default", name) not in table.index:
+            if season not in HELD_OUT or (season, "default", name) not in table.index:
                 continue
             default, calibrated = table.loc[(season, "default", name)], table.loc[(season, "calibrated", name)]
             worse = (default["mean"] - calibrated["mean"]) * (1 if more_is_better else -1)

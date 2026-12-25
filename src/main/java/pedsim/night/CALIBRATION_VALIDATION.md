@@ -30,9 +30,9 @@ stages by codes that are no longer used.
   (dwell 0-30 min) per 216 m cell and time band, by sex. All modes and indoors, so it constrains
   *shape* - diurnal, spatial, women's share - never pedestrian volume.
 - **Held out, same source: Vodafone April and October** (spring, autumn).
-- **Independent validation: Cuebiq walking-filtered GPS pings**, February, April and July 2025,
-  geohash6 tile x hour. A different source, filtered to walking speeds, never used in fitting.
-- Model inputs are never derived from either source.
+- **Cuebiq GPS pings were planned as an independent validation and are dropped**: the filter kept phones
+  that do not move, people at home included (entry of 24 December 2026).
+- Model inputs are never derived from Vodafone.
 
 ## Simulated
 
@@ -53,8 +53,6 @@ Per season, per band, over cells with street and an observed value (`night_commo
   (06-20) to the night bands (20-06), citywide, observed against simulated. Its rho across cells is
   reported but not fitted: on the 10 Nov runs at the defaults it was ~0, noise at the cell scale.
 - **M4 centre**: presence per cell within 1 km of Piazza Castello over the 4-5 km ring.
-- **C Cuebiq**: Spearman's rho of tile shares per hour (day 06-20, night 20-06) and of the 24 hourly
-  totals.
 - Outcomes that no data can check, reported as model behaviour: the women-men gap in dark-hour
   metres under 5 and 10 lx and in parks or along water; legs per person.
 
@@ -81,24 +79,23 @@ screening can tell the level of a term from the difference between the groups.
 | Variability | defaults, winter Wednesday, 5 seeds at 5%, 10% and 20% of residents (and the 10 Nov runs: 3 seeds at 50%) | 15 runs | the scale for Sensitivity and Calibration: the smallest share at which the seed SD is under 0.002 for the women's change (M3) and under 0.01 for the night rho (M1) |
 | Sensitivity | Morris, 12 factors, 10 trajectories, 4 levels, winter Wednesday, common seed per trajectory | 130 runs | influential parameters per measure, read as mu* x 2/3 over seed SD (> 2 counts) |
 | Calibration | Latin hypercube over the influential parameters (<= 6), 80 points, February and July, Wednesday and Sunday; Gaussian-process emulator per target; history matching (implausibility < 3; variance = seed variance + emulator variance + a model discrepancy of 10% of the observed value) | 320 runs, + 1 wave | the non-implausible region and the calibrated point |
-| Validation | calibrated and default, 4 months x Wed+Sun x 5 seeds at 20% | 80 runs | M1-M4 on April and October (held out) and against Cuebiq; the twins' A/B gap at the calibrated weights |
+| Validation | calibrated and default, 4 months x Wed+Sun x 5 seeds at 20% | 80 runs | M1-M4 on April and October (held out); the twins' A/B gap at the calibrated weights |
 
 **Calibration targets, fixed now:** M1 rho, day and night, total; M2 rho; M3 women's change;
 M4 centre ratio (as log ratio simulated over observed); each for February and July.
 
 ## What is reported
 
-M1-M4 by season for default and calibrated parameters, held-out months marked; the Cuebiq
-comparison; Morris mu*-sigma plots per measure with the noise line; the non-implausible region as
+M1-M4 by season for default and calibrated parameters, held-out months marked;
+Morris mu*-sigma plots per measure with the noise line; the non-implausible region as
 pairwise projections; the women-men gap at the calibrated weights with seed intervals. Once fitted
 to Vodafone, Vodafone February and July are no longer a check; the paper says so and rests the
-validation on the held-out months and on Cuebiq.
+validation on the held-out months.
 
 ## Threats to validity
 
 Vodafone counts every mode and indoor presence, and its sex split is the subscriber's, not the
-walker's. Cuebiq is a panel of app users and its walking filter is a speed threshold. Neither sees
-a street, only a cell or a tile. The night weights can only be identified through what they change
+walker's. It does not see a street, only a cell. The night weights can only be identified through what they change
 in where and when women are present; if that change is small against noise, the calibration will
 leave them wide, and that is a result.
 
@@ -444,18 +441,6 @@ The raw presence stays the target of the series.
 **2 Dec 2026, four analyses after Validation.** None changes a stage, a target or the calibrated
 point; they are exploratory and are reported as such.
 
-*Cuebiq beside static references.* Cuebiq's filter keeps pings under 8 km/h with no lower bound,
-so a phone that does not move passes: it counts non-vehicle presence, not walking, and the export is
-final. Spearman's rho per hour against geohash6 tiles, mean over day (06-20) and night (20-06)
-hours, the three Cuebiq months: residents (census, area-weighted) 0.91 / 0.94, employees (ISTAT
-2011) 0.90 / 0.85, street length 0.88 / 0.88; the default model 0.94 / 0.89 (seed SD under 0.01).
-The residents' rho peaks at night, the employees' in the morning. With the ranks of residents and
-employees partialled out, the model keeps 0.34-0.39 by day and 0.22-0.29 by night, street length
-0.31-0.36 and 0.23-0.31: about 0.03 more than street length by day and nothing by night. Cuebiq is
-reported as a description beside these references, not as validation of where people walk. Scripts
-`night_cuebiq_baseline.py`, `night_cuebiq_partial.py` (the plain rho reproduces the scored C to
-1e-16); results `results/validation/cuebiq_baseline/`.
-
 *History matching on the night targets alone.* Calibration's emulators, refitted as
 `night_calibrate.py` fits them, matched on M3 and M4 at night only, the day ratio left out
 (`night_calibrate_night.py`, `results/calibration/night_only/`). With all four factors free, or with
@@ -547,3 +532,18 @@ applied to all four windows; only its shape enters, since the coefficient is fit
   model's 6.7-7.1 (default) and 6.4-6.9 (calibrated). M1 falls from 0.76-0.77 to 0.64-0.66 on
   `ped_5t` (0.61-0.64 on `ped_mid`), equally in both arms. **The target does not change the
   verdict.**
+
+**24 Dec 2026, Cuebiq dropped as a validation source.** The export kept every ping whose speed to the previous
+one was under 8 km/h, with no lower bound, so a phone lying at home passed: it counts people who are not in a
+vehicle, not people walking, and it cannot be exported again. What it ranked was mostly where people live
+and work. A static map of residents had a rho of 0.91 by day and 0.94 by night against it, the default model
+0.94 and 0.89; with the ranks of residents and employees partialled out, the model had about 0.03 more than
+street length by day and nothing by night.
+
+It was scored before it was dropped, and the calibrated point did not pass it: of its six checks in the
+Validation rule two failed, the day correlation in winter and in spring, each worse than the default by 0.0012
+against limits of 0.0010 and 0.0009. Without it the rule is still not met: 14 of 18 checks hold instead of 18 of
+24, and on the pedestrian targets 14 (`ped_5t` with 35% women in vehicles, `ped_mid`) and 15 (50%). The entries above
+keep the counts and the tables of their day. The scripts no longer compute the measure, and its columns and rows are
+taken out of `results/`; no other value there changed. What ran is unchanged in `stages/`, and the scripts and
+scores with Cuebiq are in the repository's history up to 24 December 2026.

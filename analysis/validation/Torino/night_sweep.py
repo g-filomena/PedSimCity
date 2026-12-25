@@ -226,7 +226,7 @@ def main(argv=None) -> None:
     m = sub.add_parser("morris")
     m.add_argument("scores", type=Path)
     m.add_argument("--metrics", default="rho_total_day,rho_total_night,rho_diurnal,women_change_sim,"
-                                         "centre_ratio_day_sim,cuebiq_rho_day,dim10_gap,dim5_gap")
+                                         "centre_ratio_day_sim,dim10_gap,dim5_gap")
     m.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
 

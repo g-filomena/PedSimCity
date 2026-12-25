@@ -1,4 +1,4 @@
-"""Scores night runs against Vodafone passing presence and Cuebiq walking pings, one row per run set.
+"""Scores night runs against Vodafone passing presence, one row per run set.
 
 A run set is the month's mean day: a Wednesday and a Sunday weighted five to two (or a Wednesday
 alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDATION.md:
@@ -7,11 +7,10 @@ alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDAT
     M2  Spearman's rho of the nine band shares (per hour), citywide
     M3  women's share of passing presence, night bands (20-06) against day bands (06-20)
     M4  per-cell presence within 1 km of Piazza Castello over the 4-5 km ring
-    C   Cuebiq: Spearman's rho per hour of tile shares against walking devices, and of the 24 hourly totals
     L   the women-men difference in the share of night-band metres on streets under 5 and 10 lx
 
     python night_score.py prepare --resources <.../resources/Torino_sidewalks> --vodafone torino_presence.gpkg \\
-        --cuebiq <torino_cuebiq/data> --out geometry.pkl
+        --out geometry.pkl
     python night_score.py score geometry.pkl --runs <experiment>/data --sets sets.csv --out scores.csv
     python night_score.py baseline geometry.pkl --out baseline.csv
 
@@ -43,7 +42,6 @@ DAY_BANDS = [b for b in BAND_KEYS if b not in NIGHT_BANDS]
 WEEKDAY_WEIGHT, SUNDAY_WEIGHT = 5, 2
 CENTRE_LONLAT = (7.6869, 45.0711)          # Piazza Castello
 CENTRE_M, RING_M = 1000.0, (4000.0, 5000.0)
-CUEBIQ_MONTH = {"winter": "202502", "spring": "202504", "summer": "202507"}
 LUX_LEVELS = (5.0, 10.0)
 
 
@@ -75,7 +73,7 @@ def misallocated(sim, obs) -> float:
 
 # ------------------------------------------------------------------------------- prepare ----
 
-def prepare(resources: Path, vodafone: Path, cuebiq: Path, out: Path) -> None:
+def prepare(resources: Path, vodafone: Path, out: Path) -> None:
     city = resources.name
     edges = gpd.read_file(resources / f"{city}_edges.gpkg")[["edgeID", "geometry"]]
     edges["length_m"] = edges.length
@@ -94,25 +92,12 @@ def prepare(resources: Path, vodafone: Path, cuebiq: Path, out: Path) -> None:
     observed = gpd.read_file(vodafone, layer="quadkeys_long", ignore_geometry=True)
     obs = {s: g.set_index("quadkey") for s, g in observed.groupby("season")}
 
-    tiles = gpd.read_file(cuebiq / "geohash6_tiles.gpkg")[["geohash6", "geometry"]].to_crs(edges.crs)
-    tile_pieces = gpd.overlay(edges[["edgeID", "geometry"]], tiles, how="intersection",
-                              keep_geom_type=True)
-    tile_pieces["m"] = tile_pieces.length
-    cuebiq_obs = {}
-    for season, month in CUEBIQ_MONTH.items():
-        table = pd.read_csv(cuebiq / f"geohash6_hour_stats_{month}.csv")
-        cuebiq_obs[season] = table.pivot_table(index="geohash6", columns="hour",
-                                               values="n_devices_mean", aggfunc="sum")
-
     geometry = {"city": city, "edges": pd.DataFrame(edges.drop(columns="geometry")),
                 "pieces": pd.DataFrame(pieces[["edgeID", "quadkey", "wm"]]),
-                "street_m": street_m, "distance": distance, "obs": obs,
-                "tile_pieces": pd.DataFrame(tile_pieces[["edgeID", "geohash6", "m"]]),
-                "cuebiq": cuebiq_obs}
+                "street_m": street_m, "distance": distance, "obs": obs}
     with open(out, "wb") as handle:
         pickle.dump(geometry, handle)
-    print(f"{city}: {len(edges)} edges, {pieces.quadkey.nunique()} cells, "
-          f"{tile_pieces.geohash6.nunique()} tiles -> {out}")
+    print(f"{city}: {len(edges)} edges, {pieces.quadkey.nunique()} cells -> {out}")
 
 
 # --------------------------------------------------------------------------------- score ----
@@ -197,20 +182,6 @@ def score_set(geo: dict, volume: pd.DataFrame, season: str) -> dict:
         out[f"centre_ratio_{group}_sim"] = float(s[centre].mean() / s[ring].mean())
         out[f"centre_ratio_{group}_obs"] = float(ob[centre].mean() / ob[ring].mean())
 
-    # C: Cuebiq
-    if season in geo["cuebiq"]:
-        cq = geo["cuebiq"][season]
-        hourly = volume.assign(total=volume.vuln_count + volume.norm_count).merge(
-            geo["edges"][["edgeID", "length_m"]], on="edgeID")
-        tp = geo["tile_pieces"].merge(hourly[["edgeID", "hour", "total", "length_m"]], on="edgeID")
-        tp["metres"] = tp.total * tp.m
-        sim_tile = tp.pivot_table(index="geohash6", columns="hour", values="metres", aggfunc="sum",
-                                  fill_value=0.0).reindex(index=cq.index, columns=range(24), fill_value=0.0)
-        rhos = [rho(sim_tile[h], cq[h]) for h in range(24)]
-        out["cuebiq_rho_day"] = float(np.nanmean(rhos[6:20]))
-        out["cuebiq_rho_night"] = float(np.nanmean(rhos[20:] + rhos[:6]))
-        out["cuebiq_rho_diurnal"] = rho(sim_tile.sum().values, cq.sum().values)
-
     # L: lux
     night_hours = volume[volume.band.isin(NIGHT_BANDS)].merge(
         geo["edges"][["edgeID", "length_m", "mean_lux"]], on="edgeID")
@@ -269,7 +240,6 @@ def main(argv=None) -> None:
     p = sub.add_parser("prepare")
     p.add_argument("--resources", type=Path, required=True)
     p.add_argument("--vodafone", type=Path, required=True)
-    p.add_argument("--cuebiq", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     s = sub.add_parser("score")
     s.add_argument("geometry", type=Path)
@@ -281,7 +251,7 @@ def main(argv=None) -> None:
     b.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.cmd == "prepare":
-        prepare(args.resources, args.vodafone, args.cuebiq, args.out)
+        prepare(args.resources, args.vodafone, args.out)
     elif args.cmd == "baseline":
         baseline(args.geometry, args.out)
     else:

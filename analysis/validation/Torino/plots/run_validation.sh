@@ -2,8 +2,8 @@
 # The validation runs of the night model on Torino_sidewalks (CITY=<name> for another network), on
 # gdsl1, from a clean checkout.
 #
-# One Wednesday and one Sunday for each of four months: February, April and July for Cuebiq (2025)
-# and for Vodafone's winter, spring and summer windows; October for Vodafone's autumn window. The
+# One Wednesday and one Sunday for each of four months: February, April, July and October, for
+# Vodafone's winter, spring, summer and autumn windows. The
 # same seed in every run, the perception error left at its default, nothing else passed but the
 # date, the size and the output tag. It refuses to run from a checkout with uncommitted changes and
 # records the commit, the Java it ran on and the exact command in PROVENANCE, so a run can be
