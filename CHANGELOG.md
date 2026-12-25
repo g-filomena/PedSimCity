@@ -57,6 +57,7 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   data, outside this repository. What the model reads stays: `Muenster_clusters.csv` (means by group),
   `London_distances.csv` and `Melbourne_walkLengths.csv` (lengths of walks). `remap_track_nodes.py`
   takes the path of the track layer.
+- The jars of `lib/`, which nothing reads: Maven resolves the dependencies. MASON stays, in `lib/sim/`.
 - `vodafone_compare.py` of Torino's validation: `night_score.py` has its measures.
 - Cuebiq from the night module's validation, scripts and scores: its filter kept phones that do not move. The
   Validation rule is still not met, on 14 of 18 checks instead of 18 of 24.
