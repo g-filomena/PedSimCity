@@ -88,6 +88,9 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   trips. No other model uses this search.
 
 ### Fixed
+- `RemoteLauncher` could not compile the model on the server: it used the jars of `lib/`, which lack some the
+  model needs. It compiles with Maven, and runs with the dependencies Maven resolves there. `server.maven` in
+  `server.properties` and `--maven` say which Maven; `server.classpath` and `--remoteClasspath` are gone.
 - A learner knew a region one update of its cognitive map late: the regions were read from the known
   network before it was rebuilt. The learning module only.
 - The learning module's `streetVolumes` files had 0 for every street and agent type: passages were

@@ -15,15 +15,16 @@ ssh.key=
 # Remote server, as user@host.
 server.host=
 
-# Remote JDK bin directory (containing java/javac). Leave blank to use java/javac from the PATH.
+# Remote JDK bin directory (containing java and javac). Leave blank to use the PATH's.
 server.javaBinDir=
 
 # Remote base directory under which each module's checkout lives (e.g. <base>/PedSimCityNight).
 # Leave blank for a path relative to the SSH login directory.
 server.projectBaseDir=
 
-# Classpath used for the remote run. Rarely needs changing.
-server.classpath=bin:lib/*:lib/sim/mason/21/*:src/main/resources
+# Remote Maven, which compiles the model there. Leave blank to use mvn from the PATH; give its full path
+# if a non-interactive ssh command does not find it.
+server.maven=
 
 # ---------------------------------------------------------------------------
 # Example of a filled-in configuration:

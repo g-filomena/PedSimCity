@@ -68,14 +68,14 @@ public final class ServerConfig {
     return get("server.host", "");
   }
 
-  /** Remote JDK {@code bin} directory; blank to use {@code java}/{@code javac} from the PATH. */
+  /** Remote JDK {@code bin} directory; blank to use {@code java} from the PATH. */
   public static String javaBinDir() {
     return get("server.javaBinDir", "");
   }
 
-  /** Classpath used for the remote run. */
-  public static String classpath() {
-    return get("server.classpath", "bin:lib/*:lib/sim/mason/21/*:src/main/resources");
+  /** The remote Maven, which compiles the model; defaults to {@code mvn} on the PATH. */
+  public static String maven() {
+    return get("server.maven", "mvn");
   }
 
   /** Remote base directory under which each module's checkout lives; blank for an SSH-relative path. */

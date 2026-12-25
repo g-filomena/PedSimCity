@@ -12,6 +12,9 @@ import pedsim.core.utilities.LoggerUtil;
  */
 public class RemoteLauncher {
 
+  /** Where Maven leaves the classpath of the dependencies, in the server's checkout. */
+  private static final String CLASSPATH_FILE = "target/classpath.txt";
+
   // --- SSH / remote env config (defaults from server.properties; override via setters) ---
   private String sshPath = ServerConfig.sshExecutable();
   private String keyPath = ServerConfig.sshKey();
@@ -23,7 +26,7 @@ public class RemoteLauncher {
 
   // Remote Java toolchain
   private String javaBinDir = ServerConfig.javaBinDir();
-  private String classpath = ServerConfig.classpath();
+  private String maven = ServerConfig.maven();
 
   private String lastPid = null;
 
@@ -83,12 +86,12 @@ public class RemoteLauncher {
     this.javaBinDir = javaBinDir;
   }
 
-  public String getClasspath() {
-    return classpath;
+  public String getMaven() {
+    return maven;
   }
 
-  public void setClasspath(String classpath) {
-    this.classpath = classpath;
+  public void setMaven(String maven) {
+    this.maven = maven;
   }
 
   public String getLastPid() {
@@ -173,7 +176,7 @@ public class RemoteLauncher {
         java -cp "target/classes;<deps>" pedsim.core.server.RemoteLauncher \\
             --remoteMainClass=pedsim.night.launcher.NightLauncher \\
             [--remoteProjectDir=...] [--sshKey=...] [--server=user@host] \\
-            [--javaBinDir=...] [--remoteClasspath=...] \\
+            [--javaBinDir=...] [--maven=...] \\
             -- --headless --cityName=Torino --days=1
 
         java ... pedsim.core.server.RemoteLauncher --stop --remoteMainClass=...
@@ -181,7 +184,7 @@ public class RemoteLauncher {
       Everything after -- (and anything not listed above) is passed to the remote run.
       Defaults come from server.properties.
 
-      Note: the remote command does a git pull and compiles there, so it runs committed code.
+      Note: the remote command does a git pull and compiles there with Maven, so it runs committed code.
       Uncommitted work has to be shipped by hand: copy the build over and run java there.\
       """;
 
@@ -208,7 +211,7 @@ public class RemoteLauncher {
     String keyOverride = null;
     String serverOverride = null;
     String javaBinOverride = null;
-    String classpathOverride = null;
+    String mavenOverride = null;
     boolean stop = false;
     List<String> passThrough = new ArrayList<>();
     boolean afterSeparator = false;
@@ -224,8 +227,8 @@ public class RemoteLauncher {
         mainClass = value(arg);
       } else if (arg.startsWith("--remoteProjectDir=")) {
         projectDir = value(arg);
-      } else if (arg.startsWith("--remoteClasspath=")) {
-        classpathOverride = value(arg);
+      } else if (arg.startsWith("--maven=")) {
+        mavenOverride = value(arg);
       } else if (arg.startsWith("--sshKey=")) {
         keyOverride = value(arg);
       } else if (arg.startsWith("--server=")) {
@@ -243,9 +246,7 @@ public class RemoteLauncher {
       return;
     }
 
-    RemoteLauncher launcher =
-        new RemoteLauncher(
-            new ServerProjectConfig(projectDir, mainClass, ServerConfig.classpath()));
+    RemoteLauncher launcher = new RemoteLauncher(new ServerProjectConfig(projectDir, mainClass));
     if (keyOverride != null) {
       launcher.setKeyPath(keyOverride);
     }
@@ -255,8 +256,8 @@ public class RemoteLauncher {
     if (javaBinOverride != null) {
       launcher.setJavaBinDir(javaBinOverride);
     }
-    if (classpathOverride != null) {
-      launcher.setClasspath(classpathOverride);
+    if (mavenOverride != null) {
+      launcher.setMaven(mavenOverride);
     }
 
     if (launcher.getServer().isBlank()) {
@@ -303,31 +304,34 @@ public class RemoteLauncher {
   }
 
   /**
-   * Build the full remote command chain (check JDK, pull, compile, run)
+   * The command the server runs: pull, compile with Maven, run on the classes and the dependencies
+   * Maven resolves there.
    */
-  private String buildRemoteCommand(String fullArgs) {
-    String java = javaBinDir.isBlank() ? "java" : javaBinDir + "/java";
-    String javac = javaBinDir.isBlank() ? "javac" : javaBinDir + "/javac";
+  String buildRemoteCommand(String fullArgs) {
+    boolean ownJdk = !javaBinDir.isBlank();
+    String java = ownJdk ? javaBinDir + "/java" : "java";
+    // Maven compiles with the JDK of JAVA_HOME, not with the java on the PATH.
+    String mvn = ownJdk ? "JAVA_HOME=" + javaBinDir + "/.. " + maven : maven;
 
     return "echo '>> Checking Java version' && "
         + java
-        + " -version && "
-        + javac
         + " -version && "
         + "cd "
         + projectDir
         + " && "
         + "echo '>> pulling repo' && git pull && "
-        + "echo '>> compiling sources' && mkdir -p bin && "
-        + "find src/main/java -name '*.java' > sources.txt && "
-        + javac
-        + " -d bin -cp 'bin:lib/*:lib/sim/mason/21/*' @sources.txt && "
+        + "echo '>> compiling sources' && "
+        + mvn
+        + " -B -q -Pall-modules compile dependency:build-classpath"
+        + " -DincludeScope=runtime -Dmdep.outputFile="
+        + CLASSPATH_FILE
+        + " && "
         + "echo '>> running simulation' && "
         + java
         + " -XX:+UseNUMA -XX:+UseParallelGC -Xmx256G "
-        + "-cp '"
-        + classpath
-        + "' "
+        + "-cp \"target/classes:$(cat "
+        + CLASSPATH_FILE
+        + ")\" "
         + mainClass
         + " "
         + fullArgs;
