@@ -1,5 +1,5 @@
 #!/bin/bash
-# Night B3 wave 1: waits for its drivers (1702992, 2048716), then scores and calibrates. Seed variance from B4's
+# Night Calibration wave 1: waits for its drivers (1702992, 2048716), then scores and calibrates. Seed variance from Validation's
 # default winter and summer sets (see PROTOCOL.md, 25 Nov).
 set -uo pipefail
 cd /mnt/home/gabriele/runs/Night/2026-11-24_paper-calibration
@@ -20,5 +20,5 @@ $PY -c "import pandas as pd; s = pd.read_csv('scores_seed.csv'); assert s.groupb
 $PY night_sweep.py sets design_B3.csv --out sets_B3.csv
 $PY night_score.py score geometry_sidewalks.pkl --runs $RUNS --sets sets_B3.csv --out scores_B3.csv > score_B3.log 2>&1 || fail "scores"
 $PY night_calibrate.py scores_B3.csv --factors $FACTORS --seed-sd scores_seed.csv --out calib_B3 > calib_B3.txt 2>&1 || fail "calibration"
-echo "B3 wave 1 done $(date -Is) (calib_B3.txt)" >> SUMMARY
+echo "Calibration wave 1 done $(date -Is) (calib_B3.txt)" >> SUMMARY
 echo DONE_B3 >> SUMMARY

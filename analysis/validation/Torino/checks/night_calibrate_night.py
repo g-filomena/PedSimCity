@@ -3,8 +3,8 @@
 The Calibration's 80 points vary `distanceWeight`, `walkShareHalfDistance`, `emptyStreetWeight` and
 `emptyStreetRatio`. Its emulators are fitted here as night_calibrate.py fits them (same kernel, seed
 variance, discrepancy and cut-off), but only the night targets are matched: the women's change after
-dark (M3) and the centre-ring ratio after dark (M4, log); the day ratio is left out, and the fit
-measure is M1 rho at night alone. Two samples of the space:
+dark and the centre-ring ratio after dark (log); the day ratio is left out, and the fit
+measure is the cell rho at night alone. Two samples of the space:
 
 - ``night_only``     all four factors free;
 - ``activity_fixed`` `distanceWeight` and `walkShareHalfDistance` at their defaults, the two

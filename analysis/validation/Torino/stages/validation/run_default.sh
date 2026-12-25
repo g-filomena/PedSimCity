@@ -1,5 +1,5 @@
 #!/bin/bash
-# Night B4, default arm only (40 runs; autumn 29 Oct and 2 Nov). Spring and autumn are run, not scored.
+# Night Validation, default arm only (40 runs; autumn 29 Oct and 2 Nov). Spring and autumn are run, not scored.
 cd /mnt/home/gabriele/runs/Night/2026-11-25_paper-validation
 export JAVA=/usr/local/software/java/jdk-21.0.6/bin/java
 run() { nice -n 10 /mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python night_sweep_fast.py run $1 --repo /mnt/home/gabriele/checkouts/perf-b3w --parallel 2 --heap 40g; }

@@ -1,8 +1,8 @@
-A2L-DL start 2026-11-26T20:59:25+00:00: ~/pub3
+VISTA comparison, DISTANT_LANDMARKS start 2026-11-26T20:59:25+00:00: ~/pub3
 20 runs -> design_A2L_DL.csv
 100 counters scored; excluded: 103 (Kensington Town Hall)
 20 run-scenario scores -> scores_A2L_DL.csv
-A2L with DISTANT_LANDMARKS re-run, weighted=False
+VISTA comparison with DISTANT_LANDMARKS re-run, weighted=False
                               mean     std  count
 scenario                                         
 LOCAL_LANDMARKS_DISTANCE    0.2846  0.0332     10
@@ -20,7 +20,7 @@ REGION_BARRIER_ANGULAR      0.1481  0.0206     10
 BARRIER_DISTANCE            0.0997  0.0245     10
 REGION_BARRIER_DISTANCE     0.0490  0.0180     10
 DISTANT_LANDMARKS           0.0118  0.0300     10
-A2L with DISTANT_LANDMARKS re-run, weighted=True
+VISTA comparison with DISTANT_LANDMARKS re-run, weighted=True
                               mean     std  count
 scenario                                         
 LOCAL_LANDMARKS_DISTANCE    0.3467  0.0172     10
@@ -39,8 +39,8 @@ REGION_BARRIER_DISTANCE     0.1603  0.0177     10
 DISTANT_LANDMARKS_ANGULAR   0.1562  0.0138     10
 DISTANT_LANDMARKS           0.0262  0.0138     10
 top two (floor-area): LOCAL_LANDMARKS_DISTANCE,LOCAL_LANDMARKS_ANGULAR
-A2L-DL done 2026-11-26T21:07:09+00:00
-A4 start 2026-11-26T21:07:09+00:00: ~/pub2; LOCAL_LANDMARKS_ANGULAR over localLandmarkThresholdCommunity,distanceNodeLandmark,salientNodesPercentile,wayfindingEasinessThresholdCommunity; LOCAL_LANDMARKS_DISTANCE over perceptionErrorSD
+VISTA comparison, DISTANT_LANDMARKS done 2026-11-26T21:07:09+00:00
+Calibration start 2026-11-26T21:07:09+00:00: ~/pub2; LOCAL_LANDMARKS_ANGULAR over localLandmarkThresholdCommunity,distanceNodeLandmark,salientNodesPercentile,wayfindingEasinessThresholdCommunity; LOCAL_LANDMARKS_DISTANCE over perceptionErrorSD
 300 runs -> design_A4_LLA.csv
 300 runs -> design_A4_LLD.csv
 100 counters scored; excluded: 103 (Kensington Town Hall)
@@ -62,5 +62,5 @@ LOCAL_LANDMARKS_DISTANCE fold 3: {'perceptionErrorSD': 0.1886}  fit 0.391 (defau
 LOCAL_LANDMARKS_DISTANCE fold all: {'perceptionErrorSD': 0.1916}  fit 0.372 (default 0.347)
                 scenario         parameter    S1  S1_q05  S1_q95   ST  ST_q05  ST_q95  noise_share
 LOCAL_LANDMARKS_DISTANCE perceptionErrorSD 0.942   0.146   2.496 0.99   0.984   1.021      2692.21
-A4 done 2026-11-28T18:40:19+00:00
+Calibration done 2026-11-28T18:40:19+00:00
 DONE_A4

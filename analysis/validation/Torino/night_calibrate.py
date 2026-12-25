@@ -11,11 +11,11 @@ leave-one-out, and computes the implausibility
 over a large uniform sample of the factor space. Var_emulator is the variance of the emulated mean,
 without the white noise; Var_seed is that of the --seed-sd scores, replicates at one point per
 season, averaged over the seasons, or the white noise when none are given. Matched outputs, each
-with its observed value z: the women's change after dark (M3), and the centre-ring ratio by day and
-by night (M4, as logs). The discrepancy's standard deviation is 10% of the observed change or ratio,
+with its observed value z: the women's change after dark, and the centre-ring ratio by day and
+by night (as logs). The discrepancy's standard deviation is 10% of the observed change or ratio,
 which on a log is 0.10. Points whose largest implausibility is under 3 are not ruled out; among them
-the calibrated point maximises the emulated mean of the fit measures (M1, cell rho by day and by
-night; M2, diurnal rho), which have no observed value to match. Writes the not-ruled-out sample,
+the calibrated point maximises the emulated mean of the fit measures (cell rho by day and by
+night; diurnal rho), which have no observed value to match. Writes the not-ruled-out sample,
 per-factor ranges, the emulators' leave-one-out checks with the variances that entered, and the
 calibrated point.
 """

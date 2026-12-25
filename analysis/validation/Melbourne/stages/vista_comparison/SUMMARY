@@ -1,18 +1,18 @@
-A2L start 2026-11-15T23:32:51+00:00
+VISTA comparison start 2026-11-15T23:32:51+00:00
 20 runs -> design_A2L.csv
 100 counters scored; excluded: 103 (Kensington Town Hall)
 300 run-scenario scores -> scores_A2L.csv
-A2L done 2026-11-17T18:03:03+00:00
-A2b start 2026-11-17T18:03:03+00:00
+VISTA comparison done 2026-11-17T18:03:03+00:00
+barrier comparison start 2026-11-17T18:03:03+00:00
 60 runs -> design_A2b.csv
 100 counters scored; excluded: 103 (Kensington Town Hall)
 240 run-scenario scores -> scores_A2b.csv
-A2b done 2026-11-18T11:49:37+00:00
-A3 start 2026-11-18T11:49:37+00:00
+barrier comparison done 2026-11-18T11:49:37+00:00
+Sensitivity start 2026-11-18T11:49:37+00:00
 240 runs -> design_A3.csv
 100 counters scored; excluded: 103 (Kensington Town Hall)
 1440 run-scenario scores -> scores_A3.csv
-A3 done 2026-11-24T11:00:51+00:00
+Sensitivity done 2026-11-24T11:00:51+00:00
                scenario                                   parameter  n  mu_star        mu    sigma
          ANGULAR_CHANGE                           perceptionErrorSD 20 0.018566  0.013991 0.021564
          ANGULAR_CHANGE                      salientNodesPercentile 20 0.000000  0.000000 0.000000

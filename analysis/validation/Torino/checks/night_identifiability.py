@@ -3,7 +3,7 @@
 The night parameters act on which streets are walked after dark. If Vodafone can identify them, a
 change in a parameter must move a Vodafone measure by more than the model's seed noise and more
 than the observed measure moves from one week to the next. Two cell-level measures are added to
-the women's change after dark (M3) and the centre ratio (M4), on the cells of each season that have
+the women's change after dark and the centre ratio, on the cells of each season that have
 street and an observed value, split into thirds by the length-weighted mean lux of their streets:
 
     lux_women   women's change after dark (night share minus day share) in the dimmest third of

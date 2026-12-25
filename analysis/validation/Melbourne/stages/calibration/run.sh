@@ -1,5 +1,5 @@
 #!/bin/bash
-# A4 (PROTOCOL.md, 26 Nov 2026 entry): first A2L re-run for bare DISTANT_LANDMARKS on the
+# Calibration (PROTOCOL.md, 26 Nov 2026 entry): first VISTA comparison re-run for bare DISTANT_LANDMARKS on the
 # length-neutral cost (~/checkouts/pub3 = ~/checkouts/pub2 + DijkstraGlobalLandmarks from 6dba442), then, if the two
 # best floor-area models are still LOCAL_LANDMARKS_DISTANCE and LOCAL_LANDMARKS_ANGULAR, a Latin
 # hypercube for each (100 points x seeds 101-103, VISTA lengths, floor-area OD) run from ~/checkouts/pub2,
@@ -11,7 +11,7 @@ PY=/mnt/home/gabriele/miniconda3/envs/pedsimcity-prep/bin/python
 SCORE="--targets data/sensor_targets_2025.csv --link data/sensor_edge_link.csv --blocks data/sensor_blocks.csv"
 LOG=SUMMARY_A4
 
-echo "A2L-DL start $(date -Is): ~/checkouts/pub3" >> $LOG
+echo "VISTA comparison, DISTANT_LANDMARKS start $(date -Is): ~/checkouts/pub3" >> $LOG
 $PY - <<'PY' >> $LOG 2>&1
 import pandas as pd
 d = pd.read_csv("design_A2L.csv")
@@ -30,21 +30,21 @@ s = pd.concat([old[old.scenario != "DISTANT_LANDMARKS"], pd.read_csv("scores_A2L
 s = s.merge(d[["run_id", "weighted"]], on="run_id")
 for w, g in s.groupby("weighted"):
     t = g.groupby("scenario").all_kendall.agg(["mean", "std", "count"]).sort_values("mean", ascending=False)
-    print(f"A2L with DISTANT_LANDMARKS re-run, weighted={w}\n{t.round(4).to_string()}")
+    print(f"VISTA comparison with DISTANT_LANDMARKS re-run, weighted={w}\n{t.round(4).to_string()}")
     if str(w).lower() == "true":
         top = list(t.index[:2])
 print("top two (floor-area):", ",".join(top))
 open("A4_top2.txt", "w").write(",".join(top))
 PY
-echo "A2L-DL done $(date -Is)" >> $LOG
+echo "VISTA comparison, DISTANT_LANDMARKS done $(date -Is)" >> $LOG
 if [ "$(cat A4_top2.txt)" != "LOCAL_LANDMARKS_DISTANCE,LOCAL_LANDMARKS_ANGULAR" ]; then
-  echo "A4 held: the two best are $(cat A4_top2.txt), not the pair A4 was set up for" >> $LOG
+  echo "Calibration held: the two best are $(cat A4_top2.txt), not the pair Calibration was set up for" >> $LOG
   echo HELD >> $LOG; exit 0
 fi
 
 PA=localLandmarkThresholdCommunity,distanceNodeLandmark,salientNodesPercentile,wayfindingEasinessThresholdCommunity
 PD=perceptionErrorSD
-echo "A4 start $(date -Is): ~/checkouts/pub2; LOCAL_LANDMARKS_ANGULAR over $PA; LOCAL_LANDMARKS_DISTANCE over $PD" >> $LOG
+echo "Calibration start $(date -Is): ~/checkouts/pub2; LOCAL_LANDMARKS_ANGULAR over $PA; LOCAL_LANDMARKS_DISTANCE over $PD" >> $LOG
 $PY cityimage_sweep.py design lhs --scenario LOCAL_LANDMARKS_ANGULAR --parameters $PA --points 100 --seeds 3 \
   --trips 8000 --route-lengths walkLengths --out design_A4_LLA.csv >> $LOG 2>&1
 $PY cityimage_sweep.py design lhs --scenario LOCAL_LANDMARKS_DISTANCE --parameters $PD --points 100 --seeds 3 \
@@ -57,5 +57,5 @@ $PY cityimage_calibrate.py design_A4.csv scores_A4.csv --scenario LOCAL_LANDMARK
   --defaults design_A2L.csv,scores_A2L.csv --out calib_A4 >> $LOG 2>&1
 $PY cityimage_calibrate.py design_A4.csv scores_A4.csv --scenario LOCAL_LANDMARKS_DISTANCE --parameters $PD \
   --defaults design_A2L.csv,scores_A2L.csv --out calib_A4 >> $LOG 2>&1
-echo "A4 done $(date -Is)" >> $LOG
+echo "Calibration done $(date -Is)" >> $LOG
 echo DONE_A4 >> $LOG

@@ -1,20 +1,20 @@
-season                      check               measure  default  calibrated  worse_by  limit  holds
-spring not worse than the default           M1 rho, day   0.6749      0.6760   -0.0011 0.0020   True
-spring not worse than the default         M1 rho, night   0.6236      0.6260   -0.0024 0.0030   True
-spring not worse than the default       M2 rho, diurnal   0.8000      0.8167   -0.0167 0.0373   True
-spring not worse than the default            M3 |error|   0.0117      0.0084   -0.0033 0.0017   True
-spring not worse than the default   M4 |log error|, day   0.2461      0.2140   -0.0321 0.0109   True
-spring not worse than the default M4 |log error|, night   0.0149      0.0556    0.0407 0.0134  False
-spring             implausibility     M3 women's change      NaN         NaN    1.5808 3.0000   True
-spring             implausibility        M4 centre, day      NaN         NaN    2.1260 3.0000   True
-spring             implausibility      M4 centre, night      NaN         NaN    0.5379 3.0000   True
-autumn not worse than the default           M1 rho, day   0.6574      0.6583   -0.0009 0.0017   True
-autumn not worse than the default         M1 rho, night   0.6086      0.6085    0.0001 0.0083   True
-autumn not worse than the default       M2 rho, diurnal   0.7333      0.7867   -0.0533 0.0000   True
-autumn not worse than the default            M3 |error|   0.0150      0.0192    0.0041 0.0009  False
-autumn not worse than the default   M4 |log error|, day   0.2134      0.1706   -0.0427 0.0121   True
-autumn not worse than the default M4 |log error|, night   0.0625      0.1777    0.1152 0.0275  False
-autumn             implausibility     M3 women's change      NaN         NaN    3.9001 3.0000  False
-autumn             implausibility        M4 centre, day      NaN         NaN    1.6950 3.0000   True
-autumn             implausibility      M4 centre, night      NaN         NaN    1.7180 3.0000   True
+season                      check                          measure  default  calibrated  worse_by  limit  holds
+spring not worse than the default                    Cell rho, day   0.6749      0.6760   -0.0011 0.0020   True
+spring not worse than the default                  Cell rho, night   0.6236      0.6260   -0.0024 0.0030   True
+spring not worse than the default                      Diurnal rho   0.8000      0.8167   -0.0167 0.0373   True
+spring not worse than the default          Women's change, |error|   0.0117      0.0084   -0.0033 0.0017   True
+spring not worse than the default   Centre ratio, |log error|, day   0.2461      0.2140   -0.0321 0.0109   True
+spring not worse than the default Centre ratio, |log error|, night   0.0149      0.0556    0.0407 0.0134  False
+spring             implausibility                   Women's change      NaN         NaN    1.5808 3.0000   True
+spring             implausibility                Centre ratio, day      NaN         NaN    2.1260 3.0000   True
+spring             implausibility              Centre ratio, night      NaN         NaN    0.5379 3.0000   True
+autumn not worse than the default                    Cell rho, day   0.6574      0.6583   -0.0009 0.0017   True
+autumn not worse than the default                  Cell rho, night   0.6086      0.6085    0.0001 0.0083   True
+autumn not worse than the default                      Diurnal rho   0.7333      0.7867   -0.0533 0.0000   True
+autumn not worse than the default          Women's change, |error|   0.0150      0.0192    0.0041 0.0009  False
+autumn not worse than the default   Centre ratio, |log error|, day   0.2134      0.1706   -0.0427 0.0121   True
+autumn not worse than the default Centre ratio, |log error|, night   0.0625      0.1777    0.1152 0.0275  False
+autumn             implausibility                   Women's change      NaN         NaN    3.9001 3.0000  False
+autumn             implausibility                Centre ratio, day      NaN         NaN    1.6950 3.0000   True
+autumn             implausibility              Centre ratio, night      NaN         NaN    1.7180 3.0000   True
 holds: 14 of 18 checks -> the rule is not met

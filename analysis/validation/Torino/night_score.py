@@ -3,11 +3,11 @@
 A run set is the month's mean day: a Wednesday and a Sunday weighted five to two (or a Wednesday
 alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDATION.md:
 
-    M1  Spearman's rho of cell shares per Vodafone band, total, women and men; misallocated share
-    M2  Spearman's rho of the nine band shares (per hour), citywide
-    M3  women's share of passing presence, night bands (20-06) against day bands (06-20)
-    M4  per-cell presence within 1 km of Piazza Castello over the 4-5 km ring
-    L   the women-men difference in the share of night-band metres on streets under 5 and 10 lx
+    Cell rho        Spearman's rho of cell shares per Vodafone band, total, women and men; misallocated share
+    Diurnal rho     Spearman's rho of the nine band shares (per hour), citywide
+    Women's change  women's share of passing presence, night bands (20-06) against day bands (06-20)
+    Centre ratio    per-cell presence within 1 km of Piazza Castello over the 4-5 km ring
+    Dim streets     the women-men difference in the share of night-band metres on streets under 5 and 10 lx
 
     python night_score.py prepare --resources <.../resources/Torino_sidewalks> --vodafone torino_presence.gpkg \\
         --out geometry.pkl
@@ -15,7 +15,7 @@ alone). The measures are those of src/main/java/pedsim/night/CALIBRATION_VALIDAT
     python night_score.py baseline geometry.pkl --out baseline.csv
 
 ``baseline`` scores the yardstick no run is needed for: walking spread over the cells in proportion to their
-metres of street, M1 per season and band (``rho_street_<band>``, ``mis_street_<band>``).
+metres of street, cell rho per season and band (``rho_street_<band>``, ``mis_street_<band>``).
 
 `sets.csv` has the columns set_id, season, wed, sun (sun may be empty) and any design columns, which
 are copied to the output. ``--runs`` holds one ``<run>.csv`` (the run's edge volumes) per run, as in
@@ -131,7 +131,7 @@ def score_set(geo: dict, volume: pd.DataFrame, season: str) -> dict:
     per_band["total"] = per_band["women"] + per_band["men"]
     obs_col = {"total": "passing", "women": "passF", "men": "passM"}
 
-    # M1
+    # cell rho
     for variant in ("total", "women", "men"):
         rhos = {}
         for band in BAND_KEYS:
@@ -146,13 +146,13 @@ def score_set(geo: dict, volume: pd.DataFrame, season: str) -> dict:
     out["mis_day"] = float(np.mean([out[f"mis_{b}"] for b in DAY_BANDS]))
     out["mis_night"] = float(np.mean([out[f"mis_{b}"] for b in NIGHT_BANDS]))
 
-    # M2
+    # diurnal rho
     sim_band = np.array([per_band["total"][b].sum() / BAND_HOURS[b] for b in BAND_KEYS])
     obs_band = np.array([np.nansum(obs[f"passing_{b}"]) / BAND_HOURS[b] for b in BAND_KEYS])
     out["rho_diurnal"] = rho(sim_band, obs_band)
     out["diurnal_mis"] = misallocated(sim_band, obs_band)
 
-    # M3
+    # women's change
     def women_share(women, men):
         return float(women / (women + men))
     for side, women, men in (
@@ -173,7 +173,7 @@ def score_set(geo: dict, volume: pd.DataFrame, season: str) -> dict:
     enough = (night_t >= night_t.quantile(0.5)) & (ot >= ot.quantile(0.5))
     out["rho_women_share_night"] = rho((night_w / night_t)[enough], (of / ot)[enough])
 
-    # M4
+    # centre ratio
     distance = geo["distance"].reindex(cells)
     centre, ring = distance < CENTRE_M, (distance >= RING_M[0]) & (distance < RING_M[1])
     for group, bands in (("day", DAY_BANDS), ("night", NIGHT_BANDS)):
@@ -182,7 +182,7 @@ def score_set(geo: dict, volume: pd.DataFrame, season: str) -> dict:
         out[f"centre_ratio_{group}_sim"] = float(s[centre].mean() / s[ring].mean())
         out[f"centre_ratio_{group}_obs"] = float(ob[centre].mean() / ob[ring].mean())
 
-    # L: lux
+    # dim streets
     night_hours = volume[volume.band.isin(NIGHT_BANDS)].merge(
         geo["edges"][["edgeID", "length_m", "mean_lux"]], on="edgeID")
     for level in LUX_LEVELS:
@@ -217,7 +217,7 @@ def score(geometry: Path, runs: Path, sets: Path, out: Path) -> None:
 
 
 def baseline(geometry: Path, out: Path) -> None:
-    """M1 for walking in proportion to street length: what a model must beat to know more than the network."""
+    """Cell rho for walking in proportion to street length: what a model must beat to know more than the network."""
     with open(geometry, "rb") as handle:
         geo = pickle.load(handle)
     cells = geo["street_m"][geo["street_m"] > 0].index

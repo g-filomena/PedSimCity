@@ -14,7 +14,8 @@ Two phases: **calibration** - Variability (seed noise and scale), Sensitivity (M
 calibration never saw. The scripts are in `analysis/validation/Torino/` (those of later readings in `checks/`); what each stage ran (designs,
 sets, drivers, logs) is in `stages/<stage>/` there, and what it found in `results/<stage>/`
 (`analysis/validation/README.md`). File names below are those. `paper/main-night.tex` still names the
-stages by codes that are no longer used.
+stages and the measures by codes that are no longer used. The drivers in `stages/` keep the names their files have on
+`gdsl1`: `B1` is Variability, `B2` Sensitivity, `B3` Calibration, `B4` Validation.
 
 ## Questions
 
@@ -47,12 +48,12 @@ runs from a clean worktree, no overlay. Scripts: `night_sweep.py` (designs, runs
 
 Per season, per band, over cells with street and an observed value (`night_common.indicators`):
 
-- **M1 spatial**: Spearman's rho of cell shares, total and by sex; misallocated share; error factor.
-- **M2 diurnal**: Spearman's rho of the nine band shares, citywide.
-- **M3 women after dark**: the change in women's share of passing presence from the day bands
+- **Cell rho**: Spearman's rho of cell shares, total and by sex; misallocated share; error factor.
+- **Diurnal rho**: Spearman's rho of the nine band shares, citywide.
+- **Women's change after dark**: the change in women's share of passing presence from the day bands
   (06-20) to the night bands (20-06), citywide, observed against simulated. Its rho across cells is
   reported but not fitted: on the 10 Nov runs at the defaults it was ~0, noise at the cell scale.
-- **M4 centre**: presence per cell within 1 km of Piazza Castello over the 4-5 km ring.
+- **Centre ratio**: presence per cell within 1 km of Piazza Castello over the 4-5 km ring.
 - Outcomes that no data can check, reported as model behaviour: the women-men gap in dark-hour
   metres under 5 and 10 lx and in parks or along water; legs per person.
 
@@ -76,17 +77,17 @@ screening can tell the level of a term from the difference between the groups.
 
 | | design | size | decides |
 |---|---|---|---|
-| Variability | defaults, winter Wednesday, 5 seeds at 5%, 10% and 20% of residents (and the 10 Nov runs: 3 seeds at 50%) | 15 runs | the scale for Sensitivity and Calibration: the smallest share at which the seed SD is under 0.002 for the women's change (M3) and under 0.01 for the night rho (M1) |
+| Variability | defaults, winter Wednesday, 5 seeds at 5%, 10% and 20% of residents (and the 10 Nov runs: 3 seeds at 50%) | 15 runs | the scale for Sensitivity and Calibration: the smallest share at which the seed SD is under 0.002 for the women's change and under 0.01 for the cell rho at night |
 | Sensitivity | Morris, 12 factors, 10 trajectories, 4 levels, winter Wednesday, common seed per trajectory | 130 runs | influential parameters per measure, read as mu* x 2/3 over seed SD (> 2 counts) |
 | Calibration | Latin hypercube over the influential parameters (<= 6), 80 points, February and July, Wednesday and Sunday; Gaussian-process emulator per target; history matching (implausibility < 3; variance = seed variance + emulator variance + a model discrepancy of 10% of the observed value) | 320 runs, + 1 wave | the non-implausible region and the calibrated point |
-| Validation | calibrated and default, 4 months x Wed+Sun x 5 seeds at 20% | 80 runs | M1-M4 on April and October (held out); the twins' A/B gap at the calibrated weights |
+| Validation | calibrated and default, 4 months x Wed+Sun x 5 seeds at 20% | 80 runs | the four measures on April and October (held out); the twins' A/B gap at the calibrated weights |
 
-**Calibration targets, fixed now:** M1 rho, day and night, total; M2 rho; M3 women's change;
-M4 centre ratio (as log ratio simulated over observed); each for February and July.
+**Calibration targets, fixed now:** cell rho, day and night, total; diurnal rho; women's change;
+centre ratio (as log ratio simulated over observed); each for February and July.
 
 ## What is reported
 
-M1-M4 by season for default and calibrated parameters, held-out months marked;
+The four measures by season for default and calibrated parameters, held-out months marked;
 Morris mu*-sigma plots per measure with the noise line; the non-implausible region as
 pairwise projections; the women-men gap at the calibrated weights with seed intervals. Once fitted
 to Vodafone, Vodafone February and July are no longer a check; the paper says so and rests the
@@ -126,8 +127,8 @@ fewer agents a cell's simulated share is noisier and the rank correlation is att
 therefore compared only between runs at one share, and Validation reports it at 20% beside the 50% runs.
 
 **24 Nov 2026, Sensitivity scored (17 Nov); Calibration wave 1 launched.** Effects as mu* x 2/3 over Variability's seed SD at
-20% (five seeds); a factor counts when it exceeds 2 on a calibration target (M1 rho day and night,
-M3 women's change, M4 centre ratio):
+20% (five seeds); a factor counts when it exceeds 2 on a calibration target (cell rho day and night,
+women's change, centre ratio):
 
 | factor | centre ratio, day | rho total, day | rho total, night | women's change |
 |---|---|---|---|---|
@@ -175,7 +176,7 @@ runs are not affected.
    the white noise is written beside it in `emulator_checks.csv`, so the two can be compared.
 2. *Discrepancy of the centre ratio.* It was 10% of the logarithm of the observed ratio, 17-19% of
    the ratio. It is now 0.10 on the log, 10% of the observed ratio.
-3. *Targets.* M3 and M4 are matched. M1 and M2 were listed among the targets, but a rank correlation
+3. *Targets.* The women's change and the centre ratio are matched. The cell rho and the diurnal rho were listed among the targets, but a rank correlation
    has no observed value to match, and its ceiling depends on the share simulated (Variability). They rank
    the points that are not ruled out, as the code already did; they rule none out.
 
@@ -219,24 +220,24 @@ relaunched with the new design.
   help, and the region is reported as it is. With none left, the point of lowest implausibility is
   reported and the model is said not to match the observations. The 25% is a choice of ours.
 - *Outcome of Validation.* The calibrated model holds outside the data it was fitted to if, for every
-  measure on the held-out seasons (M1 by day and night, M2, the error of M3, the absolute log error
-  of M4 by day and night) and on Cuebiq (rho by day and by night), its mean over five seeds is not
+  measure on the held-out seasons (cell rho by day and night, diurnal rho, the error of the women's change, the absolute log error
+  of the centre ratio by day and night) and on Cuebiq (rho by day and by night), its mean over five seeds is not
   worse than the default's by more than the default's seed standard deviation, and if the
-  implausibility of M3 and M4 at the calibrated runs' mean, with Calibration's seed and discrepancy variances
+  implausibility of the women's change and the centre ratio at the calibrated runs' mean, with Calibration's seed and discrepancy variances
   and no emulator variance, stays under 3. Each comparison is reported, not the verdict alone.
   `night_validation_rule.py` computes it.
 
 **26 Nov 2026, Calibration wave 1 scored; no second wave.** All 320 runs and the 20 seed runs ended by 01:45
 UTC; scored and calibrated at 09:32 (`results/calibration/`). Not ruled out: 13,692 of 200,000
 points, **6.8%** of the space. Leave-one-out, share of errors within two standard deviations, for
-the six matched emulators: summer M3 0.925, M4 day 0.95, M4 night 0.95; winter M3 **0.8875** (71 of
-80), M4 day 0.925, M4 night 0.9125. The winter M3 emulator misses the 90% by one point, so the rule
+the six matched emulators: summer women's change 0.925, centre ratio by day 0.95, by night 0.95; winter women's change **0.8875** (71 of
+80), centre ratio by day 0.925, by night 0.9125. The emulator of the winter women's change misses the 90% by one point, so the rule
 above is not met and no second wave is run; the region is reported as it is. Its LOO z-scores have
 an SD of 1.13, so that emulator is slightly overconfident and the region it constrains is, if
 anything, slightly too small. Per output, the share not ruled out is 42% (summer) and 50% (winter)
-for M3, 88-100% for M4; M3 is what constrains. Region (5-95%): `distanceWeight` 0.00082-0.00229,
+for the women's change, 88-100% for the centre ratio; the women's change is what constrains. Region (5-95%): `distanceWeight` 0.00082-0.00229,
 `walkShareHalfDistance` 1,038-2,125 m, `emptyStreetWeight` 0.25-3.85, `emptyStreetRatio` 0.04-0.47.
-Calibrated point, the best M1/M2 fit among the points not ruled out (fit 0.753): `distanceWeight`
+Calibrated point, the best fit on the two rhos among the points not ruled out (fit 0.753): `distanceWeight`
 0.000968, `walkShareHalfDistance` 2,142 m, `emptyStreetWeight` 0.510, `emptyStreetRatio` 0.362;
 its largest implausibility is 2.97, at the edge of the region. Validation's calibrated arm (40 runs) and
 the twins (30 runs) started at 10:32 UTC on `~/checkouts/perf-b3w` (`stages/validation/run_calibrated.sh`),
@@ -248,16 +249,16 @@ ended by 13:07 UTC (`results/validation/`: `report.txt`, `rule.csv`, `summary.cs
 
 | season | check | default | calibrated | worse by | limit |
 |---|---|---|---|---|---|
-| winter | C rho, day | 0.9419 | 0.9407 | 0.0012 | 0.0010 |
-| spring | C rho, day | 0.9377 | 0.9365 | 0.0012 | 0.0009 |
-| spring | M4 abs. log error, night | 0.052 | 0.103 | 0.051 | 0.021 |
-| autumn | M4 abs. log error, night | 0.089 | 0.204 | 0.115 | 0.028 |
-| autumn | M3 abs. error | 0.0150 | 0.0192 | 0.0041 | 0.0009 |
-| autumn | M3 implausibility | | 3.90 | | 3.0 |
+| winter | Cuebiq rho, day | 0.9419 | 0.9407 | 0.0012 | 0.0010 |
+| spring | Cuebiq rho, day | 0.9377 | 0.9365 | 0.0012 | 0.0009 |
+| spring | centre ratio, abs. log error, night | 0.052 | 0.103 | 0.051 | 0.021 |
+| autumn | centre ratio, abs. log error, night | 0.089 | 0.204 | 0.115 | 0.028 |
+| autumn | women's change, abs. error | 0.0150 | 0.0192 | 0.0041 | 0.0009 |
+| autumn | women's change, implausibility | | 3.90 | | 3.0 |
 
 The other 18 hold. What the calibrated point does, read off `results/validation/table.tex`:
 
-- *Better everywhere.* M2 diurnal rho (winter 0.86 to 0.91, summer 0.58 to 0.66, spring 0.80 to
+- *Better everywhere.* The diurnal rho (winter 0.86 to 0.91, summer 0.58 to 0.66, spring 0.80 to
   0.82, autumn 0.80 to 0.85) and the daytime centre ratio (default 6.7-7.1, calibrated 6.4-6.9,
   observed 5.2-5.7), which stays above the observed in every season, as Calibration found (never below 5.9).
 - *Worse everywhere.* The night centre ratio: default 4.6-4.8, calibrated 4.1-4.6, observed 4.8-5.4.
@@ -269,12 +270,12 @@ The other 18 hold. What the calibrated point does, read off `results/validation/
   -2.7, -3.3, -2.6). The default already amplifies the seasons, too strong in winter and autumn and
   too weak in spring and summer, and a shift common to all seasons cannot correct that: it helps
   spring and summer and harms autumn, where the implausibility crosses 3.
-- *M1 and Cuebiq unchanged.* M1 rho moves by +0.001 to +0.004, Cuebiq by -0.001 by day and +0.004
+- *Cell rho and Cuebiq unchanged.* The cell rho moves by +0.001 to +0.004, Cuebiq by -0.001 by day and +0.004
   to +0.008 by night. The two Cuebiq failures are a difference of 0.001 against a seed SD of 0.001.
 
 Two checks are degenerate: the default's five autumn seeds give the same diurnal rho (0.800), and
 the calibrated's five spring seeds do too (0.817), because a rank correlation over nine bands takes
-few values. The autumn M2 limit is therefore 0, and any worsening would have failed; the calibrated
+few values. The autumn limit on the diurnal rho is therefore 0, and any worsening would have failed; the calibrated
 is better there, so it holds.
 
 *Twins* (`night_twins.py`, `~/checkouts/perf-b3w`, Torino_sidewalks, 21 December and 21 June, 4,000 pairs,
@@ -417,7 +418,7 @@ Centre ratio, observed as raw / high / mid / low, and simulated by the default m
 | spring | 5.65 / 5.53 / 5.92 / 8.14 | 7.08 | 5.07 / 4.84 / 5.04 / 6.73 | 4.82 |
 | autumn | 5.73 / 5.67 / 6.16 / 8.21 | 7.01 | 5.20 / 5.07 / 5.34 / 7.07 | 4.76 |
 
-M1, default model, range over the four seasons, beside walking in proportion to street length:
+Cell rho, default model, range over the four seasons, beside walking in proportion to street length:
 
 | target | rho day | street length, day | rho night | street length, night |
 |---|---|---|---|---|
@@ -430,7 +431,7 @@ M1, default model, range over the four seasons, beside walking in proportion to 
   estimate, is smaller against the central one (0.7-1.4 above the observed) and reverses against the
   low one, where the model concentrates too little. By night the model is close to the raw, high and
   central values and far below the low one.
-- *M1 falls under every estimate*, and so does the street-length yardstick; the model stays above it
+- *The cell rho falls under every estimate*, and so does the street-length yardstick; the model stays above it
   by 0.09-0.16 by day and 0.04-0.11 by night. The runs cannot separate how much of the fall is the
   model resembling all-mode presence and how much the noise the subtraction adds.
 - *The rule is not met under any target*: 18, 18 and 14 of 24 checks (high, mid, low), 18 on the
@@ -442,12 +443,12 @@ The raw presence stays the target of the series.
 point; they are exploratory and are reported as such.
 
 *History matching on the night targets alone.* Calibration's emulators, refitted as
-`night_calibrate.py` fits them, matched on M3 and M4 at night only, the day ratio left out
+`night_calibrate.py` fits them, matched on the women's change and the centre ratio at night only, the day ratio left out
 (`night_calibrate_night.py`, `results/calibration/night_only/`). With all four factors free, or with
 `distanceWeight` and `walkShareHalfDistance` at their defaults, 8.2% of the space is not ruled out;
 at the defaults the empty-street ranges are weight 0.20-3.87 and ratio 0.03-0.48. No point brings
-summer M3 near the observed (emulated -1.1 to -1.2 points at every point, observed -2.7) while
-winter M3 is close. A night-only calibration would not have helped: the conflict is M3's seasonal
+the summer women's change near the observed (emulated -1.1 to -1.2 points at every point, observed -2.7) while
+the winter one is close. A night-only calibration would not have helped: the conflict is its seasonal
 amplitude, through the empty-street term.
 
 *OpenStreetMap's public GPS traces.* `PedSimCity-observed/torino_osm_tracks/`: every trackpoint in
@@ -467,8 +468,8 @@ per full week from the daily tables, a suppressed count (`*`, 1-14) taken as 7.5
 factor's effect per step (mu* x 2/3) was read against the seed SD (Variability, 20%) and the observed
 week-to-week SD (`night_identifiability.py`, `results/validation/identifiability/`; the runs are those
 in `raw/`).
-- The empty-street weight and ratio move M3 by 7-8 seed SDs and M4 at night by up to 4.7;
-  `distanceWeight` and `walkShareHalfDistance` move M4. Darkness reaches 2.0 seed SDs on `lux_total`
+- The empty-street weight and ratio move the women's change by 7-8 seed SDs and the centre ratio at night by up to 4.7;
+  `distanceWeight` and `walkShareHalfDistance` move the centre ratio. Darkness reaches 2.0 seed SDs on `lux_total`
   and nothing else; enclosure 1.7 there; parks and water, reassurance lux and every ratio stay at or
   under 1.4 on every measure; no factor moves `lux_women` beyond noise.
 - What the data show in these measures is where people are, not which streets they take. Dim cells
@@ -476,10 +477,10 @@ in `raw/`).
   brightest third (week SD 0.3-1.1), which the model does not reproduce (about 0). On `lux_total` the
   seasons run the other way from the model (observed winter 0.099, summer 0.038; default 0.029 and
   0.103), and raising the darkness weight lowers it, so winter would want less weight and summer
-  more: the same seasonal conflict as M3.
-- Week-to-week SD of the observed measures: M3 0.3-0.5 points, M4 0.35-0.6 (about 10% of the value).
-  The SD of a month's mean is about half that, inside the 10% discrepancy for M4 and close to it for
-  M3. In winter the centre ratio rises from 4.5 to 5.8 between mid-January and early February, so the
+  more: the same seasonal conflict as in the women's change.
+- Week-to-week SD of the observed measures: women's change 0.3-0.5 points, centre ratio 0.35-0.6 (about 10% of the value).
+  The SD of a month's mean is about half that, inside the 10% discrepancy for the centre ratio and close to it for
+  the women's change. In winter the centre ratio rises from 4.5 to 5.8 between mid-January and early February, so the
   weeks of a window are not exchangeable.
 
 The night route parameters are therefore not identified by Vodafone at the cell scale; only the
@@ -514,22 +515,22 @@ applied to all four windows; only its shape enters, since the coefficient is fit
 - *Women's change after dark*: removing the vehicles deepens the observed fall, to -3.1 to -3.9
   points with half the vehicle occupants women, -3.6 to -4.5 with 35% (raw -2.6 to -3.3). No source
   sets that share. The seasonal spread stays as wide (about 0.9 points), so traffic does not explain
-  the seasonal M3 misfit.
+  the seasonal misfit of the women's change.
 - The fit's R2 is 0.30-0.32 per season, against 0.26-0.32 per season and band for the road-class fit.
 - *The Validation runs rescored* (`night_pedestrian_target.py --target`, which now also replaces the
   presence of women and men when the estimate gives them; gdsl1 `~/runs/Night/2026-11-25_paper-validation/results/pedestrian_target/out_5t`,
   copied to `analysis/validation/Torino/results/validation/pedestrian_target_5t/`). The control
   reproduces the raw scores exactly. The rule is met on no target: raw 18 of 24 checks, `ped_5t`
   with 35% women in vehicles 18, with 50% 19, `ped_mid` 18. The checks that fail are the same
-  on every target except M3: the Cuebiq day correlation in winter and spring (the calibrated point
+  on every target except the women's change: the Cuebiq day correlation in winter and spring (the calibrated point
   worse by 0.0012 against a limit of 0.0010), the night centre ratio in spring and autumn (the
-  calibrated point worse), and the M3 error in autumn. The M3 implausibility moves with the share
+  calibrated point worse), and the error of the women's change in autumn. Its implausibility moves with the share
   of women assumed: raw, autumn fails (3.9); at 35% spring fails (3.2) and autumn passes (1.7); at 50%
   both pass (2.5, 2.7). The cause is the model's seasonal pattern, a fall of 1.2-2.1 points in summer and spring
   against 3.8-4.1 in winter and autumn (default arm; calibrated 1.4-2.5 and 4.3-4.5), which no
   target shows: the observed falls are 2.6-3.3 points raw and 3.6-4.5 at 35%. On the scoring
   geometry the observed day centre ratio rises 1-4% (5.2-5.9 raw, 5.3-5.9 `ped_5t`), against the
-  model's 6.7-7.1 (default) and 6.4-6.9 (calibrated). M1 falls from 0.76-0.77 to 0.64-0.66 on
+  model's 6.7-7.1 (default) and 6.4-6.9 (calibrated). The cell rho falls from 0.76-0.77 to 0.64-0.66 on
   `ped_5t` (0.61-0.64 on `ped_mid`), equally in both arms. **The target does not change the
   verdict.**
 

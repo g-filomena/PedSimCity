@@ -7,7 +7,7 @@ estimate replaces the observed total, ``passing_<band>``, of the scoring geometr
 night_score.py are unchanged. ``passing`` is the unchanged geometry and must reproduce the given scores.
 
 A target is ``name=column``, or ``name=column:women:men`` when the estimates also give the presence of
-women and men; those replace ``passF_<band>`` and ``passM_<band>``, so the women's change and M1 by sex
+women and men; those replace ``passF_<band>`` and ``passM_<band>``, so the women's change and the cell rho by sex
 are scored on them. Without them, those measures remain those of the raw presence. The arterial-traffic
 estimate (torino_vodafone/pedestrians_5t.py) gives both, at two assumed shares of women in vehicles:
 

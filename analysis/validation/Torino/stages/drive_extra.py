@@ -1,4 +1,4 @@
-"""Third driver: runs the tails of the B3 and B4-default lists that their own drivers reach last.
+"""Third driver: runs the tails of the Calibration and Validation-default lists that their own drivers reach last.
 
 Skips a run whose volumes exist or whose tag a JVM is already running, so it never starts a run twice.
 """

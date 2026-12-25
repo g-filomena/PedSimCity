@@ -1,4 +1,4 @@
-"""History matching of the night model against Vodafone, on a Latin hypercube of runs (stage B3).
+"""History matching of the night model against Vodafone, on a Latin hypercube of runs (the Calibration stage).
 
     python night_calibrate.py scores_B3.csv --factors darknessWeight,emptyStreetWeight,... --out calib/
 
@@ -72,7 +72,7 @@ def main(argv=None) -> None:
     parser.add_argument("scores", type=Path)
     parser.add_argument("--factors", required=True)
     parser.add_argument("--seed-sd", type=Path, default=None,
-                        help="B1 scores at the chosen share, for the seed variance of each output")
+                        help="Variability scores at the chosen share, for the seed variance of each output")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)

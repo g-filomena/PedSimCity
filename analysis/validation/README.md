@@ -26,7 +26,9 @@ data never enter this repository; only aggregate scores against them do. The scr
 observed data from `observed.py`.
 
 `stages/` holds the stage's files as they ran, renamed by stage; a driver or a log may still name the
-file it had on `gdsl1`. A stage that has not been scored has a folder in `stages/` and none in
+file it had on `gdsl1`, with the stage's old code: Torino `B1` Variability, `B2` Sensitivity, `B3` Calibration, `B4`
+Validation; Melbourne `A1` Variability, `A2` Comparison (`A2L` with VISTA lengths, `A2b` of barriers), `A3` Sensitivity,
+`A4` Calibration, `A5` Validation. Everywhere else stages and measures have names, not codes. A stage that has not been scored has a folder in `stages/` and none in
 `results/`.
 
 ## Stages

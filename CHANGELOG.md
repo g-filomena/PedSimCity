@@ -39,6 +39,8 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   street is along it when it is the first one from the water on its side, within 100 m
   (`--along-water-limit`), or the first road behind a path. It was any street within 200 m of the river's
   axis with no other street between. Only a rebuilt city changes.
+- Stages and measures of the validation have names instead of codes (`M1`-`M4`, `A1`-`A5`, `B1`-`B4`), also in the
+  labels of the night module's `rule.csv`, `summary.csv` and `table.tex`; no value changed.
 - `analysis/validation/Torino/` keeps the scripts of the validation series at its root; the later readings are
   in `checks/`, the figures in `plots/` and the first comparison in `september/`. The scripts read the
   observed data where `analysis/validation/observed.py` says, outside this repository.
@@ -166,7 +168,7 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   from the other twin only while the other's was set and not home, so at zero weights 41% of legs
   were matched on `Torino_sidewalks` (about a third on `Torino`). Now every leg matches at zero
   weights, and 88-99% with the weights on. Twin results before this date compare partly different
-  days; B4's twins and the 16 arms of 9-10 Nov were re-run (Turin protocol, 27 Nov).
+  days; Validation's twins and the 16 arms of 9-10 Nov were re-run (Turin protocol, 27 Nov).
 
 ## 2026-11-25
 
@@ -186,7 +188,7 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
 - `WorkplaceChoice.draw` reads each attraction map once into arrays instead of walking the map, and
   divides by the distance when the decay is 1. The draw is unchanged: WorkplaceChoiceTest compares
   it with the definition, and the same calibration run is byte-identical again. It took 14 min,
-  against 35-54 for B3's runs without it at the same hours on the same server.
+  against 35-54 for Calibration's runs without it at the same hours on the same server.
 - `night_calibrate.py`: the emulator's variance excludes its white noise, so the seed variance
   enters the implausibility once, as the variance between replicates within a season; the
   discrepancy of the centre ratio is 10% of the ratio rather than of its logarithm;
@@ -199,7 +201,7 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
 
 ### Added
 - `cityimage_sweep.py design morris` takes `--parameters`, `--scenarios` and `--prefix`, so a
-  Morris screen can cover a subset of the factors on a subset of the scenarios (Melbourne A3-LL);
+  Morris screen can cover a subset of the factors on a subset of the scenarios (Melbourne's sensitivity of the local landmarks);
   the factors left out stay at their defaults. Without them it builds the same design as before,
   checked against `design_A3.csv`. `morris` reports only the factors the design varies.
 

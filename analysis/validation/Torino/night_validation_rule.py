@@ -7,7 +7,8 @@
 and seed). Writes, per season and arm, the mean and the seed standard deviation of each measure
 (`summary.csv`, and `table.tex` for the paper), and the comparisons of the validation rule in src/main/java/pedsim/night/CALIBRATION_VALIDATION.md
 (`rule.csv`): on the held-out seasons, the calibrated mean is not worse than the
-default's by more than the default's seed standard deviation, and the implausibility of M3 and M4 is
+default's by more than the default's seed standard deviation, and the implausibility of the women's
+change and of the centre ratios is
 under the cutoff at the calibrated mean.
 """
 
@@ -22,22 +23,23 @@ import pandas as pd
 SEASONS = ["winter", "summer", "spring", "autumn"]
 HELD_OUT = ["spring", "autumn"]
 CUTOFF, DISCREPANCY = 3.0, 0.10
-MATCHED = {"M3 women's change": ("women_change_sim", "women_change_obs", "identity"),
-           "M4 centre, day": ("centre_ratio_day_sim", "centre_ratio_day_obs", "log"),
-           "M4 centre, night": ("centre_ratio_night_sim", "centre_ratio_night_obs", "log")}
+MATCHED = {"Women's change": ("women_change_sim", "women_change_obs", "identity"),
+           "Centre ratio, day": ("centre_ratio_day_sim", "centre_ratio_day_obs", "log"),
+           "Centre ratio, night": ("centre_ratio_night_sim", "centre_ratio_night_obs", "log")}
 # measure -> (column, whether more is better)
-MEASURES = {"M1 rho, day": ("rho_total_day", True), "M1 rho, night": ("rho_total_night", True),
-            "M2 rho, diurnal": ("rho_diurnal", True),
-            "M3 |error|": ("m3_error", False), "M4 |log error|, day": ("m4_day_error", False),
-            "M4 |log error|, night": ("m4_night_error", False)}
+MEASURES = {"Cell rho, day": ("rho_total_day", True), "Cell rho, night": ("rho_total_night", True),
+            "Diurnal rho": ("rho_diurnal", True),
+            "Women's change, |error|": ("women_change_abs_error", False),
+            "Centre ratio, |log error|, day": ("centre_day_abs_error", False),
+            "Centre ratio, |log error|, night": ("centre_night_abs_error", False)}
 REPORTED = list(MEASURES) + list(MATCHED)
 
 
 def with_errors(scores: pd.DataFrame) -> pd.DataFrame:
     return scores.assign(
-        m3_error=(scores.women_change_sim - scores.women_change_obs).abs(),
-        m4_day_error=np.log(scores.centre_ratio_day_sim / scores.centre_ratio_day_obs).abs(),
-        m4_night_error=np.log(scores.centre_ratio_night_sim / scores.centre_ratio_night_obs).abs())
+        women_change_abs_error=(scores.women_change_sim - scores.women_change_obs).abs(),
+        centre_day_abs_error=np.log(scores.centre_ratio_day_sim / scores.centre_ratio_day_obs).abs(),
+        centre_night_abs_error=np.log(scores.centre_ratio_night_sim / scores.centre_ratio_night_obs).abs())
 
 
 def column(name: str) -> str:
@@ -89,7 +91,7 @@ def rule(scores: pd.DataFrame, summary: pd.DataFrame, seeds: pd.DataFrame) -> pd
 
 def latex(summary: pd.DataFrame) -> str:
     table = summary.set_index(["measure", "season", "arm"])
-    digits = {"M4 centre, day": 1, "M4 centre, night": 1}
+    digits = {"Centre ratio, day": 1, "Centre ratio, night": 1}
     lines = []
     for name in REPORTED:
         for arm in ("default", "calibrated"):
