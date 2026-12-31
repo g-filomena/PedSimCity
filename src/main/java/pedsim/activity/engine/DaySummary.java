@@ -90,7 +90,7 @@ public final class DaySummary {
       Long.toString(state.trace().destinationWidenings()),
       Long.toString(state.trace().destinationFallbacks()),
       Long.toString(state.trace().fullNetworkEscalations()),
-      Long.toString(sim.graph.Islands.incompleteMerges())
+      Long.toString(pedsim.core.cognition.network.NetworkBuilder.leftInPieces())
     };
 
     write(appName, job, row);

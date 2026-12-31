@@ -15,7 +15,6 @@ import pedsim.core.engine.PedSimCity;
 import sim.graph.EdgeGraph;
 import sim.graph.Graph;
 import sim.graph.GraphUtils;
-import sim.graph.Islands;
 import sim.graph.NodeGraph;
 import sim.routing.Astar;
 import sim.routing.Route;
@@ -41,22 +40,13 @@ public class NetworkBuilder {
 
   public synchronized void buildKnownNetwork() {
 
-    // LinkedHashSet, for reproducibility rather than taste. Islands.findDisconnectedIslands and
-    // mergeConnectedIslands walk this set to decide which islands to join and through which edges,
-    // so its order changes the agent's known network and every route planned on it. Insertion order
-    // is edge-id order, which is the same everywhere; a HashSet would order by EdgeGraph's hashCode
-    // instead - deterministic since GeoMason-light 2.2.1 gave it one, but arbitrary, and dependent
-    // on that version rather than on anything stated here.
+    // LinkedHashSet: the streets are enumerated in the order of their IDs, the same everywhere.
     setNecessaryEdges(
         new LinkedHashSet<>(
             GraphUtils.getEdgesFromEdgeIDs(
                 cognitiveMap.getAgentKnownEdges(), PedSimCity.edgesMap)));
 
-    Graph graph = SharedCognitiveMap.getCommunityPrimalNetwork();
-    Islands islands = new Islands(graph);
-    if (islands.findDisconnectedIslands(getNecessaryEdges()).size() > 1) {
-      setNecessaryEdges(islands.mergeConnectedIslands(getNecessaryEdges()));
-    }
+    setNecessaryEdges(PartsJoin.join(getNecessaryEdges()));
     addVisibleSideStreets();
     setNecessaryNodes(GraphUtils.nodesFromEdges(getNecessaryEdges()));
   }
@@ -76,6 +66,11 @@ public class NetworkBuilder {
     streetsWalked.add(known.size());
     streetsWithSideStreets.add(withSideStreets.size());
     setNecessaryEdges(withSideStreets);
+  }
+
+  /** How many known networks were left in separate parts, the city having no way between them. */
+  public static long leftInPieces() {
+    return PartsJoin.leftInPieces();
   }
 
   /**
@@ -109,13 +104,9 @@ public class NetworkBuilder {
       newEdges.addAll(edgesBetween);
     }
 
-    Graph graph = SharedCognitiveMap.getCommunityPrimalNetwork();
-    Islands islands = new Islands(graph);
     getNecessaryEdges().addAll(newEdges);
     getNecessaryEdges().addAll(newNode.getEdges());
-    if (islands.findDisconnectedIslands(getNecessaryEdges()).size() > 1) {
-      setNecessaryEdges(islands.mergeConnectedIslands(getNecessaryEdges()));
-    }
+    setNecessaryEdges(PartsJoin.join(getNecessaryEdges()));
     getNecessaryNodes().addAll(GraphUtils.nodesFromEdges(getNecessaryEdges()));
   }
 

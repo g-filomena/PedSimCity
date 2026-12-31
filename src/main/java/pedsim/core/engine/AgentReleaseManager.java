@@ -257,7 +257,7 @@ public class AgentReleaseManager implements AutoCloseable {
             state.trace().landmarkFallbacks(),
             state.trace().fullNetworkEscalations(),
             state.trace().fullNetworkEscalationsAngular(),
-            sim.graph.Islands.incompleteMerges()));
+            pedsim.core.cognition.network.NetworkBuilder.leftInPieces()));
     logger.info("Day " + dayNumber + ": " + state.trace().mechanismSummary());
     String sideStreets = pedsim.core.cognition.network.NetworkBuilder.sideStreetSummary();
     if (!sideStreets.isEmpty()) {

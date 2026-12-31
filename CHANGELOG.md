@@ -7,6 +7,20 @@ follows [Keep a Changelog](https://keepachangelog.com).
 modules, the city data and what a seed gives have all changed: results of 1.x are not reproduced by
 it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021` and `jenv-2022`.
 
+## 2026-12-31
+
+### Changed
+- **The separate parts of what an agent knows are joined by the shortest ways between them**
+  (`PartsJoin`): one search from all the parts at once, a minimum spanning tree. GeoMason-light's
+  `Islands` joined two parts at a time, not always by the shortest way, and the result depended on the
+  order of the streets. Agents with a map of their own can take other routes than before with the same
+  seed; night agents, who have none, take the same.
+
+### Performance
+- Two days of activity in Torino with 253 residents, city loading included: 63 s instead of 317-337 s.
+  On a network from walkscape, whose sidewalks leave the main streets in 684 parts instead of 54, they
+  take 59 s; before, the first morning was not over after 28 minutes.
+
 ## 2026-12-24
 
 ### Added
