@@ -38,11 +38,11 @@ and Verstegen (2021). *Testing urban subdivisions.* The inclusion of regions and
 agent's cognitive map is assessed separately and in combination, against more traditional agent
 conceptions. For details, see Filomena et al. (2020).
 
-*Against pedestrian counts.* The module is also used to ask which route choice models - shortest
+*Against pedestrian counts.* The module can also be used to ask which route choice models - shortest
 path, least angular change, and the element-based models, alone and combined - reproduce how
 pedestrian flow is distributed across Melbourne's footpaths, and whether any of them does so better
-than the shortest path. The protocol (stages, measures, the rules fixed before scoring) is
-`src/main/java/pedsim/cityimage/CALIBRATION_VALIDATION.md`.
+than the shortest path. This validation is in
+progress and is not included in this version.
 
 ## Patterns
 

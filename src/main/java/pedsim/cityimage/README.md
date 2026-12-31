@@ -60,6 +60,4 @@ bundled city ships.**
 
 ## Calibration and validation
 
-The protocol against Melbourne's pedestrian counters - stages, measures, rules fixed before scoring
-and every change after - is `CALIBRATION_VALIDATION.md` in this folder; its scripts are in
-`analysis/validation/Melbourne/`.
+The calibration and validation of the module are in progress and are not included in this version.

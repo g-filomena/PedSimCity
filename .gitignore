@@ -96,30 +96,11 @@ desktop.ini
 /analysis/__pycache__/
 /analysis/**/cache/
 /validation/
-# Validation and season runs keep their scripts, shell launchers and Markdown, and nothing they
-# download or produce.
-/analysis/validation/**
-!/analysis/validation/**/
-!/analysis/validation/**/*.py
-!/analysis/validation/**/*.md
-!/analysis/validation/**/*.sh
-# ...except the record of each validation series: what each stage ran (stages/) and what it found
-# (results/), small and aggregate. The observed data and the raw runs never come here.
-!/analysis/validation/*/stages/**
-!/analysis/validation/*/results/**
-/analysis/validation/Torino/september/RERUN_BRIEF.md
-/analysis/validation/Torino/september/night_torino_*.md
-# Season runs keep their scripts; the tables they write are results, not documentation.
-/analysis/season_runs/**
-!/analysis/season_runs/**/
-!/analysis/season_runs/**/*.py
-
-# Observed data live in PedSimCity-observed, never here. These are written by scripts of this
-# folder, so the rules come after the ones that let results/ in: a row per piece of an OSM trace,
-# weekly values of Vodafone Analytics, a row per track of Larroya et al.
-/analysis/validation/Torino/results/validation/osm_routes/segments.csv
-/analysis/validation/Torino/results/validation/identifiability/observed_weeks.csv
-/analysis/validation/Barcelona/results/larroya/
+# Calibration and validation of the modules (night, cityimage, learning): to be done again, kept locally.
+/analysis/validation/
+/src/main/java/pedsim/*/CALIBRATION_VALIDATION.md
+# Season runs of the night module, kept locally.
+/analysis/season_runs/
 
 /analysis/cityImage/figures/
 /pipeline/cache/
@@ -156,7 +137,7 @@ id_ed25519*
 .env.*
 !.env.example
 
-# Local server-launch config (copy of server.properties.example with your host/key/paths)
+# Local server-launch config (copy of scripts/server.properties.example with your host/key/paths)
 server.properties
 
 
@@ -165,6 +146,11 @@ server.properties
 # -------------------------------------------------------------------
 
 /inputData/
+# The buildings of London are OS MasterMap data (Educational User Licence): they cannot be published,
+# nor can the layers derived from them.
+/src/main/resources/London/London_buildings.gpkg
+/src/main/resources/London/London_obstructions.gpkg
+/src/main/resources/London/London_sight_lines2D.gpkg
 # Liverpool lighting inputs are kept locally and are not published.
 /src/main/resources/Liverpool/Liverpool_edges_illuminated_continuous.gpkg
 /src/main/resources/Liverpool/Liverpool_directional_lighting_lookup.csv

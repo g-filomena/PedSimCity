@@ -22,8 +22,7 @@ The module addresses the following questions:
   change the routes walked after dark, and the trips walked at all?
 - Do they change them differently for women and for men, and where in the city?
 
-The protocol of its calibration and validation against observed presence is
-`src/main/java/pedsim/night/CALIBRATION_VALIDATION.md`.
+The calibration and validation of the module are in progress and are not included in this version.
 
 ## Patterns
 

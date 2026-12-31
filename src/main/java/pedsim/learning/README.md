@@ -154,6 +154,4 @@ Every field of `LearningPars` is settable as `--<field>=<value>`.
 
 ## Calibration and validation
 
-The protocol for Barcelona - stages, outcomes, candidate targets and every change after scoring -
-is `CALIBRATION_VALIDATION.md` in this folder; its scripts are in `analysis/validation/Barcelona/`. Sources for the
-targets are in `references/learning/README.md`.
+The calibration and validation of the module are in progress and are not included in this version.

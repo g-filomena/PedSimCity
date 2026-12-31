@@ -12,6 +12,8 @@ adds to or changes in the model it builds on.
 | [`cityimage.md`](cityimage.md) | landmarks, regions and barriers in route choice; the route choice studies | core | [`pdf/cityimage.pdf`](pdf/cityimage.pdf) |
 | [`empirical.md`](empirical.md) | agents whose route choice is drawn from survey clusters | core, cityImage | [`pdf/empirical.pdf`](pdf/empirical.pdf) |
 
+The learning module is not described yet.
+
 The Markdown files are the source; `python build.py` rebuilds the PDFs (pandoc, and a headless Edge
 or Chrome to print them). An ODD describes the code as it is: a change to what a module does
 changes its ODD in the same commit.
