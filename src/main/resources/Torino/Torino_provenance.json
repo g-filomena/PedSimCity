@@ -1,17 +1,1611 @@
 {
   "city": "Torino",
-  "lighting": {
-    "written": "2026-10-05T20:37:15+01:00",
+  "preparation": {
+    "written": "2026-12-31T14:48:36+00:00",
     "command": [
-      "build_lighting.py",
+      "pipeline/00_city_preparation.py",
+      "--city",
+      "Torino",
+      "--stages",
+      "buildings,network,districts,elevation,barriers,pois",
+      "--workers",
+      "8",
+      "--overpass-url",
+      "http://127.0.0.1:12346/api"
+    ],
+    "settings": {
+      "city": "Torino",
+      "place": "Torino, Italy",
+      "epsg": 3003,
+      "download_method": "OSMplace",
+      "overpass_url": "http://127.0.0.1:12346/api",
+      "districts_place": null,
+      "district_min_size": 20,
+      "local_radius": 800.0,
+      "analysis_radius": null,
+      "network_clip_buffer": 300.0,
+      "sidewalk_policy": "sidewalks",
+      "junction_tolerance": 15.0,
+      "along_water_limit": 100.0,
+      "min_building_area": 0.0,
+      "workers": 8,
+      "max_sightline_distance": 2000.0,
+      "stages": "buildings,network,districts,elevation,barriers,pois",
+      "force": false,
+      "city_name": "Torino",
+      "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+      "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+      "crs": "EPSG:3003",
+      "query": "Torino, Italy",
+      "query_method": "OSMplace",
+      "query_label": "'Torino, Italy'",
+      "run_stages": [
+        "buildings",
+        "network",
+        "districts",
+        "elevation",
+        "barriers",
+        "pois"
+      ]
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "stages": {
+      "buildings": {
+        "computed": "2026-12-31T14:30:53+00:00",
+        "checkpoints": [
+          "obstructions",
+          "buildings_analysed"
+        ],
+        "environment": {
+          "python": "3.11.15",
+          "host": "gdsl1",
+          "packages": {
+            "osmnx": "2.1.1",
+            "geopandas": "1.1.4",
+            "shapely": "2.1.2",
+            "pyogrio": "0.12.1",
+            "networkx": "3.6.1",
+            "numpy": "2.4.6",
+            "pandas": "3.0.3",
+            "rasterio": "1.4.4",
+            "cityImage": "3.3.0",
+            "walkscape": "0.7.0"
+          },
+          "pedsimcity": {
+            "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+            "local_changes": [
+              "inputData/Torino/Torino_censusData_raw.gpkg",
+              "inputData/Torino/Torino_census_metaData.xlsx",
+              "inputData/Torino/Torino_gtfs.zip",
+              "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+              "inputData/Torino/Torino_puntiLuce.gpkg",
+              "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+              "pipeline/00_city_preparation.py",
+              "pipeline/README.md",
+              "pipeline/activity/01_census_istat.py",
+              "pipeline/activity/01_census_ons.py",
+              "pipeline/activity/accommodation.py",
+              "pipeline/activity/accommodation_torino.py",
+              "pipeline/activity/employment_bres.py",
+              "pipeline/activity/employment_istat.py",
+              "pipeline/activity/inbound_commuters_istat.py",
+              "pipeline/activity/ons_zones.py",
+              "pipeline/activity/parking.py",
+              "pipeline/activity/parking_5t_torino.py",
+              "pipeline/activity/rail_reach.py",
+              "pipeline/activity/sights.py",
+              "pipeline/cityimage/barriers.py",
+              "pipeline/cityimage/districts.py",
+              "pipeline/cityimage/vista_walk_lengths.py",
+              "pipeline/core/junctions.py",
+              "pipeline/core/os_mastermap_buildings.py",
+              "pipeline/core/remap_track_nodes.py",
+              "pipeline/core/street_corridors.py",
+              "pipeline/dependencies.py",
+              "pipeline/night/02_street_lights_generic.py",
+              "pipeline/night/02_street_lights_torino.py",
+              "pipeline/night/03_street_lights.py",
+              "pipeline/night/04_directional_lighting.py",
+              "pipeline/night/build_lighting.py",
+              "pipeline/night/lighting.py",
+              "pipeline/night/street_isovists.py",
+              "pipeline/paths.py",
+              "pipeline/provenance.py",
+              "pipeline/remote_prep.ps1",
+              "pipeline/run_prep_remote.sh",
+              "src/main/resources/Torino/Torino_POIs.gpkg",
+              "src/main/resources/Torino/Torino_accommodation.csv",
+              "src/main/resources/Torino/Torino_barriers.gpkg",
+              "src/main/resources/Torino/Torino_buildings.gpkg",
+              "src/main/resources/Torino/Torino_censusData.gpkg",
+              "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+              "src/main/resources/Torino/Torino_edges.gpkg",
+              "src/main/resources/Torino/Torino_edgesDual.gpkg",
+              "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+              "src/main/resources/Torino/Torino_employment.gpkg",
+              "src/main/resources/Torino/Torino_nodes.gpkg",
+              "src/main/resources/Torino/Torino_nodesDual.gpkg",
+              "src/main/resources/Torino/Torino_obstructions.gpkg",
+              "src/main/resources/Torino/Torino_parking.csv",
+              "src/main/resources/Torino/Torino_provenance.json",
+              "src/main/resources/Torino/Torino_rail_reach.csv",
+              "src/main/resources/Torino/Torino_rail_stations.csv",
+              "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+              "src/main/resources/Torino/Torino_sights.csv",
+              "src/main/resources/Torino/Torino_street_isovists.csv",
+              "src/main/resources/Torino/Torino_streets.csv",
+              "src/main/resources/Torino/Torino_transit_stops.csv",
+              "src/main/resources/Torino/Torino_transit_stops.gpkg"
+            ]
+          },
+          "cityImage": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+            "git": null
+          },
+          "walkscape": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+            "git": null
+          }
+        },
+        "settings": {
+          "city": "Torino",
+          "place": "Torino, Italy",
+          "epsg": 3003,
+          "download_method": "OSMplace",
+          "overpass_url": "http://127.0.0.1:12346/api",
+          "districts_place": null,
+          "district_min_size": 20,
+          "local_radius": 800.0,
+          "analysis_radius": null,
+          "network_clip_buffer": 300.0,
+          "sidewalk_policy": "sidewalks",
+          "junction_tolerance": 15.0,
+          "along_water_limit": 100.0,
+          "min_building_area": 0.0,
+          "workers": 8,
+          "max_sightline_distance": 2000.0,
+          "stages": "all",
+          "force": false,
+          "city_name": "Torino",
+          "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+          "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+          "crs": "EPSG:3003",
+          "query": "Torino, Italy",
+          "query_method": "OSMplace",
+          "query_label": "'Torino, Italy'",
+          "run_stages": [
+            "buildings",
+            "network",
+            "districts",
+            "elevation",
+            "barriers",
+            "pois",
+            "sightlines",
+            "landmarks"
+          ]
+        },
+        "reused": true
+      },
+      "network": {
+        "computed": "2026-12-31T14:36:10+00:00",
+        "checkpoints": [
+          "nodes_network",
+          "edges_network",
+          "nodesDual",
+          "edgesDual"
+        ],
+        "environment": {
+          "python": "3.11.15",
+          "host": "gdsl1",
+          "packages": {
+            "osmnx": "2.1.1",
+            "geopandas": "1.1.4",
+            "shapely": "2.1.2",
+            "pyogrio": "0.12.1",
+            "networkx": "3.6.1",
+            "numpy": "2.4.6",
+            "pandas": "3.0.3",
+            "rasterio": "1.4.4",
+            "cityImage": "3.3.0",
+            "walkscape": "0.7.0"
+          },
+          "pedsimcity": {
+            "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+            "local_changes": [
+              "inputData/Torino/Torino_censusData_raw.gpkg",
+              "inputData/Torino/Torino_census_metaData.xlsx",
+              "inputData/Torino/Torino_gtfs.zip",
+              "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+              "inputData/Torino/Torino_puntiLuce.gpkg",
+              "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+              "pipeline/00_city_preparation.py",
+              "pipeline/README.md",
+              "pipeline/activity/01_census_istat.py",
+              "pipeline/activity/01_census_ons.py",
+              "pipeline/activity/accommodation.py",
+              "pipeline/activity/accommodation_torino.py",
+              "pipeline/activity/employment_bres.py",
+              "pipeline/activity/employment_istat.py",
+              "pipeline/activity/inbound_commuters_istat.py",
+              "pipeline/activity/ons_zones.py",
+              "pipeline/activity/parking.py",
+              "pipeline/activity/parking_5t_torino.py",
+              "pipeline/activity/rail_reach.py",
+              "pipeline/activity/sights.py",
+              "pipeline/cityimage/barriers.py",
+              "pipeline/cityimage/districts.py",
+              "pipeline/cityimage/vista_walk_lengths.py",
+              "pipeline/core/junctions.py",
+              "pipeline/core/os_mastermap_buildings.py",
+              "pipeline/core/remap_track_nodes.py",
+              "pipeline/core/street_corridors.py",
+              "pipeline/dependencies.py",
+              "pipeline/night/02_street_lights_generic.py",
+              "pipeline/night/02_street_lights_torino.py",
+              "pipeline/night/03_street_lights.py",
+              "pipeline/night/04_directional_lighting.py",
+              "pipeline/night/build_lighting.py",
+              "pipeline/night/lighting.py",
+              "pipeline/night/street_isovists.py",
+              "pipeline/paths.py",
+              "pipeline/provenance.py",
+              "pipeline/remote_prep.ps1",
+              "pipeline/run_prep_remote.sh",
+              "src/main/resources/Torino/Torino_POIs.gpkg",
+              "src/main/resources/Torino/Torino_accommodation.csv",
+              "src/main/resources/Torino/Torino_barriers.gpkg",
+              "src/main/resources/Torino/Torino_buildings.gpkg",
+              "src/main/resources/Torino/Torino_censusData.gpkg",
+              "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+              "src/main/resources/Torino/Torino_edges.gpkg",
+              "src/main/resources/Torino/Torino_edgesDual.gpkg",
+              "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+              "src/main/resources/Torino/Torino_employment.gpkg",
+              "src/main/resources/Torino/Torino_nodes.gpkg",
+              "src/main/resources/Torino/Torino_nodesDual.gpkg",
+              "src/main/resources/Torino/Torino_obstructions.gpkg",
+              "src/main/resources/Torino/Torino_parking.csv",
+              "src/main/resources/Torino/Torino_provenance.json",
+              "src/main/resources/Torino/Torino_rail_reach.csv",
+              "src/main/resources/Torino/Torino_rail_stations.csv",
+              "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+              "src/main/resources/Torino/Torino_sights.csv",
+              "src/main/resources/Torino/Torino_street_isovists.csv",
+              "src/main/resources/Torino/Torino_streets.csv",
+              "src/main/resources/Torino/Torino_transit_stops.csv",
+              "src/main/resources/Torino/Torino_transit_stops.gpkg"
+            ]
+          },
+          "cityImage": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+            "git": null
+          },
+          "walkscape": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+            "git": null
+          }
+        },
+        "settings": {
+          "city": "Torino",
+          "place": "Torino, Italy",
+          "epsg": 3003,
+          "download_method": "OSMplace",
+          "overpass_url": "http://127.0.0.1:12346/api",
+          "districts_place": null,
+          "district_min_size": 20,
+          "local_radius": 800.0,
+          "analysis_radius": null,
+          "network_clip_buffer": 300.0,
+          "sidewalk_policy": "sidewalks",
+          "junction_tolerance": 15.0,
+          "along_water_limit": 100.0,
+          "min_building_area": 0.0,
+          "workers": 8,
+          "max_sightline_distance": 2000.0,
+          "stages": "all",
+          "force": false,
+          "city_name": "Torino",
+          "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+          "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+          "crs": "EPSG:3003",
+          "query": "Torino, Italy",
+          "query_method": "OSMplace",
+          "query_label": "'Torino, Italy'",
+          "run_stages": [
+            "buildings",
+            "network",
+            "districts",
+            "elevation",
+            "barriers",
+            "pois",
+            "sightlines",
+            "landmarks"
+          ]
+        },
+        "reused": true
+      },
+      "districts": {
+        "computed": "2026-12-31T14:36:38+00:00",
+        "checkpoints": [
+          "nodes_districts"
+        ],
+        "environment": {
+          "python": "3.11.15",
+          "host": "gdsl1",
+          "packages": {
+            "osmnx": "2.1.1",
+            "geopandas": "1.1.4",
+            "shapely": "2.1.2",
+            "pyogrio": "0.12.1",
+            "networkx": "3.6.1",
+            "numpy": "2.4.6",
+            "pandas": "3.0.3",
+            "rasterio": "1.4.4",
+            "cityImage": "3.3.0",
+            "walkscape": "0.7.0"
+          },
+          "pedsimcity": {
+            "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+            "local_changes": [
+              "inputData/Torino/Torino_censusData_raw.gpkg",
+              "inputData/Torino/Torino_census_metaData.xlsx",
+              "inputData/Torino/Torino_gtfs.zip",
+              "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+              "inputData/Torino/Torino_puntiLuce.gpkg",
+              "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+              "pipeline/00_city_preparation.py",
+              "pipeline/README.md",
+              "pipeline/activity/01_census_istat.py",
+              "pipeline/activity/01_census_ons.py",
+              "pipeline/activity/accommodation.py",
+              "pipeline/activity/accommodation_torino.py",
+              "pipeline/activity/employment_bres.py",
+              "pipeline/activity/employment_istat.py",
+              "pipeline/activity/inbound_commuters_istat.py",
+              "pipeline/activity/ons_zones.py",
+              "pipeline/activity/parking.py",
+              "pipeline/activity/parking_5t_torino.py",
+              "pipeline/activity/rail_reach.py",
+              "pipeline/activity/sights.py",
+              "pipeline/cityimage/barriers.py",
+              "pipeline/cityimage/districts.py",
+              "pipeline/cityimage/vista_walk_lengths.py",
+              "pipeline/core/junctions.py",
+              "pipeline/core/os_mastermap_buildings.py",
+              "pipeline/core/remap_track_nodes.py",
+              "pipeline/core/street_corridors.py",
+              "pipeline/dependencies.py",
+              "pipeline/night/02_street_lights_generic.py",
+              "pipeline/night/02_street_lights_torino.py",
+              "pipeline/night/03_street_lights.py",
+              "pipeline/night/04_directional_lighting.py",
+              "pipeline/night/build_lighting.py",
+              "pipeline/night/lighting.py",
+              "pipeline/night/street_isovists.py",
+              "pipeline/paths.py",
+              "pipeline/provenance.py",
+              "pipeline/remote_prep.ps1",
+              "pipeline/run_prep_remote.sh",
+              "src/main/resources/Torino/Torino_POIs.gpkg",
+              "src/main/resources/Torino/Torino_accommodation.csv",
+              "src/main/resources/Torino/Torino_barriers.gpkg",
+              "src/main/resources/Torino/Torino_buildings.gpkg",
+              "src/main/resources/Torino/Torino_censusData.gpkg",
+              "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+              "src/main/resources/Torino/Torino_edges.gpkg",
+              "src/main/resources/Torino/Torino_edgesDual.gpkg",
+              "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+              "src/main/resources/Torino/Torino_employment.gpkg",
+              "src/main/resources/Torino/Torino_nodes.gpkg",
+              "src/main/resources/Torino/Torino_nodesDual.gpkg",
+              "src/main/resources/Torino/Torino_obstructions.gpkg",
+              "src/main/resources/Torino/Torino_parking.csv",
+              "src/main/resources/Torino/Torino_provenance.json",
+              "src/main/resources/Torino/Torino_rail_reach.csv",
+              "src/main/resources/Torino/Torino_rail_stations.csv",
+              "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+              "src/main/resources/Torino/Torino_sights.csv",
+              "src/main/resources/Torino/Torino_street_isovists.csv",
+              "src/main/resources/Torino/Torino_streets.csv",
+              "src/main/resources/Torino/Torino_transit_stops.csv",
+              "src/main/resources/Torino/Torino_transit_stops.gpkg"
+            ]
+          },
+          "cityImage": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+            "git": null
+          },
+          "walkscape": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+            "git": null
+          }
+        },
+        "settings": {
+          "city": "Torino",
+          "place": "Torino, Italy",
+          "epsg": 3003,
+          "download_method": "OSMplace",
+          "overpass_url": "http://127.0.0.1:12346/api",
+          "districts_place": null,
+          "district_min_size": 20,
+          "local_radius": 800.0,
+          "analysis_radius": null,
+          "network_clip_buffer": 300.0,
+          "sidewalk_policy": "sidewalks",
+          "junction_tolerance": 15.0,
+          "along_water_limit": 100.0,
+          "min_building_area": 0.0,
+          "workers": 8,
+          "max_sightline_distance": 2000.0,
+          "stages": "all",
+          "force": false,
+          "city_name": "Torino",
+          "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+          "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+          "crs": "EPSG:3003",
+          "query": "Torino, Italy",
+          "query_method": "OSMplace",
+          "query_label": "'Torino, Italy'",
+          "run_stages": [
+            "buildings",
+            "network",
+            "districts",
+            "elevation",
+            "barriers",
+            "pois",
+            "sightlines",
+            "landmarks"
+          ]
+        },
+        "reused": true
+      },
+      "barriers": {
+        "computed": "2026-12-31T14:36:54+00:00",
+        "checkpoints": [
+          "barriers",
+          "edges_barriers"
+        ],
+        "environment": {
+          "python": "3.11.15",
+          "host": "gdsl1",
+          "packages": {
+            "osmnx": "2.1.1",
+            "geopandas": "1.1.4",
+            "shapely": "2.1.2",
+            "pyogrio": "0.12.1",
+            "networkx": "3.6.1",
+            "numpy": "2.4.6",
+            "pandas": "3.0.3",
+            "rasterio": "1.4.4",
+            "cityImage": "3.3.0",
+            "walkscape": "0.7.0"
+          },
+          "pedsimcity": {
+            "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+            "local_changes": [
+              "inputData/Torino/Torino_censusData_raw.gpkg",
+              "inputData/Torino/Torino_census_metaData.xlsx",
+              "inputData/Torino/Torino_gtfs.zip",
+              "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+              "inputData/Torino/Torino_puntiLuce.gpkg",
+              "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+              "pipeline/00_city_preparation.py",
+              "pipeline/README.md",
+              "pipeline/activity/01_census_istat.py",
+              "pipeline/activity/01_census_ons.py",
+              "pipeline/activity/accommodation.py",
+              "pipeline/activity/accommodation_torino.py",
+              "pipeline/activity/employment_bres.py",
+              "pipeline/activity/employment_istat.py",
+              "pipeline/activity/inbound_commuters_istat.py",
+              "pipeline/activity/ons_zones.py",
+              "pipeline/activity/parking.py",
+              "pipeline/activity/parking_5t_torino.py",
+              "pipeline/activity/rail_reach.py",
+              "pipeline/activity/sights.py",
+              "pipeline/cityimage/barriers.py",
+              "pipeline/cityimage/districts.py",
+              "pipeline/cityimage/vista_walk_lengths.py",
+              "pipeline/core/junctions.py",
+              "pipeline/core/os_mastermap_buildings.py",
+              "pipeline/core/remap_track_nodes.py",
+              "pipeline/core/street_corridors.py",
+              "pipeline/dependencies.py",
+              "pipeline/night/02_street_lights_generic.py",
+              "pipeline/night/02_street_lights_torino.py",
+              "pipeline/night/03_street_lights.py",
+              "pipeline/night/04_directional_lighting.py",
+              "pipeline/night/build_lighting.py",
+              "pipeline/night/lighting.py",
+              "pipeline/night/street_isovists.py",
+              "pipeline/paths.py",
+              "pipeline/provenance.py",
+              "pipeline/remote_prep.ps1",
+              "pipeline/run_prep_remote.sh",
+              "src/main/resources/Torino/Torino_POIs.gpkg",
+              "src/main/resources/Torino/Torino_accommodation.csv",
+              "src/main/resources/Torino/Torino_barriers.gpkg",
+              "src/main/resources/Torino/Torino_buildings.gpkg",
+              "src/main/resources/Torino/Torino_censusData.gpkg",
+              "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+              "src/main/resources/Torino/Torino_edges.gpkg",
+              "src/main/resources/Torino/Torino_edgesDual.gpkg",
+              "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+              "src/main/resources/Torino/Torino_employment.gpkg",
+              "src/main/resources/Torino/Torino_nodes.gpkg",
+              "src/main/resources/Torino/Torino_nodesDual.gpkg",
+              "src/main/resources/Torino/Torino_obstructions.gpkg",
+              "src/main/resources/Torino/Torino_parking.csv",
+              "src/main/resources/Torino/Torino_provenance.json",
+              "src/main/resources/Torino/Torino_rail_reach.csv",
+              "src/main/resources/Torino/Torino_rail_stations.csv",
+              "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+              "src/main/resources/Torino/Torino_sights.csv",
+              "src/main/resources/Torino/Torino_street_isovists.csv",
+              "src/main/resources/Torino/Torino_streets.csv",
+              "src/main/resources/Torino/Torino_transit_stops.csv",
+              "src/main/resources/Torino/Torino_transit_stops.gpkg"
+            ]
+          },
+          "cityImage": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+            "git": null
+          },
+          "walkscape": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+            "git": null
+          }
+        },
+        "settings": {
+          "city": "Torino",
+          "place": "Torino, Italy",
+          "epsg": 3003,
+          "download_method": "OSMplace",
+          "overpass_url": "http://127.0.0.1:12346/api",
+          "districts_place": null,
+          "district_min_size": 20,
+          "local_radius": 800.0,
+          "analysis_radius": null,
+          "network_clip_buffer": 300.0,
+          "sidewalk_policy": "sidewalks",
+          "junction_tolerance": 15.0,
+          "along_water_limit": 100.0,
+          "min_building_area": 0.0,
+          "workers": 8,
+          "max_sightline_distance": 2000.0,
+          "stages": "all",
+          "force": false,
+          "city_name": "Torino",
+          "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+          "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+          "crs": "EPSG:3003",
+          "query": "Torino, Italy",
+          "query_method": "OSMplace",
+          "query_label": "'Torino, Italy'",
+          "run_stages": [
+            "buildings",
+            "network",
+            "districts",
+            "elevation",
+            "barriers",
+            "pois",
+            "sightlines",
+            "landmarks"
+          ]
+        },
+        "reused": true
+      },
+      "pois": {
+        "computed": "2026-12-31T14:37:03+00:00",
+        "checkpoints": [
+          "pois"
+        ],
+        "environment": {
+          "python": "3.11.15",
+          "host": "gdsl1",
+          "packages": {
+            "osmnx": "2.1.1",
+            "geopandas": "1.1.4",
+            "shapely": "2.1.2",
+            "pyogrio": "0.12.1",
+            "networkx": "3.6.1",
+            "numpy": "2.4.6",
+            "pandas": "3.0.3",
+            "rasterio": "1.4.4",
+            "cityImage": "3.3.0",
+            "walkscape": "0.7.0"
+          },
+          "pedsimcity": {
+            "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+            "local_changes": [
+              "inputData/Torino/Torino_censusData_raw.gpkg",
+              "inputData/Torino/Torino_census_metaData.xlsx",
+              "inputData/Torino/Torino_gtfs.zip",
+              "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+              "inputData/Torino/Torino_puntiLuce.gpkg",
+              "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+              "pipeline/00_city_preparation.py",
+              "pipeline/README.md",
+              "pipeline/activity/01_census_istat.py",
+              "pipeline/activity/01_census_ons.py",
+              "pipeline/activity/accommodation.py",
+              "pipeline/activity/accommodation_torino.py",
+              "pipeline/activity/employment_bres.py",
+              "pipeline/activity/employment_istat.py",
+              "pipeline/activity/inbound_commuters_istat.py",
+              "pipeline/activity/ons_zones.py",
+              "pipeline/activity/parking.py",
+              "pipeline/activity/parking_5t_torino.py",
+              "pipeline/activity/rail_reach.py",
+              "pipeline/activity/sights.py",
+              "pipeline/cityimage/barriers.py",
+              "pipeline/cityimage/districts.py",
+              "pipeline/cityimage/vista_walk_lengths.py",
+              "pipeline/core/junctions.py",
+              "pipeline/core/os_mastermap_buildings.py",
+              "pipeline/core/remap_track_nodes.py",
+              "pipeline/core/street_corridors.py",
+              "pipeline/dependencies.py",
+              "pipeline/night/02_street_lights_generic.py",
+              "pipeline/night/02_street_lights_torino.py",
+              "pipeline/night/03_street_lights.py",
+              "pipeline/night/04_directional_lighting.py",
+              "pipeline/night/build_lighting.py",
+              "pipeline/night/lighting.py",
+              "pipeline/night/street_isovists.py",
+              "pipeline/paths.py",
+              "pipeline/provenance.py",
+              "pipeline/remote_prep.ps1",
+              "pipeline/run_prep_remote.sh",
+              "src/main/resources/Torino/Torino_POIs.gpkg",
+              "src/main/resources/Torino/Torino_accommodation.csv",
+              "src/main/resources/Torino/Torino_barriers.gpkg",
+              "src/main/resources/Torino/Torino_buildings.gpkg",
+              "src/main/resources/Torino/Torino_censusData.gpkg",
+              "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+              "src/main/resources/Torino/Torino_edges.gpkg",
+              "src/main/resources/Torino/Torino_edgesDual.gpkg",
+              "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+              "src/main/resources/Torino/Torino_employment.gpkg",
+              "src/main/resources/Torino/Torino_nodes.gpkg",
+              "src/main/resources/Torino/Torino_nodesDual.gpkg",
+              "src/main/resources/Torino/Torino_obstructions.gpkg",
+              "src/main/resources/Torino/Torino_parking.csv",
+              "src/main/resources/Torino/Torino_provenance.json",
+              "src/main/resources/Torino/Torino_rail_reach.csv",
+              "src/main/resources/Torino/Torino_rail_stations.csv",
+              "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+              "src/main/resources/Torino/Torino_sights.csv",
+              "src/main/resources/Torino/Torino_street_isovists.csv",
+              "src/main/resources/Torino/Torino_streets.csv",
+              "src/main/resources/Torino/Torino_transit_stops.csv",
+              "src/main/resources/Torino/Torino_transit_stops.gpkg"
+            ]
+          },
+          "cityImage": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+            "git": null
+          },
+          "walkscape": {
+            "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+            "git": null
+          }
+        },
+        "settings": {
+          "city": "Torino",
+          "place": "Torino, Italy",
+          "epsg": 3003,
+          "download_method": "OSMplace",
+          "overpass_url": "http://127.0.0.1:12346/api",
+          "districts_place": null,
+          "district_min_size": 20,
+          "local_radius": 800.0,
+          "analysis_radius": null,
+          "network_clip_buffer": 300.0,
+          "sidewalk_policy": "sidewalks",
+          "junction_tolerance": 15.0,
+          "along_water_limit": 100.0,
+          "min_building_area": 0.0,
+          "workers": 8,
+          "max_sightline_distance": 2000.0,
+          "stages": "all",
+          "force": false,
+          "city_name": "Torino",
+          "raw_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/inputData/Torino",
+          "resources_dir": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/code/src/main/resources/Torino",
+          "crs": "EPSG:3003",
+          "query": "Torino, Italy",
+          "query_method": "OSMplace",
+          "query_label": "'Torino, Italy'",
+          "run_stages": [
+            "buildings",
+            "network",
+            "districts",
+            "elevation",
+            "barriers",
+            "pois",
+            "sightlines",
+            "landmarks"
+          ]
+        },
+        "reused": true
+      }
+    },
+    "inputs": [
+      {
+        "file": "Torino_obstructions.gpkg",
+        "bytes": 20627456,
+        "sha256": "1770880321a085087df0acb7ab978153cde68f51c694f738a22c94fa75b4548e",
+        "modified": "2026-12-31T14:30:44+00:00",
+        "features": {
+          "Torino_obstructions": 25833
+        }
+      },
+      {
+        "file": "prep_config.json",
+        "bytes": 233,
+        "sha256": "071a8a9fb1dc63430b0d9b0b4c27943003066d145b0fd55bb87f886db8dd67d3",
+        "modified": "2026-12-31T14:48:12+00:00"
+      }
+    ],
+    "outputs": [
+      {
+        "file": "Torino_nodes.gpkg",
+        "bytes": 3170304,
+        "sha256": "5065565968d6980cd2b97affae7d48ff9fa1ec4021af3ef08c426af694ecb3cf",
+        "modified": "2026-12-31T14:48:14+00:00",
+        "features": {
+          "Torino_nodes": 24131
+        }
+      },
+      {
+        "file": "Torino_edges.gpkg",
+        "bytes": 10784768,
+        "sha256": "cb417b73df8e610c5aeb96cade1f7b4d5a623763aae9a7d68c235bdf6790105f",
+        "modified": "2026-12-31T14:48:15+00:00",
+        "features": {
+          "Torino_edges": 36258
+        }
+      },
+      {
+        "file": "Torino_nodesDual.gpkg",
+        "bytes": 7639040,
+        "sha256": "ac629e3a5139b6adb01cdeba58aa3ff0b7fc453264dbb61a131a61fd6f87a34d",
+        "modified": "2026-12-31T14:48:17+00:00",
+        "features": {
+          "Torino_nodesDual": 36258
+        }
+      },
+      {
+        "file": "Torino_edgesDual.gpkg",
+        "bytes": 14716928,
+        "sha256": "e74d485916ca677e8595a4435741423d9fb4955bce7d6f26c3cfad752757df24",
+        "modified": "2026-12-31T14:48:17+00:00",
+        "features": {
+          "Torino_edgesDual": 78869
+        }
+      },
+      {
+        "file": "Torino_barriers.gpkg",
+        "bytes": 679936,
+        "sha256": "73049edfdcf4ec4b2e7f421ee9af537a829e3c0c6f6f30635750ffe004b7f5f0",
+        "modified": "2026-12-31T14:48:17+00:00",
+        "features": {
+          "Torino_barriers": 1592
+        }
+      },
+      {
+        "file": "Torino_buildings.gpkg",
+        "bytes": 20627456,
+        "sha256": "84ae497f23c620b165a0b72b11395dc8d4d13b8d3306f248b69cb23fafba497a",
+        "modified": "2026-12-31T14:48:26+00:00",
+        "features": {
+          "Torino_buildings": 25833
+        }
+      },
+      {
+        "file": "Torino_obstructions.gpkg",
+        "bytes": 20627456,
+        "sha256": "36ee4fe03630db3e4f2e30296a3ebfaa1a1b728eb0e682f87e713af29a358ca8",
+        "modified": "2026-12-31T14:48:36+00:00",
+        "features": {
+          "Torino_obstructions": 25833
+        }
+      },
+      {
+        "file": "Torino_POIs.gpkg",
+        "bytes": 2838528,
+        "sha256": "0f1b956620245342eab8da757e1edd955f4ce55312e5bddc995595b844acb099",
+        "modified": "2026-12-31T14:48:36+00:00",
+        "features": {
+          "Torino_POIs": 22816
+        }
+      }
+    ]
+  },
+  "updated": "2026-12-31T14:56:26+00:00",
+  "streets": {
+    "written": "2026-12-31T14:48:42+00:00",
+    "method": "walkscape.streets.street_corridors",
+    "settings": {
+      "city": "Torino",
+      "max_width": 40.0,
+      "max_gap": 250.0,
+      "max_offset": 25.0,
+      "max_angle": 20.0,
+      "overpass_url": "http://127.0.0.1:12346/api"
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "inputs": [
+      {
+        "file": "Torino_edges.gpkg",
+        "bytes": 10784768,
+        "sha256": "cb417b73df8e610c5aeb96cade1f7b4d5a623763aae9a7d68c235bdf6790105f",
+        "modified": "2026-12-31T14:48:15+00:00",
+        "features": {
+          "Torino_edges": 36258
+        }
+      },
+      {
+        "file": "Torino_osm_roads.gpkg",
+        "bytes": 4206592,
+        "sha256": "0a3a3e01150765e9d2699c207ea5c256e8743692213e91fd5fc1bee8ce0d90ca",
+        "modified": "2026-12-31T14:39:48+00:00",
+        "features": {
+          "Torino_osm_roads": 16483
+        }
+      }
+    ],
+    "output": {
+      "file": "Torino_streets.csv",
+      "bytes": 1144404,
+      "sha256": "20d17963f560738643b74aa4508347a13d4beb23cedc7ef20ee5d3687695f47f",
+      "modified": "2026-12-31T14:48:42+00:00"
+    },
+    "streets": 2819,
+    "km_by_role": {
+      "carriageway": 1167.3,
+      "crossing": 71.3,
+      "path": 386.6,
+      "pedestrian_street": 86.0,
+      "side_road": 92.1,
+      "sidewalk": 406.4
+    }
+  },
+  "parking": {
+    "written": "2026-12-31T14:48:49+00:00",
+    "sources": [
+      "5T get_pk (CC-BY), via parking_5t_torino.py",
+      "Comune di Torino geoportale, ztl_geo.zip"
+    ],
+    "settings": {
+      "city": "Torino",
+      "parking": "inputData/Torino/parking/parking.csv",
+      "capacity_column": "capacity",
+      "name_column": "name",
+      "zone": "zip://inputData/Torino/parking/ztl_geo.zip",
+      "source": [
+        "5T get_pk (CC-BY), via parking_5t_torino.py",
+        "Comune di Torino geoportale, ztl_geo.zip"
+      ],
+      "max_snap_metres": 250.0,
+      "overpass_url": "https://maps.mail.ru/osm/tools/overpass/api"
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "inputs": [
+      {
+        "file": "parking.csv",
+        "bytes": 1448,
+        "sha256": "de075a10dc0a5c7f6ef96ba99e5921068cf6fab2d0d41d4f38061f344ae0a677",
+        "modified": "2026-10-20T17:47:45+01:00"
+      }
+    ],
+    "outputs": [
+      {
+        "file": "Torino_parking.csv",
+        "bytes": 1881,
+        "sha256": "307abe3d614e463594ffaba4b9a1790d5aa48f754de903b82afcd0c6032208ab",
+        "modified": "2026-12-31T14:48:49+00:00"
+      },
+      {
+        "file": "Torino_restricted_zone_nodes.csv",
+        "bytes": 10809,
+        "sha256": "914f955bc7a7315008bab33e5bf8187e772f572659aa5735657559513c54181d",
+        "modified": "2026-12-31T14:48:49+00:00"
+      }
+    ]
+  },
+  "accommodation": {
+    "written": "2026-12-31T14:48:51+00:00",
+    "sources": [
+      "Regione Piemonte register of accommodation 2020, via Comune di Torino open data (CC-BY)"
+    ],
+    "settings": {
+      "city": "Torino",
+      "accommodation": "inputData/Torino/accommodation/accommodation.csv",
+      "beds_column": "beds",
+      "default_beds": 20.0,
+      "source": [
+        "Regione Piemonte register of accommodation 2020, via Comune di Torino open data (CC-BY)"
+      ],
+      "max_snap_metres": 250.0,
+      "overpass_url": "https://maps.mail.ru/osm/tools/overpass/api"
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "inputs": [
+      {
+        "file": "accommodation.csv",
+        "bytes": 23569,
+        "sha256": "dc035a5352da2f222f6d2fc5ebf73b2e22ce3989515aee0927047fb953731ea0",
+        "modified": "2026-10-21T11:35:36+01:00"
+      }
+    ],
+    "outputs": [
+      {
+        "file": "Torino_accommodation.csv",
+        "bytes": 26116,
+        "sha256": "ee331a3cc64a1b75e6e761a84080d6f6b0b662448fe1edfe68dbfb30ead7aeab",
+        "modified": "2026-12-31T14:48:51+00:00"
+      }
+    ]
+  },
+  "sights": {
+    "written": "2026-12-31T14:48:53+00:00",
+    "sources": [
+      "Osservatorio Culturale del Piemonte, Relazione annuale 2023-2024 (as reported by Calcio e Finanza, 24 Oct 2024)",
+      "OpenStreetMap POIs (Torino_POIs.gpkg)"
+    ],
+    "settings": {
+      "city": "Torino",
+      "visitors": "inputData/Torino/sights/visitors.csv",
+      "tourism_values": "attraction,museum,gallery,viewpoint,zoo,theme_park",
+      "default_visitors": 10000.0,
+      "merge_metres": 150.0,
+      "source": [
+        "Osservatorio Culturale del Piemonte, Relazione annuale 2023-2024 (as reported by Calcio e Finanza, 24 Oct 2024)",
+        "OpenStreetMap POIs (Torino_POIs.gpkg)"
+      ],
+      "max_snap_metres": 250.0
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "inputs": [
+      {
+        "file": "Torino_POIs.gpkg",
+        "bytes": 2838528,
+        "sha256": "0f1b956620245342eab8da757e1edd955f4ce55312e5bddc995595b844acb099",
+        "modified": "2026-12-31T14:48:36+00:00",
+        "features": {
+          "Torino_POIs": 22816
+        }
+      },
+      {
+        "file": "visitors.csv",
+        "bytes": 895,
+        "sha256": "9f02a77d1d90446a56f7cd44d873f178728627e112e1ae92fd552046a502d9fd",
+        "modified": "2026-10-21T11:32:34+01:00"
+      }
+    ],
+    "outputs": [
+      {
+        "file": "Torino_sights.csv",
+        "bytes": 6956,
+        "sha256": "22cefacf889484ccff607c24a1b0b47296e177e4fd0680123b4609392038c36d",
+        "modified": "2026-12-31T14:48:53+00:00"
+      }
+    ]
+  },
+  "rail_reach": {
+    "written": "2026-12-31T14:48:54+00:00",
+    "sources": [
+      "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip",
+      "SFM Torino GTFS 2014-2016 (5T/GTT; Mobility Database tfs-664), sfm_2016.zip"
+    ],
+    "settings": {
+      "city": "Torino",
+      "gtfs": null,
+      "source": [
+        "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip",
+        "SFM Torino GTFS 2014-2016 (5T/GTT; Mobility Database tfs-664), sfm_2016.zip"
+      ],
+      "origins": null,
+      "origin_id": "origin_id",
+      "origin_x": "origin_x",
+      "origin_y": "origin_y",
+      "home_radius": 5000.0,
+      "max_home_metres": 15000.0,
+      "merge_metres": 300.0,
+      "max_snap_metres": 250.0
+    },
+    "environment": {
+      "python": "3.11.15",
+      "host": "gdsl1",
+      "packages": {
+        "osmnx": "2.1.1",
+        "geopandas": "1.1.4",
+        "shapely": "2.1.2",
+        "pyogrio": "0.12.1",
+        "networkx": "3.6.1",
+        "numpy": "2.4.6",
+        "pandas": "3.0.3",
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
+      },
+      "pedsimcity": {
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
+        "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
+          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
+          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
+          "pipeline/00_city_preparation.py",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
+          "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
+          "src/main/resources/Torino/Torino_barriers.gpkg",
+          "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
+          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
+          "src/main/resources/Torino/Torino_edges.gpkg",
+          "src/main/resources/Torino/Torino_edgesDual.gpkg",
+          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
+          "src/main/resources/Torino/Torino_nodes.gpkg",
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
+        ]
+      },
+      "cityImage": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
+      }
+    },
+    "inputs": [
+      {
+        "file": "GTFS_RAIL_IT_PIE.zip",
+        "bytes": 98013,
+        "sha256": "61e6955f24bd313fba0cbe2043afa11419d875098725b107315bdde1f080a009",
+        "modified": "2026-10-20T17:04:01+01:00"
+      },
+      {
+        "file": "sfm_2016.zip",
+        "bytes": 202471,
+        "sha256": "b0696a9a3cf886563c6b3991098a4c9687e97d34cfbfbd2ebff87a71d2a3b59b",
+        "modified": "2026-10-20T17:04:58+01:00"
+      },
+      {
+        "file": "Torino_inbound_commuters.csv",
+        "bytes": 1615384,
+        "sha256": "b5cdf558b113dbb36b81e51f0acc3c4b0d92a4a63c347b6f11e8a819163d974d",
+        "modified": "2026-12-31T14:30:04+00:00"
+      }
+    ],
+    "outputs": [
+      {
+        "file": "Torino_rail_stations.csv",
+        "bytes": 439,
+        "sha256": "853f249ce2b098707f2193551874b04d9a5b8381bfabed47be43697630742fa3",
+        "modified": "2026-12-31T14:48:53+00:00"
+      },
+      {
+        "file": "Torino_rail_reach.csv",
+        "bytes": 53538,
+        "sha256": "bdf73e93bc427ccc3fde53d0b0a3156392d01ee03447ea15b4fd1f4d2ccd2878",
+        "modified": "2026-12-31T14:48:54+00:00"
+      }
+    ],
+    "stations": 8,
+    "origins_served": 516
+  },
+  "lighting": {
+    "written": "2026-12-31T14:56:25+00:00",
+    "command": [
+      "pipeline/night/build_lighting.py",
       "--city",
       "Torino",
       "--force"
     ],
     "steps": {
-      "02": "ran 02_street_lights_torino.py 2026-10-05T20:28:39+01:00",
-      "03": "ran 03_street_lights.py 2026-10-05T20:36:11+01:00",
-      "04": "ran 04_directional_lighting.py 2026-10-05T20:37:15+01:00"
+      "02": "ran 02_street_lights_torino.py 2026-12-31T14:48:39+00:00",
+      "03": "ran 03_street_lights.py 2026-12-31T14:55:28+00:00",
+      "04": "ran 04_directional_lighting.py 2026-12-31T14:56:25+00:00"
     },
     "constants": {
       "lighting.py:FALLOFF_LAW": "\"isotropic\"",
@@ -21,6 +1615,10 @@
       "02_street_lights_torino.py:DEFAULT_POWER_W": "100.0",
       "02_street_lights_torino.py:DEFAULT_HEIGHT_M": "9.0",
       "02_street_lights_torino.py:DEFAULT_EFFICACY_LM_W": "70.0",
+      "02_street_lights_generic.py:ASSUMED_POWER_W": "100.0",
+      "02_street_lights_generic.py:ASSUMED_HEIGHT_M": "9.0",
+      "02_street_lights_generic.py:ASSUMED_EFFICACY_LM_W": "70.0",
+      "02_street_lights_generic.py:ASSUMED_DLOR": "0.80",
       "03_street_lights.py:SAMPLE_SPACING_M": "2.0",
       "03_street_lights.py:ARCADE_DEPTH_M": "5.0",
       "04_directional_lighting.py:VISIBILITY_HORIZON_M": "15.0"
@@ -29,7 +1627,6 @@
       "python": "3.11.15",
       "host": "gdsl1",
       "packages": {
-        "cityImage": "2.2.0",
         "osmnx": "2.1.1",
         "geopandas": "1.1.4",
         "shapely": "2.1.2",
@@ -37,41 +1634,84 @@
         "networkx": "3.6.1",
         "numpy": "2.4.6",
         "pandas": "3.0.3",
-        "rasterio": "1.4.4"
+        "rasterio": "1.4.4",
+        "cityImage": "3.3.0",
+        "walkscape": "0.7.0"
       },
       "pedsimcity": {
-        "commit": "17d7f848481fac2b83aa15053ec47cbd4664e3c6",
+        "commit": "c921f1dc225786c174e6f8dab06d579f2c310c4b",
         "local_changes": [
+          "inputData/Torino/Torino_censusData_raw.gpkg",
+          "inputData/Torino/Torino_census_metaData.xlsx",
+          "inputData/Torino/Torino_gtfs.zip",
           "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
+          "inputData/Torino/Torino_puntiLuce.gpkg",
           "inputData/Torino/Torino_streetlights_with_radius.gpkg",
           "pipeline/00_city_preparation.py",
-          "pipeline/build_lighting.py",
-          "pipeline/os_mastermap_buildings.py",
-          "src/main/resources/Melbourne/Melbourne_barriers.gpkg",
-          "src/main/resources/Melbourne/Melbourne_buildings.gpkg",
-          "src/main/resources/Melbourne/Melbourne_edges.gpkg",
-          "src/main/resources/Melbourne/Melbourne_edgesDual.gpkg",
-          "src/main/resources/Melbourne/Melbourne_nodes.gpkg",
-          "src/main/resources/Melbourne/Melbourne_nodesDual.gpkg",
-          "src/main/resources/Melbourne/Melbourne_obstructions.gpkg",
-          "src/main/resources/Melbourne/Melbourne_sight_lines2D.gpkg",
+          "pipeline/README.md",
+          "pipeline/activity/01_census_istat.py",
+          "pipeline/activity/01_census_ons.py",
+          "pipeline/activity/accommodation.py",
+          "pipeline/activity/accommodation_torino.py",
+          "pipeline/activity/employment_bres.py",
+          "pipeline/activity/employment_istat.py",
+          "pipeline/activity/inbound_commuters_istat.py",
+          "pipeline/activity/ons_zones.py",
+          "pipeline/activity/parking.py",
+          "pipeline/activity/parking_5t_torino.py",
+          "pipeline/activity/rail_reach.py",
+          "pipeline/activity/sights.py",
+          "pipeline/cityimage/barriers.py",
+          "pipeline/cityimage/districts.py",
+          "pipeline/cityimage/vista_walk_lengths.py",
+          "pipeline/core/junctions.py",
+          "pipeline/core/os_mastermap_buildings.py",
+          "pipeline/core/remap_track_nodes.py",
+          "pipeline/core/street_corridors.py",
+          "pipeline/dependencies.py",
+          "pipeline/night/02_street_lights_generic.py",
+          "pipeline/night/02_street_lights_torino.py",
+          "pipeline/night/03_street_lights.py",
+          "pipeline/night/04_directional_lighting.py",
+          "pipeline/night/build_lighting.py",
+          "pipeline/night/lighting.py",
+          "pipeline/night/street_isovists.py",
+          "pipeline/paths.py",
+          "pipeline/provenance.py",
+          "pipeline/remote_prep.ps1",
+          "pipeline/run_prep_remote.sh",
           "src/main/resources/Torino/Torino_POIs.gpkg",
+          "src/main/resources/Torino/Torino_accommodation.csv",
           "src/main/resources/Torino/Torino_barriers.gpkg",
           "src/main/resources/Torino/Torino_buildings.gpkg",
+          "src/main/resources/Torino/Torino_censusData.gpkg",
           "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
           "src/main/resources/Torino/Torino_edges.gpkg",
           "src/main/resources/Torino/Torino_edgesDual.gpkg",
           "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
+          "src/main/resources/Torino/Torino_employment.gpkg",
           "src/main/resources/Torino/Torino_nodes.gpkg",
-          "src/main/resources/Torino/Torino_nodesDual.gpkg"
+          "src/main/resources/Torino/Torino_nodesDual.gpkg",
+          "src/main/resources/Torino/Torino_obstructions.gpkg",
+          "src/main/resources/Torino/Torino_parking.csv",
+          "src/main/resources/Torino/Torino_provenance.json",
+          "src/main/resources/Torino/Torino_rail_reach.csv",
+          "src/main/resources/Torino/Torino_rail_stations.csv",
+          "src/main/resources/Torino/Torino_restricted_zone_nodes.csv",
+          "src/main/resources/Torino/Torino_sights.csv",
+          "src/main/resources/Torino/Torino_street_isovists.csv",
+          "src/main/resources/Torino/Torino_streets.csv",
+          "src/main/resources/Torino/Torino_transit_stops.csv",
+          "src/main/resources/Torino/Torino_transit_stops.gpkg"
         ]
       },
       "cityImage": {
-        "path": "/mnt/home/gabriele/cityImage/cityImage",
-        "git": {
-          "commit": "b56ba8997f068bb898018809df8a77deb8f22b4c",
-          "local_changes": []
-        }
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/cityImage",
+        "git": null
+      },
+      "walkscape": {
+        "path": "/mnt/home/gabriele/runs/Pipeline/2026-12-31_torino-sidewalks/lib/walkscape",
+        "git": null
       }
     },
     "inputs": [
@@ -79,7 +1719,7 @@
         "file": "Torino_puntiLuce.gpkg",
         "bytes": 28622848,
         "sha256": "c76cd2969c76ec4efc13f0596943c17a07a6151301ede8f9ce4e89d05de57d7c",
-        "modified": "2026-09-14T22:10:57+01:00",
+        "modified": "2026-12-31T14:30:04+00:00",
         "features": {
           "Torino_puntiLuce": 99742
         }
@@ -87,306 +1727,63 @@
       {
         "file": "Torino_streetlights_with_radius.gpkg",
         "bytes": 32276480,
-        "sha256": "587170529b7bb1bc878a798cca17514595f40d0c90b20d7067603a015d4a219d",
-        "modified": "2026-10-05T20:28:38+01:00",
+        "sha256": "9f756c1a5a2fd9802be31ab992f633e83a9c52c368d8dde8c1a17a3ffbb94b57",
+        "modified": "2026-12-31T14:48:39+00:00",
         "features": {
           "Torino_streetlights_with_radius": 99742
         }
       },
       {
         "file": "Torino_edges.gpkg",
-        "bytes": 11341824,
-        "sha256": "e2b65874f603c086992126fc543ec29c55e3759683a3c4d8c686c94412fef3fc",
-        "modified": "2026-10-05T20:28:15+01:00",
+        "bytes": 10784768,
+        "sha256": "cb417b73df8e610c5aeb96cade1f7b4d5a623763aae9a7d68c235bdf6790105f",
+        "modified": "2026-12-31T14:48:15+00:00",
         "features": {
-          "Torino_edges": 41893
+          "Torino_edges": 36258
         }
       },
       {
         "file": "Torino_buildings.gpkg",
-        "bytes": 24764416,
-        "sha256": "c18ce66860ea3c8a955e7096731a8326590c1cc3530fdaa2ff75ff50e0d0deb1",
-        "modified": "2026-10-05T20:28:27+01:00",
+        "bytes": 20627456,
+        "sha256": "84ae497f23c620b165a0b72b11395dc8d4d13b8d3306f248b69cb23fafba497a",
+        "modified": "2026-12-31T14:48:26+00:00",
         "features": {
-          "Torino_buildings": 25508
+          "Torino_buildings": 25833
         }
       },
       {
         "file": "Torino_obstructions.gpkg",
-        "bytes": 20049920,
-        "sha256": "d5b5e643cca3ed11a701b9474a7b335561d5d754b8f76df0cd8c8a0bbcf48b1a",
-        "modified": "2026-10-05T17:20:31+01:00",
+        "bytes": 20627456,
+        "sha256": "1770880321a085087df0acb7ab978153cde68f51c694f738a22c94fa75b4548e",
+        "modified": "2026-12-31T14:30:44+00:00",
         "features": {
-          "Torino_obstructions": 25508
+          "Torino_obstructions": 25833
         }
       }
     ],
     "outputs": [
       {
         "file": "Torino_edges_illuminated_continuous.gpkg",
-        "bytes": 12218368,
-        "sha256": "e0568b16ea51fac3a7b03d38813a06599835f1b7b4a72cbda3880c3f87aedb1e",
-        "modified": "2026-10-05T20:36:05+01:00",
+        "bytes": 11538432,
+        "sha256": "4b5de099fa5dddc73af1c73826457562ec8d55a4735ad1e4db6a4e1290a18fa0",
+        "modified": "2026-12-31T14:55:22+00:00",
         "features": {
-          "Torino_edges_illuminated_continuous": 41893
+          "Torino_edges_illuminated_continuous": 36258
         }
       },
       {
         "file": "Torino_directional_lighting_lookup.csv",
-        "bytes": 4444537,
-        "sha256": "23a80bf9b8aeda39c83ef241ca00d2c3b737ad7f251eb781715b600a5718a3ae",
-        "modified": "2026-10-05T20:37:15+01:00"
+        "bytes": 3807292,
+        "sha256": "77c2e94b513c77606baf448e28933ec927723f90d023a998d99224d20307a8fc",
+        "modified": "2026-12-31T14:56:25+00:00"
       },
       {
         "file": "Torino_nodes_2m_densified_illuminated.gpkg",
-        "bytes": 158035968,
-        "sha256": "a64a7cfd34cea0e63bacd4117fe4c748d7e3163f6b6e6d6f3a56b7b682fd4576",
-        "modified": "2026-10-05T20:36:11+01:00",
+        "bytes": 154931200,
+        "sha256": "7464c1420c1952b3d4c614e623897355fa2345dd6bbad3bbbab838d71b945ec1",
+        "modified": "2026-12-31T14:55:28+00:00",
         "features": {
-          "Torino_nodes_2m_densified_illuminated": 1183130
-        }
-      }
-    ]
-  },
-  "updated": "2026-10-21T11:35:51+01:00",
-  "preparation": {
-    "written": "2026-10-05T21:37:02+01:00",
-    "source": "read back from run logs: /mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-    "stages": {
-      "buildings": {
-        "started": "2026-10-05 19:19:28,320",
-        "checkpoints": [
-          "obstructions",
-          "buildings_analysed"
-        ],
-        "computed": "2026-10-05 19:19:42,479",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      },
-      "network": {
-        "started": "2026-10-05 19:19:42,497",
-        "checkpoints": [
-          "nodes_network",
-          "edges_network",
-          "nodesDual",
-          "edgesDual"
-        ],
-        "computed": "2026-10-05 19:23:01,510",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      },
-      "districts": {
-        "started": "2026-10-05 19:23:01,536",
-        "checkpoints": [
-          "nodes_districts"
-        ],
-        "computed": "2026-10-05 19:25:48,411",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      },
-      "barriers": {
-        "started": "2026-10-05 19:25:48,432",
-        "checkpoints": [
-          "barriers",
-          "edges_barriers"
-        ],
-        "computed": "2026-10-05 19:29:33,411",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      },
-      "pois": {
-        "started": "2026-10-05 19:29:33,427",
-        "checkpoints": [
-          "pois"
-        ],
-        "computed": "2026-10-05 19:29:38,556",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      },
-      "landmarks": {
-        "started": "2026-10-05 19:29:42,808",
-        "checkpoints": [
-          "landmarks"
-        ],
-        "computed": "2026-10-05 20:28:13,627",
-        "run": {
-          "log": "/mnt/home/gabriele/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log",
-          "options": "consolidate_network=False, consolidate_tolerance=15.0, remove_dead_ends=False, network_clip_buffer=300.0, min_building_area=0.0",
-          "cityImage": {
-            "version": "2.2.0",
-            "path": "/mnt/home/gabriele/cityImage/cityImage/__init__.py"
-          }
-        }
-      }
-    },
-    "recorded_with": {
-      "python": "3.11.15",
-      "host": "gdsl1",
-      "packages": {
-        "cityImage": "2.2.0",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.3",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "17d7f848481fac2b83aa15053ec47cbd4664e3c6",
-        "local_changes": [
-          "inputData/Torino/Torino_nodes_2m_densified_illuminated.gpkg",
-          "inputData/Torino/Torino_streetlights_with_radius.gpkg",
-          "pipeline/00_city_preparation.py",
-          "pipeline/build_lighting.py",
-          "pipeline/os_mastermap_buildings.py",
-          "src/main/resources/Melbourne/Melbourne_barriers.gpkg",
-          "src/main/resources/Melbourne/Melbourne_buildings.gpkg",
-          "src/main/resources/Melbourne/Melbourne_edges.gpkg",
-          "src/main/resources/Melbourne/Melbourne_edgesDual.gpkg",
-          "src/main/resources/Melbourne/Melbourne_nodes.gpkg",
-          "src/main/resources/Melbourne/Melbourne_nodesDual.gpkg",
-          "src/main/resources/Melbourne/Melbourne_obstructions.gpkg",
-          "src/main/resources/Melbourne/Melbourne_sight_lines2D.gpkg",
-          "src/main/resources/Torino/Torino_POIs.gpkg",
-          "src/main/resources/Torino/Torino_barriers.gpkg",
-          "src/main/resources/Torino/Torino_buildings.gpkg",
-          "src/main/resources/Torino/Torino_directional_lighting_lookup.csv",
-          "src/main/resources/Torino/Torino_edges.gpkg",
-          "src/main/resources/Torino/Torino_edgesDual.gpkg",
-          "src/main/resources/Torino/Torino_edges_illuminated_continuous.gpkg",
-          "src/main/resources/Torino/Torino_nodes.gpkg",
-          "src/main/resources/Torino/Torino_nodesDual.gpkg"
-        ]
-      },
-      "cityImage": {
-        "path": "/mnt/home/gabriele/cityImage/cityImage",
-        "git": {
-          "commit": "b56ba8997f068bb898018809df8a77deb8f22b4c",
-          "local_changes": []
-        }
-      }
-    },
-    "outputs": [
-      {
-        "file": "Torino_POIs.gpkg",
-        "bytes": 2772992,
-        "sha256": "75856c4380c36b45611a0511d0d8866aa06bb1e46c5e29bbcf07a6ac94699c5d",
-        "modified": "2026-10-05T20:28:35+01:00",
-        "features": {
-          "Torino_POIs": 22325
-        }
-      },
-      {
-        "file": "Torino_barriers.gpkg",
-        "bytes": 630784,
-        "sha256": "4abb576875e0e80c5f963f70f35ecb4ef432da2378ec7a39b3c8a496c4246a4e",
-        "modified": "2026-10-05T20:28:18+01:00",
-        "features": {
-          "Torino_barriers": 1578
-        }
-      },
-      {
-        "file": "Torino_buildings.gpkg",
-        "bytes": 24764416,
-        "sha256": "c18ce66860ea3c8a955e7096731a8326590c1cc3530fdaa2ff75ff50e0d0deb1",
-        "modified": "2026-10-05T20:28:27+01:00",
-        "features": {
-          "Torino_buildings": 25508
-        }
-      },
-      {
-        "file": "Torino_censusData.gpkg",
-        "bytes": 4186112,
-        "sha256": "ebede34a6ff21028739663f9f4be227ea9f38a424d079430a882bfdc6a15e995",
-        "modified": "2026-09-25T22:04:33+01:00",
-        "features": {
-          "Torino_censusData": 6775
-        }
-      },
-      {
-        "file": "Torino_edges.gpkg",
-        "bytes": 11341824,
-        "sha256": "e2b65874f603c086992126fc543ec29c55e3759683a3c4d8c686c94412fef3fc",
-        "modified": "2026-10-05T20:28:15+01:00",
-        "features": {
-          "Torino_edges": 41893
-        }
-      },
-      {
-        "file": "Torino_edgesDual.gpkg",
-        "bytes": 18210816,
-        "sha256": "5f1c339b6f6af7df91794a2e22f139862b2ca231604ce6d22e183659731dbe5b",
-        "modified": "2026-10-05T20:28:18+01:00",
-        "features": {
-          "Torino_edgesDual": 97775
-        }
-      },
-      {
-        "file": "Torino_edges_illuminated_continuous.gpkg",
-        "bytes": 12218368,
-        "sha256": "e0568b16ea51fac3a7b03d38813a06599835f1b7b4a72cbda3880c3f87aedb1e",
-        "modified": "2026-10-05T20:36:05+01:00",
-        "features": {
-          "Torino_edges_illuminated_continuous": 41893
-        }
-      },
-      {
-        "file": "Torino_nodes.gpkg",
-        "bytes": 3485696,
-        "sha256": "200df6e5b76650f0f6d8740e0adbbeacb32ab24114ebb6bdcd882398fbc3557c",
-        "modified": "2026-10-05T20:28:15+01:00",
-        "features": {
-          "Torino_nodes": 27334
-        }
-      },
-      {
-        "file": "Torino_nodesDual.gpkg",
-        "bytes": 7950336,
-        "sha256": "221f043ee3897ed1dd85134c9f14b3b6028906cdd845ab2d8e4d0e6dfe5a3d0d",
-        "modified": "2026-10-05T20:28:17+01:00",
-        "features": {
-          "Torino_nodesDual": 41893
-        }
-      },
-      {
-        "file": "Torino_obstructions.gpkg",
-        "bytes": 20049920,
-        "sha256": "aa0d6634daaec332330a7d15e743434513dffba49eed557da5d3a73397f3d1cf",
-        "modified": "2026-10-05T20:28:35+01:00",
-        "features": {
-          "Torino_obstructions": 25508
+          "Torino_nodes_2m_densified_illuminated": 1159220
         }
       }
     ]
@@ -485,121 +1882,6 @@
       }
     },
     "employees": 404164
-  },
-  "streets": {
-    "written": "2026-10-19T15:32:53+01:00",
-    "method": "cityImage.street_corridors",
-    "cityImage": "2.2.0",
-    "settings": {
-      "city": "Torino",
-      "max_width": 40.0,
-      "max_gap": 250.0,
-      "max_offset": 25.0,
-      "max_angle": 20.0,
-      "overpass_url": "https://maps.mail.ru/osm/tools/overpass/api"
-    },
-    "environment": {
-      "python": "3.11.16",
-      "host": "MWS-1052487",
-      "packages": {
-        "cityImage": "2.1.1",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.5",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "24f84e875a52dde5cee160f5f75fcb174e1d9807",
-        "local_changes": [
-          "CHANGELOG.md",
-          "README.md",
-          "pipeline/00_city_preparation.py",
-          "pipeline/README.md",
-          "references/README.md",
-          "scripts/aggregate_season_volumes.py",
-          "scripts/build_city.bat",
-          "scripts/export_network_geojson.py",
-          "scripts/publish_site.bat",
-          "scripts/publish_site.py",
-          "scripts/site/seasons.html",
-          "src/main/java/pedsim/activity/agents/ActivityAgent.java",
-          "src/main/java/pedsim/activity/agents/DestinationChoice.java",
-          "src/main/java/pedsim/activity/engine/ActivityEnvironment.java",
-          "src/main/java/pedsim/activity/engine/ActivityImport.java",
-          "src/main/java/pedsim/activity/engine/PedSimCityActivity.java",
-          "src/main/java/pedsim/activity/engine/PoiClassifier.java",
-          "src/main/java/pedsim/activity/parameters/ActivityPars.java",
-          "src/main/java/pedsim/core/agents/AgentMovement.java",
-          "src/main/java/pedsim/core/engine/FlowHandler.java",
-          "src/main/java/pedsim/night/README.md",
-          "src/main/java/pedsim/night/agents/NightAgent.java",
-          "src/main/java/pedsim/night/agents/NightAgentMovement.java",
-          "src/main/java/pedsim/night/engine/NightEnvironment.java",
-          "src/main/java/pedsim/night/engine/NightImport.java",
-          "src/main/java/pedsim/night/engine/NightLighting.java",
-          "src/main/java/pedsim/night/engine/NightPopulate.java",
-          "src/main/java/pedsim/night/engine/NightSimulationModule.java",
-          "src/main/java/pedsim/night/engine/PedSimCityNight.java",
-          "src/main/java/pedsim/night/parameters/NightPars.java",
-          "src/main/java/pedsim/night/routing/NightRouteCost.java",
-          "src/main/resources/Torino/Torino.properties",
-          "src/main/resources/Torino/Torino_provenance.json",
-          "src/test/java/pedsim/night/engine/NightLightingTest.java"
-        ]
-      },
-      "cityImage": {
-        "path": "E:\\OneDrive - The University of Liverpool\\Scripts\\cityImage\\cityImage",
-        "git": {
-          "commit": "32dc6e4813674a3ae0e43c006304bb5212722899",
-          "local_changes": [
-            "CHANGELOG.md",
-            "cityImage/__init__.py",
-            "cityImage/pedestrian.py",
-            "cityImage/visibility2d.py",
-            "tests/test_pedestrian_network.py"
-          ]
-        }
-      }
-    },
-    "inputs": [
-      {
-        "file": "Torino_edges.gpkg",
-        "bytes": 11341824,
-        "sha256": "e2b65874f603c086992126fc543ec29c55e3759683a3c4d8c686c94412fef3fc",
-        "modified": "2026-10-05T20:28:15+01:00",
-        "features": {
-          "Torino_edges": 41893
-        }
-      },
-      {
-        "file": "Torino_osm_roads.gpkg",
-        "bytes": 4149248,
-        "sha256": "67ea916455ba334e61c51ce0f76cc83321d78a4769fa62fd32f9b630bd4ec6bb",
-        "modified": "2026-10-19T14:11:01+01:00",
-        "features": {
-          "Torino_osm_roads": 16309
-        }
-      }
-    ],
-    "output": {
-      "file": "Torino_streets.csv",
-      "bytes": 1383425,
-      "sha256": "efe2ce560e0fc60f6e626111be07ed8d6e4f46ac2a265fd42545c9471af0e83d",
-      "modified": "2026-10-19T15:32:53+01:00"
-    },
-    "streets": 2345,
-    "km_by_role": {
-      "carriageway": 1290.2,
-      "crossing": 70.4,
-      "path": 336.9,
-      "pedestrian_street": 58.8,
-      "side_road": 147.3,
-      "sidewalk": 337.0
-    }
   },
   "inbound_commuters": {
     "written": "2026-10-20T17:46:22+01:00",
@@ -710,487 +1992,5 @@
       "modified": "2026-10-20T17:46:22+01:00"
     },
     "people": 179715
-  },
-  "rail_reach": {
-    "written": "2026-10-20T17:47:01+01:00",
-    "sources": [
-      "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip",
-      "SFM Torino GTFS 2014-2016 (5T/GTT; Mobility Database tfs-664), sfm_2016.zip"
-    ],
-    "settings": {
-      "city": "Torino",
-      "gtfs": null,
-      "source": [
-        "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip",
-        "SFM Torino GTFS 2014-2016 (5T/GTT; Mobility Database tfs-664), sfm_2016.zip"
-      ],
-      "origins": null,
-      "origin_id": "origin_id",
-      "origin_x": "origin_x",
-      "origin_y": "origin_y",
-      "home_radius": 5000.0,
-      "max_home_metres": 15000.0,
-      "merge_metres": 300.0,
-      "max_snap_metres": 250.0
-    },
-    "environment": {
-      "python": "3.11.16",
-      "host": "MWS-1052487",
-      "packages": {
-        "cityImage": "2.1.1",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.5",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "24f84e875a52dde5cee160f5f75fcb174e1d9807",
-        "local_changes": [
-          "CHANGELOG.md",
-          "README.md",
-          "pipeline/00_city_preparation.py",
-          "pipeline/README.md",
-          "references/README.md",
-          "scripts/aggregate_season_volumes.py",
-          "scripts/build_city.bat",
-          "scripts/build_transit_layer.py",
-          "scripts/export_network_geojson.py",
-          "scripts/publish_site.bat",
-          "scripts/publish_site.py",
-          "scripts/site/seasons.html",
-          "src/main/java/pedsim/activity/agents/ActivityAgent.java",
-          "src/main/java/pedsim/activity/agents/DestinationChoice.java",
-          "src/main/java/pedsim/activity/engine/ActivityEnvironment.java",
-          "src/main/java/pedsim/activity/engine/ActivityImport.java",
-          "src/main/java/pedsim/activity/engine/ActivityPopulate.java",
-          "src/main/java/pedsim/activity/engine/ActivityTravelDemand.java",
-          "src/main/java/pedsim/activity/engine/DaySummary.java",
-          "src/main/java/pedsim/activity/engine/PedSimCityActivity.java",
-          "src/main/java/pedsim/activity/engine/PoiClassifier.java",
-          "src/main/java/pedsim/activity/parameters/ActivityPars.java",
-          "src/main/java/pedsim/core/agents/Agent.java",
-          "src/main/java/pedsim/core/agents/AgentMovement.java",
-          "src/main/java/pedsim/core/engine/FlowHandler.java",
-          "src/main/java/pedsim/core/engine/TripDiagnostic.java",
-          "src/main/java/pedsim/core/engine/TripRouteRecorder.java",
-          "src/main/java/pedsim/core/utilities/StringEnum.java",
-          "src/main/java/pedsim/night/README.md",
-          "src/main/java/pedsim/night/agents/NightAgent.java",
-          "src/main/java/pedsim/night/agents/NightAgentMovement.java",
-          "src/main/java/pedsim/night/engine/NightEnvironment.java",
-          "src/main/java/pedsim/night/engine/NightImport.java",
-          "src/main/java/pedsim/night/engine/NightLighting.java",
-          "src/main/java/pedsim/night/engine/NightPopulate.java",
-          "src/main/java/pedsim/night/engine/NightSimulationModule.java",
-          "src/main/java/pedsim/night/engine/PedSimCityNight.java",
-          "src/main/java/pedsim/night/parameters/NightPars.java",
-          "src/main/java/pedsim/night/routing/NightRouteCost.java",
-          "src/main/resources/Torino/Torino.properties",
-          "src/main/resources/Torino/Torino_provenance.json",
-          "src/test/java/pedsim/core/engine/TripRecordingTest.java",
-          "src/test/java/pedsim/night/engine/NightLightingTest.java"
-        ]
-      },
-      "cityImage": {
-        "path": "E:\\OneDrive - The University of Liverpool\\Scripts\\cityImage\\cityImage",
-        "git": {
-          "commit": "32dc6e4813674a3ae0e43c006304bb5212722899",
-          "local_changes": [
-            "CHANGELOG.md",
-            "cityImage/__init__.py",
-            "cityImage/pedestrian.py",
-            "cityImage/visibility2d.py",
-            "tests/test_pedestrian_network.py"
-          ]
-        }
-      }
-    },
-    "inputs": [
-      {
-        "file": "GTFS_RAIL_IT_PIE.zip",
-        "bytes": 98013,
-        "sha256": "61e6955f24bd313fba0cbe2043afa11419d875098725b107315bdde1f080a009",
-        "modified": "2026-10-20T17:04:01+01:00"
-      },
-      {
-        "file": "sfm_2016.zip",
-        "bytes": 202471,
-        "sha256": "b0696a9a3cf886563c6b3991098a4c9687e97d34cfbfbd2ebff87a71d2a3b59b",
-        "modified": "2026-10-20T17:04:58+01:00"
-      },
-      {
-        "file": "Torino_inbound_commuters.csv",
-        "bytes": 1643087,
-        "sha256": "3945a4c71e109c4d1e3b103bbcd97ee5e6f963daa951e68a564efb67738c1935",
-        "modified": "2026-10-20T17:46:22+01:00"
-      }
-    ],
-    "outputs": [
-      {
-        "file": "Torino_rail_stations.csv",
-        "bytes": 449,
-        "sha256": "7e865f8322d8280b6b42a35e1c252b78d0c5528de72979ec767a807bfabcc032",
-        "modified": "2026-10-20T17:47:01+01:00"
-      },
-      {
-        "file": "Torino_rail_reach.csv",
-        "bytes": 55095,
-        "sha256": "4ba3d4111c4797dfbd85a143bc5f240a251c16ae01d3a8819290859f94a8f8d3",
-        "modified": "2026-10-20T17:47:01+01:00"
-      }
-    ],
-    "stations": 8,
-    "origins_served": 516
-  },
-  "parking": {
-    "written": "2026-10-20T17:47:55+01:00",
-    "sources": [
-      "5T get_pk (CC-BY), via parking_5t_torino.py",
-      "Comune di Torino geoportale, ztl_geo.zip"
-    ],
-    "settings": {
-      "city": "Torino",
-      "parking": "../inputData/Torino/parking/parking.csv",
-      "capacity_column": "capacity",
-      "name_column": "name",
-      "zone": "zip://../inputData/Torino/parking/ztl_geo.zip",
-      "source": [
-        "5T get_pk (CC-BY), via parking_5t_torino.py",
-        "Comune di Torino geoportale, ztl_geo.zip"
-      ],
-      "max_snap_metres": 250.0,
-      "overpass_url": "https://maps.mail.ru/osm/tools/overpass/api"
-    },
-    "environment": {
-      "python": "3.11.16",
-      "host": "MWS-1052487",
-      "packages": {
-        "cityImage": "2.1.1",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.5",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "24f84e875a52dde5cee160f5f75fcb174e1d9807",
-        "local_changes": [
-          "CHANGELOG.md",
-          "README.md",
-          "pipeline/00_city_preparation.py",
-          "pipeline/README.md",
-          "references/README.md",
-          "scripts/aggregate_season_volumes.py",
-          "scripts/build_city.bat",
-          "scripts/build_transit_layer.py",
-          "scripts/export_network_geojson.py",
-          "scripts/publish_site.bat",
-          "scripts/publish_site.py",
-          "scripts/site/seasons.html",
-          "src/main/java/pedsim/activity/agents/ActivityAgent.java",
-          "src/main/java/pedsim/activity/agents/DestinationChoice.java",
-          "src/main/java/pedsim/activity/engine/ActivityEnvironment.java",
-          "src/main/java/pedsim/activity/engine/ActivityImport.java",
-          "src/main/java/pedsim/activity/engine/ActivityPopulate.java",
-          "src/main/java/pedsim/activity/engine/ActivityTravelDemand.java",
-          "src/main/java/pedsim/activity/engine/DaySummary.java",
-          "src/main/java/pedsim/activity/engine/PedSimCityActivity.java",
-          "src/main/java/pedsim/activity/engine/PoiClassifier.java",
-          "src/main/java/pedsim/activity/parameters/ActivityPars.java",
-          "src/main/java/pedsim/core/agents/Agent.java",
-          "src/main/java/pedsim/core/agents/AgentMovement.java",
-          "src/main/java/pedsim/core/engine/FlowHandler.java",
-          "src/main/java/pedsim/core/engine/TripDiagnostic.java",
-          "src/main/java/pedsim/core/engine/TripRouteRecorder.java",
-          "src/main/java/pedsim/core/utilities/StringEnum.java",
-          "src/main/java/pedsim/night/README.md",
-          "src/main/java/pedsim/night/agents/NightAgent.java",
-          "src/main/java/pedsim/night/agents/NightAgentMovement.java",
-          "src/main/java/pedsim/night/engine/NightEnvironment.java",
-          "src/main/java/pedsim/night/engine/NightImport.java",
-          "src/main/java/pedsim/night/engine/NightLighting.java",
-          "src/main/java/pedsim/night/engine/NightPopulate.java",
-          "src/main/java/pedsim/night/engine/NightSimulationModule.java",
-          "src/main/java/pedsim/night/engine/PedSimCityNight.java",
-          "src/main/java/pedsim/night/parameters/NightPars.java",
-          "src/main/java/pedsim/night/routing/NightRouteCost.java",
-          "src/main/resources/Torino/Torino.properties",
-          "src/main/resources/Torino/Torino_provenance.json",
-          "src/test/java/pedsim/core/engine/TripRecordingTest.java",
-          "src/test/java/pedsim/night/engine/NightLightingTest.java"
-        ]
-      },
-      "cityImage": {
-        "path": "E:\\OneDrive - The University of Liverpool\\Scripts\\cityImage\\cityImage",
-        "git": {
-          "commit": "32dc6e4813674a3ae0e43c006304bb5212722899",
-          "local_changes": [
-            "CHANGELOG.md",
-            "cityImage/__init__.py",
-            "cityImage/pedestrian.py",
-            "cityImage/visibility2d.py",
-            "tests/test_pedestrian_network.py"
-          ]
-        }
-      }
-    },
-    "inputs": [
-      {
-        "file": "parking.csv",
-        "bytes": 1448,
-        "sha256": "de075a10dc0a5c7f6ef96ba99e5921068cf6fab2d0d41d4f38061f344ae0a677",
-        "modified": "2026-10-20T17:47:45+01:00"
-      }
-    ],
-    "outputs": [
-      {
-        "file": "Torino_parking.csv",
-        "bytes": 1928,
-        "sha256": "701df9ac9fde8b191c16a62bf473185f83b979bbe0810bf0aa3e54b96d933fc5",
-        "modified": "2026-10-20T17:47:55+01:00"
-      },
-      {
-        "file": "Torino_restricted_zone_nodes.csv",
-        "bytes": 15893,
-        "sha256": "5da35753cabb3f9b3bdc7790f42ae9dc163434fb5e100c0a833c59bb293b819b",
-        "modified": "2026-10-20T17:47:55+01:00"
-      }
-    ]
-  },
-  "sights": {
-    "written": "2026-10-21T11:33:35+01:00",
-    "sources": [
-      "Osservatorio Culturale del Piemonte, Relazione annuale 2023-2024 (as reported by Calcio e Finanza, 24 Oct 2024)",
-      "OpenStreetMap POIs (Torino_POIs.gpkg)"
-    ],
-    "settings": {
-      "city": "Torino",
-      "visitors": "..\\inputData\\Torino\\sights\\visitors.csv",
-      "tourism_values": "attraction,museum,gallery,viewpoint,zoo,theme_park",
-      "default_visitors": 10000.0,
-      "merge_metres": 150.0,
-      "source": [
-        "Osservatorio Culturale del Piemonte, Relazione annuale 2023-2024 (as reported by Calcio e Finanza, 24 Oct 2024)",
-        "OpenStreetMap POIs (Torino_POIs.gpkg)"
-      ],
-      "max_snap_metres": 250.0
-    },
-    "environment": {
-      "python": "3.11.16",
-      "host": "MWS-1052487",
-      "packages": {
-        "cityImage": "2.1.1",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.5",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "24f84e875a52dde5cee160f5f75fcb174e1d9807",
-        "local_changes": [
-          "CHANGELOG.md",
-          "README.md",
-          "pipeline/00_city_preparation.py",
-          "pipeline/README.md",
-          "references/README.md",
-          "scripts/aggregate_season_volumes.py",
-          "scripts/build_city.bat",
-          "scripts/build_transit_layer.py",
-          "scripts/export_network_geojson.py",
-          "scripts/publish_site.bat",
-          "scripts/publish_site.py",
-          "scripts/site/seasons.html",
-          "src/main/java/pedsim/activity/agents/ActivityAgent.java",
-          "src/main/java/pedsim/activity/agents/DestinationChoice.java",
-          "src/main/java/pedsim/activity/engine/ActivityEnvironment.java",
-          "src/main/java/pedsim/activity/engine/ActivityImport.java",
-          "src/main/java/pedsim/activity/engine/ActivityPopulate.java",
-          "src/main/java/pedsim/activity/engine/ActivityTravelDemand.java",
-          "src/main/java/pedsim/activity/engine/DaySummary.java",
-          "src/main/java/pedsim/activity/engine/PedSimCityActivity.java",
-          "src/main/java/pedsim/activity/engine/PoiClassifier.java",
-          "src/main/java/pedsim/activity/parameters/ActivityPars.java",
-          "src/main/java/pedsim/core/agents/Agent.java",
-          "src/main/java/pedsim/core/agents/AgentMovement.java",
-          "src/main/java/pedsim/core/engine/FlowHandler.java",
-          "src/main/java/pedsim/core/engine/TripDiagnostic.java",
-          "src/main/java/pedsim/core/engine/TripRouteRecorder.java",
-          "src/main/java/pedsim/core/utilities/StringEnum.java",
-          "src/main/java/pedsim/night/README.md",
-          "src/main/java/pedsim/night/agents/NightAgent.java",
-          "src/main/java/pedsim/night/agents/NightAgentMovement.java",
-          "src/main/java/pedsim/night/engine/NightEnvironment.java",
-          "src/main/java/pedsim/night/engine/NightImport.java",
-          "src/main/java/pedsim/night/engine/NightLighting.java",
-          "src/main/java/pedsim/night/engine/NightPopulate.java",
-          "src/main/java/pedsim/night/engine/NightSimulationModule.java",
-          "src/main/java/pedsim/night/engine/PedSimCityNight.java",
-          "src/main/java/pedsim/night/parameters/NightPars.java",
-          "src/main/java/pedsim/night/routing/NightRouteCost.java",
-          "src/main/resources/Torino/Torino.properties",
-          "src/main/resources/Torino/Torino_provenance.json",
-          "src/test/java/pedsim/core/engine/TripRecordingTest.java",
-          "src/test/java/pedsim/night/engine/NightLightingTest.java"
-        ]
-      },
-      "cityImage": {
-        "path": "E:\\OneDrive - The University of Liverpool\\Scripts\\cityImage\\cityImage",
-        "git": {
-          "commit": "3d533246b7a330698862946c9f17edd48250c9b0",
-          "local_changes": [
-            "CHANGELOG.md",
-            "cityImage/__init__.py",
-            "cityImage/pedestrian.py",
-            "cityImage/visibility2d.py",
-            "tests/test_pedestrian_network.py"
-          ]
-        }
-      }
-    },
-    "inputs": [
-      {
-        "file": "Torino_POIs.gpkg",
-        "bytes": 2772992,
-        "sha256": "75856c4380c36b45611a0511d0d8866aa06bb1e46c5e29bbcf07a6ac94699c5d",
-        "modified": "2026-10-05T20:28:35+01:00",
-        "features": {
-          "Torino_POIs": 22325
-        }
-      },
-      {
-        "file": "visitors.csv",
-        "bytes": 895,
-        "sha256": "9f02a77d1d90446a56f7cd44d873f178728627e112e1ae92fd552046a502d9fd",
-        "modified": "2026-10-21T11:32:34+01:00"
-      }
-    ],
-    "outputs": [
-      {
-        "file": "Torino_sights.csv",
-        "bytes": 6968,
-        "sha256": "1d3b1cc2a6a3d9d4c7c24f9c19e10b75df0f60f9310ef238c9a8b9d84b093dc4",
-        "modified": "2026-10-21T11:33:35+01:00"
-      }
-    ]
-  },
-  "accommodation": {
-    "written": "2026-10-21T11:35:49+01:00",
-    "sources": [
-      "Regione Piemonte register of accommodation 2020, via Comune di Torino open data (CC-BY)"
-    ],
-    "settings": {
-      "city": "Torino",
-      "accommodation": "..\\inputData\\Torino\\accommodation\\accommodation.csv",
-      "beds_column": "beds",
-      "default_beds": 20.0,
-      "source": [
-        "Regione Piemonte register of accommodation 2020, via Comune di Torino open data (CC-BY)"
-      ],
-      "max_snap_metres": 250.0,
-      "overpass_url": "https://maps.mail.ru/osm/tools/overpass/api"
-    },
-    "environment": {
-      "python": "3.11.16",
-      "host": "MWS-1052487",
-      "packages": {
-        "cityImage": "2.1.1",
-        "osmnx": "2.1.1",
-        "geopandas": "1.1.4",
-        "shapely": "2.1.2",
-        "pyogrio": "0.12.1",
-        "networkx": "3.6.1",
-        "numpy": "2.4.6",
-        "pandas": "3.0.5",
-        "rasterio": "1.4.4"
-      },
-      "pedsimcity": {
-        "commit": "24f84e875a52dde5cee160f5f75fcb174e1d9807",
-        "local_changes": [
-          "CHANGELOG.md",
-          "README.md",
-          "pipeline/00_city_preparation.py",
-          "pipeline/README.md",
-          "references/README.md",
-          "scripts/aggregate_season_volumes.py",
-          "scripts/build_city.bat",
-          "scripts/build_transit_layer.py",
-          "scripts/export_network_geojson.py",
-          "scripts/publish_site.bat",
-          "scripts/publish_site.py",
-          "scripts/site/seasons.html",
-          "src/main/java/pedsim/activity/agents/ActivityAgent.java",
-          "src/main/java/pedsim/activity/agents/DestinationChoice.java",
-          "src/main/java/pedsim/activity/engine/ActivityEnvironment.java",
-          "src/main/java/pedsim/activity/engine/ActivityImport.java",
-          "src/main/java/pedsim/activity/engine/ActivityPopulate.java",
-          "src/main/java/pedsim/activity/engine/ActivityTravelDemand.java",
-          "src/main/java/pedsim/activity/engine/DaySummary.java",
-          "src/main/java/pedsim/activity/engine/PedSimCityActivity.java",
-          "src/main/java/pedsim/activity/engine/PoiClassifier.java",
-          "src/main/java/pedsim/activity/parameters/ActivityPars.java",
-          "src/main/java/pedsim/core/agents/Agent.java",
-          "src/main/java/pedsim/core/agents/AgentMovement.java",
-          "src/main/java/pedsim/core/engine/FlowHandler.java",
-          "src/main/java/pedsim/core/engine/TripDiagnostic.java",
-          "src/main/java/pedsim/core/engine/TripRouteRecorder.java",
-          "src/main/java/pedsim/core/utilities/StringEnum.java",
-          "src/main/java/pedsim/night/README.md",
-          "src/main/java/pedsim/night/agents/NightAgent.java",
-          "src/main/java/pedsim/night/agents/NightAgentMovement.java",
-          "src/main/java/pedsim/night/engine/NightEnvironment.java",
-          "src/main/java/pedsim/night/engine/NightImport.java",
-          "src/main/java/pedsim/night/engine/NightLighting.java",
-          "src/main/java/pedsim/night/engine/NightPopulate.java",
-          "src/main/java/pedsim/night/engine/NightSimulationModule.java",
-          "src/main/java/pedsim/night/engine/PedSimCityNight.java",
-          "src/main/java/pedsim/night/parameters/NightPars.java",
-          "src/main/java/pedsim/night/routing/NightRouteCost.java",
-          "src/main/resources/Torino/Torino.properties",
-          "src/main/resources/Torino/Torino_provenance.json",
-          "src/test/java/pedsim/core/engine/TripRecordingTest.java",
-          "src/test/java/pedsim/night/engine/NightLightingTest.java"
-        ]
-      },
-      "cityImage": {
-        "path": "E:\\OneDrive - The University of Liverpool\\Scripts\\cityImage\\cityImage",
-        "git": {
-          "commit": "3d533246b7a330698862946c9f17edd48250c9b0",
-          "local_changes": [
-            "CHANGELOG.md",
-            "cityImage/__init__.py",
-            "cityImage/pedestrian.py",
-            "cityImage/visibility2d.py",
-            "tests/test_pedestrian_network.py"
-          ]
-        }
-      }
-    },
-    "inputs": [
-      {
-        "file": "accommodation.csv",
-        "bytes": 23569,
-        "sha256": "dc035a5352da2f222f6d2fc5ebf73b2e22ce3989515aee0927047fb953731ea0",
-        "modified": "2026-10-21T11:35:36+01:00"
-      }
-    ],
-    "outputs": [
-      {
-        "file": "Torino_accommodation.csv",
-        "bytes": 26421,
-        "sha256": "16fe2bfe7c4e6e162bbad27b1ac92c3c843ffa5a385342a3b03e997f522a1696",
-        "modified": "2026-10-21T11:35:49+01:00"
-      }
-    ]
   }
 }
