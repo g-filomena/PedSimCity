@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "If you use PedSimCity, please cite the software and the paper for the part of the model you used."
 type: software
+version: 2.0.0
+date-released: 2026-12-31
 title: "PedSimCity: an agent-based model of pedestrian movement in cities"
 abstract: >-
   An agent-based model of pedestrian movement across the street network of a city. Agents carry

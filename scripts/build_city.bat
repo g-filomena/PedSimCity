@@ -195,12 +195,12 @@ exit /b %ERRORLEVEL%
 exit /b %ERRORLEVEL%
 
 :install_walkscape
-REM walkscape is not on PyPI: a checkout beside this repository, otherwise GitHub.
+REM A checkout beside this repository, otherwise PyPI.
 if exist "%ROOT%..\walkscape\pyproject.toml" (
     echo Installing walkscape from the checkout beside this repository.
     "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install -e "%ROOT%..\walkscape"
 ) else (
-    echo Installing walkscape from GitHub.
-    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "git+https://github.com/g-filomena/walkscape"
+    echo Installing walkscape from PyPI.
+    "%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python -m pip install "walkscape[streets]>=0.7,<0.8"
 )
 exit /b %ERRORLEVEL%

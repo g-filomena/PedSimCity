@@ -1218,7 +1218,7 @@ def parse_args(argv=None):
                         choices=SIDEWALK_POLICIES,
                         help="how separately mapped sidewalks and road centrelines are reconciled "
                              "(walkscape's sidewalk_policy): sidewalks drops a centreline whose "
-                             "sidewalks are drawn as walkways; centrelines drops the sidewalks "
+                             "sidewalks are drawn as walkways "
                              f"(default sidewalks; saved in {CONFIG_NAME})")
     parser.add_argument("--junction-tolerance", type=float, default=None,
                         help="largest distance in metres between two nodes of one junction, for the "

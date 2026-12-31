@@ -114,7 +114,7 @@ pipeline on [cityImage](https://github.com/g-filomena/cityImage) and
 ```bash
 conda env create -f environment-prep.yml
 conda activate pedsimcity-prep
-pip install -U "cityImage>=3.3,<4" "git+https://github.com/g-filomena/walkscape"
+pip install -U "cityImage>=3.3,<4" "walkscape[streets]>=0.7,<0.8"
 python pipeline/00_city_preparation.py --city Bologna --place "Bologna, Italy"
 ```
 

@@ -33,10 +33,10 @@ jobs:
           distribution: 'temurin'
           server-id: github
           server-username: g-filomena
-          server-password: ${{ secrets.G_TOKEN }}
+          server-password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish package
         run: mvn -B clean deploy --settings $GITHUB_WORKSPACE/.m2/settings.xml
         env:
           GITHUB_USER: g-filomena
-          GITHUB_TOKEN: ${{ secrets.G_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

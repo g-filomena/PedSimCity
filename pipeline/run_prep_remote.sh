@@ -6,7 +6,7 @@
 # `git pull` before calling this, so the freshest copy of the script runs. This script:
 #   1. locates conda,
 #   2. ensures the pedsimcity-prep environment exists (from environment-prep.yml),
-#   3. makes sure cityImage (from PyPI) and walkscape (checkout or GitHub) are installed,
+#   3. makes sure cityImage (from PyPI) and walkscape (checkout or PyPI) are installed,
 #   4. runs the pipeline, forwarding every argument it was given to the Python script.
 #
 # All arguments are passed straight through to 00_city_preparation.py, e.g.
@@ -74,8 +74,8 @@ fi
 
 # --- ensure cityImage and walkscape are current ----------------------------
 # --upgrade (not install-if-missing) so a new cityImage release actually reaches the server on the
-# next run. Fast when already up to date. walkscape is not on PyPI: a checkout beside this one,
-# otherwise GitHub. Set PREP_SKIP_CITYIMAGE_UPGRADE=1 to leave both as they are in the environment;
+# next run. Fast when already up to date. walkscape comes from a checkout beside this one,
+# otherwise PyPI. Set PREP_SKIP_CITYIMAGE_UPGRADE=1 to leave both as they are in the environment;
 # pipeline/dependencies.py then still says whether they will do.
 if [ -n "${PREP_SKIP_CITYIMAGE_UPGRADE:-}" ]; then
     echo ">> Skipping cityImage and walkscape upgrade (PREP_SKIP_CITYIMAGE_UPGRADE set)"
@@ -86,9 +86,9 @@ else
         echo ">> Installing walkscape from $REPO_ROOT/../walkscape"
         conda run --no-capture-output -n "$ENV_NAME" python -m pip install -e "$REPO_ROOT/../walkscape"
     else
-        echo ">> Installing walkscape from GitHub"
+        echo ">> Installing walkscape from PyPI"
         conda run --no-capture-output -n "$ENV_NAME" python -m pip install --upgrade \
-            "git+https://github.com/g-filomena/walkscape"
+            "walkscape[streets]>=0.7,<0.8"
     fi
 fi
 conda run --no-capture-output -n "$ENV_NAME" python pipeline/dependencies.py

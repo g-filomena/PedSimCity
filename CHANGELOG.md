@@ -15,6 +15,10 @@ it. The code of the published studies is at the tags `plos-one-2020`, `ceus-2021
   `Islands` joined two parts at a time, not always by the shortest way, and the result depended on the
   order of the streets. Agents with a map of their own can take other routes than before with the same
   seed; night agents, who have none, take the same.
+- The city preparation installs walkscape 0.7 from PyPI, unless a checkout is beside this repository.
+  `--sidewalk-policy centrelines` is gone with walkscape's own: a city saved with it is rebuilt with
+  `sidewalks`, with a warning.
+- The release publishes the Java package with the token GitHub gives to each workflow.
 
 ### Performance
 - Two days of activity in Torino with 253 residents, city loading included: 63 s instead of 317-337 s.

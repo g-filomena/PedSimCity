@@ -54,8 +54,8 @@ The rules are tested with `python -m pytest pipeline/tests`, in the preparation 
 `00_city_preparation.py` is one parameterised, **resumable** pipeline built on the
 cityImage API (>= 3.3), with the pedestrian network from
 [walkscape](https://github.com/g-filomena/walkscape). `scripts/build_city.bat` installs them when
-the environment lacks them (cityImage from PyPI, walkscape from a checkout beside this repository,
-otherwise from GitHub), and `python pipeline/dependencies.py` says whether it does. Stages — `network`, `districts`,
+the environment lacks them (cityImage from PyPI, walkscape 0.7 from a checkout beside this repository,
+otherwise from PyPI), and `python pipeline/dependencies.py` says whether it does. Stages — `network`, `districts`,
 `elevation`, `barriers`, `pois`, `buildings`, `sightlines`, `landmarks` — are checkpointed under
 `inputData/<City>/prep_staging/`; re-running resumes after the last completed stage
 (`--force` recomputes; `--stages` selects a subset, e.g. `--stages sightlines,landmarks`).
@@ -83,8 +83,8 @@ the file, not the data. For layers built before this existed, `python pipeline/p
 --city <City> --from-log <run log>` reads the stages back from the run's log.
 
 **How the network is shaped is saved with the city.** `--network-clip-buffer`, `--sidewalk-policy`
-(walkscape's: `sidewalks`, the default, drops a centreline whose sidewalks are drawn as walkways;
-`centrelines` drops the sidewalks), `--min-building-area` (the smallest analysed footprint; smaller
+(walkscape's; `sidewalks`, the only one in 0.7, drops a centreline whose sidewalks are drawn as
+walkways), `--min-building-area` (the smallest analysed footprint; smaller
 buildings only occlude), `--junction-tolerance` and `--along-water-limit` (both below) are written to
 `prep_config.json` like the place and EPSG, and a later run without them uses the saved values, so a
 rebuild cannot fall back to a default that changes every node.
