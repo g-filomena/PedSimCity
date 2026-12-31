@@ -11,7 +11,7 @@ geometry in ``src/main/resources/<City>/<City>_edges.gpkg``, and writes one pane
 
 ``--sheet`` instead draws every candidate the search kept, one row each, to choose from.
 
-    conda run -n pedsimcity-prep python scripts/render_cost_terms.py Torino \\
+    conda run -n pedsimcity-prep python analysis/night/render_cost_terms.py Torino \\
         --routes cost_terms.json --edges cost_terms_edges.csv --candidate 3
 """
 
@@ -33,7 +33,7 @@ from matplotlib.collections import LineCollection  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, to_rgba  # noqa: E402
 from PIL import Image  # noqa: E402
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 SITE_DATA = REPO_ROOT.parent / "inclusivestreets" / "torino-di-notte" / "data"
 BACKGROUND = "#07090f"
 STREET = "#2a2e3b"

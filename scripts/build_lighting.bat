@@ -12,8 +12,8 @@ REM Prompts for the city name.
 rem This script lives in scripts/; ROOT is the repo root one level up.
 set "ROOT=%~dp0..\"
 set "ENV_NAME=pedsimcity"
-set "ENV_FILE=%ROOT%environment.yml"
-set "PROJECT_CONDARC=%ROOT%.condarc"
+set "ENV_FILE=%ROOT%pipeline\environment.yml"
+set "PROJECT_CONDARC=%ROOT%pipeline\.condarc"
 
 REM Avoid Conda warning: "Adding 'defaults' to channel list implicitly is deprecated".
 REM Keep Conda channel config local to this launcher and avoid touching user/global .condarc.

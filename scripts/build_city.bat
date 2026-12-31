@@ -21,8 +21,8 @@ REM Stages checkpoint under <City>\prep_staging\ - re-running resumes automatica
 rem This script lives in scripts/; ROOT is the repo root one level up.
 set "ROOT=%~dp0..\"
 set "ENV_NAME=pedsimcity-prep"
-set "ENV_FILE=%ROOT%environment-prep.yml"
-set "PROJECT_CONDARC=%ROOT%.condarc"
+set "ENV_FILE=%ROOT%pipeline\environment-prep.yml"
+set "PROJECT_CONDARC=%ROOT%pipeline\.condarc"
 
 REM Keep Conda channel config local to this launcher (see build_census.bat).
 set "CONDARC=%PROJECT_CONDARC%"

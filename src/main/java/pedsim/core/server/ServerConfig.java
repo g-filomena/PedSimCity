@@ -13,8 +13,9 @@ import pedsim.core.utilities.LoggerUtil;
  *
  * <p>Lookup order: {@code server.properties} in the working directory (the repo root — the
  * recommended place to edit), then a bundled {@code /server.properties} on the classpath, then
- * built-in defaults. Copy {@code server.properties.example} to {@code server.properties} and fill in
- * your own values. Every key is optional; a blank or missing value falls back to a sensible default.
+ * built-in defaults. Copy {@code scripts/server.properties.example} to {@code server.properties} and
+ * fill in your own values. Every key is optional; a blank or missing value falls back to a sensible
+ * default.
  */
 public final class ServerConfig {
 
@@ -40,7 +41,9 @@ public final class ServerConfig {
         p.load(in);
       } else {
         LoggerUtil.getLogger()
-            .info("No server.properties found; using defaults. Copy server.properties.example.");
+            .info(
+                "No server.properties found; using defaults."
+                    + " Copy scripts/server.properties.example.");
       }
     } catch (IOException e) {
       // fall through to defaults

@@ -21,7 +21,7 @@ import sim.graph.NodeGraph;
 /**
  * The public-transport stops of the city, as the street nodes they are snapped to and the number of
  * departures each serves on a weekday ({@code <City>_transit_stops.csv}, written by {@code
- * scripts/build_transit_layer.py} from the GTFS feed).
+ * pipeline/activity/build_transit_layer.py} from the GTFS feed).
  *
  * <p>A stop is where a journey made by public transport meets the street: the walk to it and from
  * it are pedestrian legs. Which stop an agent uses near a node is drawn among the stops within

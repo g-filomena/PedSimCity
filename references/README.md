@@ -84,7 +84,7 @@ Data the pipeline downloads; each script records the source in the city's proven
 |---|---|---|
 | ISTAT, *Matrici del pendolarismo* 2011 | every commute by origin, destination, motive, mode, departure band and duration band | `pipeline/activity/inbound_commuters_istat.py`; the Turin transit and car shares in `Torino.properties` (commutes inside the city) |
 | ISTAT, *Censimento dell'industria e dei servizi* 2011, `dati-sce_2011.zip` | employees per census section | `pipeline/activity/employment_istat.py` |
-| GTT GTFS (urban network) | stops and weekday departures | `scripts/build_transit_layer.py` |
+| GTT GTFS (urban network) | stops and weekday departures | `pipeline/activity/build_transit_layer.py` |
 | Regione Piemonte rail GTFS (CC-BY 2.5); SFM GTFS 2014-2016, Mobility Database `tfs-664` | which city stations the trains from each origin call at | `pipeline/activity/rail_reach.py` |
 | 5T, `get_pk` (CC-BY); Comune di Torino, `ztl_geo.zip` | parking structures with capacity; the limited-traffic zone | `pipeline/activity/parking_5t_torino.py` |
 | Regione Piemonte, register of accommodation, 2020 (Comune di Torino open data, CC-BY) | beds per establishment, two thirds with coordinates | `pipeline/activity/accommodation_torino.py` |

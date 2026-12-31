@@ -1,6 +1,6 @@
 # PedSimCity remote-run configuration.
 #
-# Copy this file to `server.properties` (same directory, the repo root) and fill in your own
+# Copy this file to `server.properties` in the root of the repository and fill in your own
 # values. `server.properties` is gitignored, so your credentials stay local.
 #
 # Every key is optional: a blank or missing value falls back to a sensible default.

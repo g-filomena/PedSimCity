@@ -26,9 +26,9 @@ fi
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
-ENV_FILE="$REPO_ROOT/environment-prep.yml"
+ENV_FILE="$REPO_ROOT/pipeline/environment-prep.yml"
 if [[ ! -f "$ENV_FILE" ]]; then
-    echo "Missing environment-prep.yml at repo root: $ENV_FILE" >&2
+    echo "Missing environment-prep.yml: $ENV_FILE" >&2
     exit 1
 fi
 

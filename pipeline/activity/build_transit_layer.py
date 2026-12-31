@@ -35,8 +35,8 @@ from pyproj import Transformer
 from scipy.spatial import cKDTree
 from pathlib import Path
 
-# This script lives in scripts/; the repo root is one level up.
-ROOT_DIR = Path(__file__).resolve().parent.parent
+# the root of the repository
+ROOT_DIR = Path(__file__).resolve().parents[2]
 
 
 class GtfsFeed:

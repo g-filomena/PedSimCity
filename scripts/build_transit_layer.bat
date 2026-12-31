@@ -11,8 +11,8 @@ REM Prompts for the city name - no city is named in the Python script.
 rem This script lives in scripts/; ROOT is the repo root one level up.
 set "ROOT=%~dp0..\"
 set "ENV_NAME=pedsimcity"
-set "ENV_FILE=%ROOT%environment.yml"
-set "PROJECT_CONDARC=%ROOT%.condarc"
+set "ENV_FILE=%ROOT%pipeline\environment.yml"
+set "PROJECT_CONDARC=%ROOT%pipeline\.condarc"
 
 REM Keep Conda channel config local to this launcher (see build_lighting.bat).
 set "CONDARC=%PROJECT_CONDARC%"
@@ -66,7 +66,7 @@ if not exist "%ROOT%src\main\resources\%CITY_NAME%\%CITY_NAME%_nodes.gpkg" (
 
 echo Building transit layer for: "%CITY_NAME%"
 
-"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%scripts\build_transit_layer.py" --city "%CITY_NAME%"
+"%CONDA_EXE%" run --no-capture-output -n "%ENV_NAME%" python "%ROOT%pipeline\activity\build_transit_layer.py" --city "%CITY_NAME%"
 set "EXITCODE=%ERRORLEVEL%"
 pause
 exit /b %EXITCODE%

@@ -21,7 +21,7 @@ $PropsFile = Join-Path $RepoRoot 'server.properties'
 if (-not (Test-Path $PropsFile)) {
     Write-Host "Missing server.properties at repo root:" -ForegroundColor Red
     Write-Host "  $PropsFile"
-    Write-Host "Copy server.properties.example to server.properties and fill in your host/key."
+    Write-Host "Copy scripts/server.properties.example to server.properties, in the root of the repository, and fill in your host/key."
     exit 1
 }
 

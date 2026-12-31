@@ -36,7 +36,7 @@ jobs:
           server-password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish package
-        run: mvn -B clean deploy --settings $GITHUB_WORKSPACE/.m2/settings.xml
+        run: mvn -B clean deploy --settings $GITHUB_WORKSPACE/.github/maven-settings.xml
         env:
           GITHUB_USER: g-filomena
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -42,7 +42,7 @@ import ec.util.MersenneTwisterFast;
  * the route.
  *
  * <pre>
- * java -Xmx12g -cp "target/classes;$(cat cp.txt)" scripts/NightCostTermRoutes.java \
+ * java -Xmx12g -cp "target/classes;$(cat cp.txt)" analysis/night/NightCostTermRoutes.java \
  *   --cityName=Torino --out=cost_terms.json [--edges=cost_terms_edges.csv] [--hour=22] \
  *   [--pairs=4000] [--keep=12]
  * </pre>
