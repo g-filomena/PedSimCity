@@ -1,7 +1,5 @@
-"""Statistical zones of England and Wales, from the ONS Open Geography service.
-
-Shared by the ONS adapters (``01_census_ons.py``, ``employment_bres.py``). A zone's name is its local
-authority's followed by a number (``Liverpool 001A``), so the zones of an authority are found by name.
+"""Functions to download the statistical zones of England and Wales from the ONS Open Geography service, used by
+01_census_ons.py and employment_bres.py. The name of a zone includes its local authority (e.g. Liverpool 001A).
 """
 
 from __future__ import annotations
@@ -21,7 +19,7 @@ PAGE = 500
 
 
 def add_arguments(parser) -> None:
-    """``--city`` and ``--authorities``, the same for every ONS adapter."""
+    """The function adds the arguments shared by the ONS scripts (--city and --authorities)."""
     parser.add_argument("--city", required=True, help="folder and file prefix, e.g. Liverpool")
     parser.add_argument("--authorities", default=None,
                         help="local authorities to take the zones of, separated by commas, named as in "
@@ -30,7 +28,7 @@ def add_arguments(parser) -> None:
 
 
 def zones(args, layer: str, code: str, name: str) -> gpd.GeoDataFrame:
-    """The zones of ``layer`` (``service/number``) the city needs: ``code``, ``name``, ``geometry``."""
+    """The function returns code, name and geometry of the zones of the city."""
     if args.authorities:
         wanted = [authority.strip() for authority in args.authorities.split(",") if authority.strip()]
         like = " OR ".join(f"{name} LIKE '{a.replace(chr(39), chr(39) * 2)} %'" for a in wanted)
@@ -57,7 +55,7 @@ def zones(args, layer: str, code: str, name: str) -> gpd.GeoDataFrame:
 
 
 def _query(layer: str, code: str, name: str, conditions: dict) -> gpd.GeoDataFrame:
-    """Every feature that meets ``conditions``, page after page."""
+    """The function downloads all the features that satisfy the conditions."""
     service, number = layer.rsplit("/", 1)
     pages, offset = [], 0
     while True:

@@ -1,13 +1,13 @@
-"""Step 4: build directional lighting lookup.
+"""Step 4: compute the lighting that a pedestrian sees when entering each street segment, in both directions.
 
-Reads (searched in inputData/<City>/ then the resources folder):
-- <City>_edges.gpkg
-- <City>_nodes_2m_densified_illuminated.gpkg (step-3 intermediate)
+For each direction, the mean and the minimum illuminance are computed along the first 15 m of the segment.
 
-Writes:
-- <City>_directional_lighting_lookup.csv -> src/main/resources/<City>/ (read by the sim)
+Input (from inputData/<City>/ or src/main/resources/<City>/):
+- <City>_edges.gpkg;
+- <City>_nodes_2m_densified_illuminated.gpkg, from step 3.
 
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
+Output:
+- src/main/resources/<City>/<City>_directional_lighting_lookup.csv.
 """
 
 from __future__ import annotations
@@ -23,8 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import paths  # noqa: E402
 
 
-# How far ahead a pedestrian reads the street on entering an edge. Fotios, Yang & Uttley (2015)
-# measured fixation on other people at 10.3 m and recommend 15 m as the observation distance.
+# observation distance recommended by Fotios, Yang and Uttley (2015)
 VISIBILITY_HORIZON_M = 15.0
 
 
@@ -55,9 +54,7 @@ def main() -> None:
     if missing:
         raise KeyError(f"Missing required columns in {nodes_2m_path}: {sorted(missing)}")
 
-    # Join sample points to edges by a stable key: the edge's edgeID (matching the parent_edge_id
-    # written by step 3) when available, else the positional index. Avoids relying on both files
-    # being read in the same row order.
+    # points are joined to the edges by edgeID when available, otherwise by index
     use_edge_id = "parent_edge_id" in nodes_2m.columns and "edgeID" in edges.columns
     node_key_col = "parent_edge_id" if use_edge_id else "parent_edge_idx"
     if node_key_col not in nodes_2m.columns:

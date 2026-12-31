@@ -1,37 +1,26 @@
-"""Inbound commuters for PedSimCity — ISTAT adapter (Italian cities).
+"""Prepare the inbound commuters of an Italian city, from the ISTAT commuting matrix.
 
-Writes ``src/main/resources/<City>/<City>_inbound_commuters.csv``: the people who live outside the
-city and travel into it every day to work or study, by where they live, how they travel, when they
-leave home and how long the journey takes. The activity model builds them as agents that arrive in
-the city by that mode and walk from where they arrive.
+The script writes src/main/resources/<City>/<City>_inbound_commuters.csv, with the people who live outside the city and
+travel to it to work or study. In the activity module, they arrive in the city by their mode of transport and continue
+on foot.
 
-Source: ISTAT, Matrice del pendolarismo, 15th Censimento generale della popolazione (9 October
-2011), ``matrix_pendo2011_10112014.txt``. The detailed records (``L``) carry mode, departure band
-and duration; they cover residents in households and, in municipalities over 20,000 residents,
-are estimates from the census sample, hence the decimals. Every flow whose usual place of study
-or work is the city and whose residence is another Italian municipality is kept.
+Columns, the same for any national dataset:
+- origin_id: ID of the municipality of residence;
+- origin_x, origin_y: centroid of the municipality, in the CRS of <City>_edges.gpkg; empty when unknown;
+- motive: work or study;
+- mode: train, tram, metro, bus, coach, works_bus, car_driver, car_passenger, motorbike, bicycle, walk or other;
+- leave_from_min, leave_to_min: time interval of the departure from home (minutes of the day);
+- journey_from_min, journey_to_min: duration of the journey (minutes);
+- female: 1 for women, 0 for men;
+- people: number of people.
 
-The archive is downloaded once into ``inputData/<City>/istat_pendolarismo_2011/``. Where each
-residence municipality is, is the centroid of its 2011 census sections, from the same
-``R<RR>_11_WGS84.zip`` the employment adapter uses; municipalities outside that region get none.
+Source: ISTAT, Matrice del pendolarismo, 15th Censimento generale della popolazione (2011), downloaded into
+inputData/<City>/istat_pendolarismo_2011/. In municipalities with more than 20,000 residents the values are
+estimated from a sample, therefore they are not integers. The centroids are obtained from the census sections of the
+region of the city.
 
-The output schema is the contract the Java side reads, and any national adapter must produce it:
-
-- ``origin_id``          where the commuters live (here the ISTAT municipality code)
-- ``origin_x, origin_y`` its centroid in the CRS of ``<City>_edges.gpkg``; empty when unknown
-- ``motive``             ``work`` or ``study``
-- ``mode``               ``train``, ``tram``, ``metro``, ``bus``, ``coach``, ``works_bus``,
-                         ``car_driver``, ``car_passenger``, ``motorbike``, ``bicycle``, ``walk``
-                         or ``other``
-- ``leave_from_min, leave_to_min``        minutes of the day within which they leave home
-- ``journey_from_min, journey_to_min``    how long the journey takes, in minutes
-- ``female``             1 for women, 0 for men
-- ``people``             how many
-
-ISTAT gives the departure in four bands (before 7:15, 7:15-8:14, 8:15-9:14, after 9:14) and the
-duration in four (up to 15 minutes, 16-30, 31-60, over 60). The open ends are this adapter's
-assumptions, written here once: leaving before 7:15 is taken from 6:00, after 9:14 up to 10:30,
-and a journey over an hour as up to 90 minutes.
+ISTAT provides intervals for departure and duration. The following limits are assumed for the open ones: from 6:00 for the
+departures before 7:15; until 10:30 for those after 9:14; 90 minutes for the journeys longer than one hour.
 
     python pipeline/activity/inbound_commuters_istat.py --city Torino --procom 1272
 """
@@ -83,7 +72,7 @@ def member(archive: zipfile.ZipFile, name: str) -> str:
 
 
 def inbound_flows(matrix_zip, procom: int) -> collections.Counter:
-    """People per (residence, motive, mode, departure, duration, female) commuting into procom."""
+    """The function returns the number of commuters by residence, motive, mode, departure, duration and sex."""
     province, municipality = f"{procom // 1000:03d}", f"{procom % 1000:03d}"
     flows = collections.Counter()
     with zipfile.ZipFile(matrix_zip) as archive:

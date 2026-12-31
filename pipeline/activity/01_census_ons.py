@@ -1,25 +1,18 @@
-"""Census layer for PedSimCity: ONS adapter (cities of England and Wales).
+"""Step 1 (England and Wales): prepare the census layer from the 2021 census, by Lower layer Super Output Area (LSOA).
 
-Writes ``src/main/resources/<City>/<City>_censusData.gpkg``, the same country-neutral schema as the
-ISTAT adapter (``01_census_istat.py``), one polygon per 2021 Lower layer Super Output Area (LSOA):
+The script writes src/main/resources/<City>/<City>_censusData.gpkg, with the same columns as 01_census_istat.py:
+- residents: number of residents of the zone;
+- residence_pct: share of the residents of the city that live in the zone;
+- female_pct: share of women amongst all the residents, since the LSOA tables do not combine sex and age;
+- student_pct, retiree_pct: share of residents aged 15-24 and 65+, amongst those aged 15+.
+The share of workers is not available: the simulation uses the same one across the city.
 
-- ``residents``      people living in the zone
-- ``residence_pct``  share of the city's residents living in the zone
-- ``female_pct``     share of women among ALL the zone's residents: the 2021 tables published for every
-                     LSOA do not cross sex with age, so it is not restricted to adults
-- ``student_pct``    residents aged 15-24 over residents aged 15 and over
-- ``retiree_pct``    residents aged 65 and over, over the same
+Sources (Open Government Licence), stored in inputData/<City>/ons_census_2021/:
+- Census 2021, tables TS008 (sex) and TS007A (age), Nomis. The totals of the two tables differ slightly, because of
+  the ONS disclosure control; the residents are obtained from TS008;
+- LSOA boundaries, December 2021, ONS Open Geography, simplified (SIMPLIFY_M).
 
-There is no ``worker_pct``: the model uses its global share of workers.
-
-Sources (Open Government Licence), kept in ``inputData/<City>/ons_census_2021/``:
-
-- Census 2021 tables TS008 (sex) and TS007A (age by five-year bands), Nomis. ONS perturbs small counts
-  table by table, so the totals of the two differ slightly; ``residents`` is TS008's.
-- LSOA boundaries, December 2021, full resolution, ONS Open Geography. Borders are simplified within
-  ``SIMPLIFY_M`` metres, the same on both sides.
-
-    python pipeline/activity/01_census_ons.py --city Liverpool \\
+    python pipeline/activity/01_census_ons.py --city Liverpool \
         --authorities "Halton,Knowsley,Liverpool,Sefton,St. Helens,Wirral"
 """
 
@@ -49,7 +42,7 @@ SIMPLIFY_M = 1.0
 
 
 def table(name: str, folder: Path) -> pd.DataFrame:
-    """A Census 2021 table by LSOA code, downloaded once."""
+    """The function returns a table of the 2021 census by LSOA, downloaded when it is not available locally."""
     archive = folder / f"census2021-{name}.zip"
     if not archive.exists():
         url = TABLE_URL.format(table=name)
@@ -61,7 +54,7 @@ def table(name: str, folder: Path) -> pd.DataFrame:
 
 
 def population(codes, sex: pd.DataFrame, age: pd.DataFrame) -> pd.DataFrame:
-    """The census columns of the zones ``codes``, from tables TS008 and TS007A."""
+    """The function computes the census columns of the zones from the tables TS008 and TS007A."""
     missing = [code for code in codes if code not in sex.index or code not in age.index]
     if missing:
         raise ValueError(f"{len(missing)} zones are not in the census tables, e.g. {missing[:5]}")

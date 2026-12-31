@@ -1,16 +1,7 @@
-"""Districts on the pedestrian nodes: which district each node is in, and which nodes are gateways.
+"""Functions to assign the pedestrian nodes to districts and to identify the gateways.
 
-cityImage identifies the districts (Louvain on the dual graph of the drive network) and draws them
-as polygons; the nodes of another network, the pedestrian one here, take their district from those
-polygons.
-
-- ``districts_to_nodes_from_polygons``: each node takes the district of the polygon it lies in, or
-  else of the nearest one.
-- ``amend_nodes_membership``: nodes of too-small districts, or cut off from the rest of theirs,
-  join a neighbouring district.
-- ``find_gateways``: a node joined by a street to a node of another district is a gateway.
-
-Nodes are indexed by ``nodeID``; edges have ``u`` and ``v`` (node IDs).
+The districts are identified with cityImage on the dual graph of the drive network, and converted into
+polygons. Here, the nodes of the pedestrian network are assigned to such polygons.
 """
 
 from __future__ import annotations
@@ -26,8 +17,9 @@ INVALID_DISTRICT = 999999
 
 
 def _nearest_district(points: gpd.GeoSeries, gdf: gpd.GeoDataFrame, column: str) -> np.ndarray:
-    """For each point, the district (``column``) of the nearest row of ``gdf``: of several as
-    near, the district most of them have, then the lowest."""
+    """The function returns, for each point, the district of the closest row. When several rows are equally
+    close, the most frequent district amongst them is chosen, then the one with the lowest ID.
+    """
     point_pos, row_pos = gdf.sindex.nearest(points, return_all=True)
     districts = gdf[column].to_numpy()[row_pos]
     found = pd.DataFrame({"point": point_pos, "district": districts})
@@ -42,9 +34,24 @@ def districts_to_nodes_from_polygons(
     partitions_gdf: gpd.GeoDataFrame,
     column: str,
 ) -> gpd.GeoDataFrame:
-    """Assign polygon-based district IDs to nodes: each node takes the district of the polygon it
-    lies in, or else of the nearest. In several polygons, or as near to several, it takes the
-    district most of them belong to, then the lowest."""
+    """The function assigns each node to the district polygon where it lies or, otherwise, to the closest one.
+    When several polygons are equally close, the node is assigned to the most frequent district amongst
+    them, then to the one with the lowest ID.
+
+    Parameters
+    ----------
+    nodes_gdf: Point GeoDataFrame
+        The nodes (junctions) GeoDataFrame.
+    partitions_gdf: Polygon GeoDataFrame
+        The districts GeoDataFrame.
+    column: str
+        The name of the column containing the district IDs.
+
+    Returns
+    -------
+    nodes_gdf: Point GeoDataFrame
+        The updated nodes GeoDataFrame.
+    """
     nodes_gdf = nodes_gdf.copy()
     if partitions_gdf.empty:
         raise ValueError("Cannot assign districts from an empty GeoDataFrame of polygons")
@@ -58,24 +65,33 @@ def amend_nodes_membership(
     column: str,
     min_size_district: int = 10,
 ) -> gpd.GeoDataFrame:
-    """Amend node membership based on connectivity and minimum district size.
+    """The function amends the district of the nodes that belong to a district smaller than
+    min_size_district, or that are disconnected from the rest of their district. These nodes are
+    iteratively assigned to a neighbouring district, until each node belongs to a valid one.
 
-    Nodes of districts smaller than ``min_size_district``, or cut off from the rest of their
-    district, are reassigned to a neighbouring district, pass after pass, until every node belongs
-    to a valid one.
+    Parameters
+    ----------
+    nodes_gdf: Point GeoDataFrame
+        The nodes (junctions) GeoDataFrame.
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame. The network must be connected.
+    column: str
+        The name of the column containing the district IDs.
+    min_size_district: int
+        Minimum number of nodes of a district.
 
-    The network must be connected (cityImage's ``remove_disconnected_islands``): an island can
-    never reach a valid district, so amending it could not finish.
+    Returns
+    -------
+    nodes_gdf: Point GeoDataFrame
+        The updated nodes GeoDataFrame, indexed by nodeID.
 
     Raises
     ------
     ValueError
-        If the network is not connected, if no district reaches ``min_size_district`` (a network
-        smaller than it included), if a pass leaves invalid nodes and amends none, or if amending
-        does not settle within one pass per node. None of these can finish.
+        If the network is not connected, if no district reaches min_size_district, or if some of the
+        nodes cannot be assigned to a valid district.
     """
     nodes_gdf = nodes_gdf.copy()
-    # Node look-ups below use .loc by nodeID, so index by nodeID regardless of the caller's index.
     nodes_gdf = nodes_gdf.set_index("nodeID", drop=False)
     nodes_gdf.index.name = None
 
@@ -86,8 +102,7 @@ def amend_nodes_membership(
             f"No district reaches min_size_district ({min_size_district}) in a network of "
             f"{len(nodes_gdf)} nodes: there is no valid district to amend the nodes into"
         )
-    # Bounded: a run needing more passes than there are nodes is going round in circles, with
-    # nodes trading districts pass after pass.
+    # more iterations than nodes means that the nodes keep exchanging districts
     max_passes = len(nodes_gdf)
     passes = 0
     while INVALID_DISTRICT in nodes_gdf[column].unique():
@@ -100,7 +115,6 @@ def amend_nodes_membership(
         previous = nodes_gdf[column].to_numpy(copy=True)
         nodes_gdf[column] = _amend_pass(nodes_gdf, edges_gdf, column)
         nodes_gdf = _check_disconnected_districts(nodes_gdf, edges_gdf, column, min_size_district)
-        # Compared by value, so a change of dtype alone does not count as progress.
         if np.array_equal(nodes_gdf[column].to_numpy(), previous):
             raise ValueError(
                 "A pass amended no node; " + _describe_invalid_nodes(nodes_gdf, column)
@@ -109,13 +123,13 @@ def amend_nodes_membership(
 
 
 def _describe_invalid_nodes(nodes_gdf: gpd.GeoDataFrame, column: str) -> str:
-    """Name the nodes still without a valid district, the first 20 of them."""
+    """The function lists the nodes without a valid district (the first 20), for the error messages."""
     invalid = nodes_gdf.loc[nodes_gdf[column] == INVALID_DISTRICT, "nodeID"].tolist()
     return f"{len(invalid)} node(s) cannot be amended into a valid district: {invalid[:20]}"
 
 
 def _require_connected(nodes_gdf: gpd.GeoDataFrame, edges_gdf: gpd.GeoDataFrame) -> None:
-    """Raise if the network is not a single connected component."""
+    """The function raises an error when the network is not connected."""
     graph = nx.Graph()
     graph.add_nodes_from(nodes_gdf["nodeID"])
     graph.add_edges_from(zip(edges_gdf["u"], edges_gdf["v"], strict=True))
@@ -131,10 +145,8 @@ def _amend_pass(
     edges_gdf: gpd.GeoDataFrame,
     column: str,
 ) -> pd.Series:
-    """One pass of amending: every invalid node joins its most plausible neighbouring district.
-
-    The districts are read as they stand at the start of the pass; ``nodes_gdf`` is indexed by
-    ``nodeID``.
+    """The function executes one iteration of the amendment: each invalid node is assigned to one of the
+    neighbouring districts, as defined at the beginning of the iteration.
     """
     amended = nodes_gdf[column].astype(int)
     invalid = nodes_gdf.index[nodes_gdf[column] == INVALID_DISTRICT]
@@ -157,9 +169,10 @@ def _amend_node_membership(
     nodes_gdf: gpd.GeoDataFrame,
     column: str,
 ) -> int:
-    """The district an invalid node joins: the one most of its neighbours belong to; of districts
-    as many belong to, that of the nearest of those neighbours, then the lowest;
-    ``INVALID_DISTRICT`` when no neighbour has a valid one."""
+    """The function returns the district to which most of the neighbours of a node belong. In case of a tie,
+    the district of the closest neighbour is chosen, then the one with the lowest ID. It returns
+    INVALID_DISTRICT when none of the neighbours has a valid district.
+    """
     positions = nodes_gdf.index.get_indexer(pd.unique(np.asarray(neighbours)))
     tmp_nodes = nodes_gdf.iloc[np.sort(positions[positions >= 0])]
     tmp_nodes = tmp_nodes[tmp_nodes[column] != INVALID_DISTRICT]
@@ -172,8 +185,7 @@ def _amend_node_membership(
     if len(tied) == 1:
         return int(tied[0])
 
-    # Of the districts as many neighbours belong to, the nearest neighbour's; at the same
-    # distance, the lowest district.
+    # tie: closest neighbour, then lowest ID
     candidates = tmp_nodes[tmp_nodes[column].isin(tied)]
     distance = candidates.geometry.distance(nodes_gdf.loc[node_id].geometry).to_numpy()
     nearest = candidates[column].to_numpy()[np.isclose(distance, distance.min())]
@@ -186,13 +198,9 @@ def _check_disconnected_districts(
     column: str,
     min_size: int = 10,
 ) -> gpd.GeoDataFrame:
-    """Mark too-small/disconnected districts as invalid.
-
-    A district of fewer than ``min_size`` nodes is invalid. Otherwise only its largest part
-    connected by its own streets (both ends in the district) keeps it; the other nodes are
-    invalid. Of two largest parts, the one with the lowest point (smallest x, then y) stays.
-    One graph holds the streets inside every district, so its connected components are the
-    districts' parts.
+    """The function marks as invalid the nodes of the districts with fewer than min_size nodes, and the nodes
+    disconnected from the largest component of their district. When two components have the same size, the
+    one that includes the node with the lowest x (then y) coordinate is kept.
     """
     nodes_gdf = nodes_gdf.copy()
     districts = nodes_gdf[column]
@@ -214,8 +222,7 @@ def _check_disconnected_districts(
     graph.add_nodes_from(district_of.index)
     graph.add_edges_from(zip(u[inside], v[inside], strict=True))
 
-    # Of a district's largest parts, the one with the lowest point (smallest x, then y) stays,
-    # whatever the order of the rows.
+    # largest component per district; tie: lowest x, then y
     point = {node: (p.x, p.y) for node, p in zip(node_ids, nodes_gdf.geometry, strict=True)}
     best: dict[Any, tuple[int, tuple[int, tuple[float, float]]]] = {}
     component_of: dict[Any, int] = {}
@@ -239,11 +246,22 @@ def find_gateways(
     edges_gdf: gpd.GeoDataFrame,
     column: str,
 ) -> gpd.GeoDataFrame:
-    """Identify nodes lying on a district boundary.
+    """The function identifies the gateways, namely the nodes connected to at least one node that belongs to a
+    different district.
 
-    ``gateway`` is 1 for a node joined by a street to a node of another district (``column``),
-    otherwise 0. A missing district counts as a district of its own; the ends of a street that
-    are not in ``nodes_gdf`` are ignored.
+    Parameters
+    ----------
+    nodes_gdf: Point GeoDataFrame
+        The nodes (junctions) GeoDataFrame.
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    column: str
+        The name of the column containing the district IDs.
+
+    Returns
+    -------
+    nodes_gdf: Point GeoDataFrame
+        The updated nodes GeoDataFrame, with the column "gateway" (1 or 0).
     """
     nodes_gdf = nodes_gdf.copy()
     district = pd.Series(pd.factorize(nodes_gdf[column])[0], index=nodes_gdf["nodeID"].to_numpy())

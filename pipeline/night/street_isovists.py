@@ -1,11 +1,11 @@
-"""Street isovists for a city: how open each street is and how many corners along it hide what is
-beyond them, from walkscape's street_isovists over the city's building footprints.
+"""Compute the isovists along the street segments of a city, by means of walkscape.
 
-Writes ``src/main/resources/<City>/<City>_street_isovists.csv`` (the measures by ``edgeID``, which
-the night module reads), and for looking at them ``<out>/<City>_street_isovists.gpkg`` and two
-maps, ``<City>_isovist_area.png`` and ``<City>_isovist_occlusions.png``. The measures are keyed by
-``edgeID``, so they must be recomputed after every network rebuild.
-Run in the pedsimcity-prep environment, with walkscape (see pipeline/dependencies.py):
+The measures describe how open each street segment is (minimum and mean isovist area) and how many corners along it
+hide what lies beyond (occlusions). They are computed on the building footprints and written in
+src/main/resources/<City>/<City>_street_isovists.csv, by edgeID. A GeoPackage and two maps are saved in --out, for
+inspection.
+
+The script should be executed again when the network is rebuilt.
 
     python pipeline/night/street_isovists.py Torino --workers 8
 """

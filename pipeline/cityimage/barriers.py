@@ -1,17 +1,13 @@
-"""Barriers on the streets: which rivers, parks, railways and main roads each street has beside it.
+"""Functions to associate the street segments with the barriers of the city.
 
-cityImage gives the water, railways and main roads of a city (``barriers_from_osm``); the simulation
-needs them on the streets it walks. The park barriers are built here.
+The water, railway and road barriers are obtained with cityImage; the park barriers are created here. The
+barriers along or around each street segment are then identified and stored as lists of barrierIDs:
+- a_rivers: water barriers along the segment;
+- w_parks: parks that the segment enters;
+- p_barr, n_barr: positive (water, parks) and negative (railways, main roads) barriers.
 
-- ``park_barriers``: the outline of each large park of OSM.
-- ``one_barrier_per_reach``: the two banks of a river, from one confluence to the next, as one barrier.
-- ``along_water``: ``a_rivers``, the water a street is along, and ``bridge``, whether it crosses water.
-- ``first_streets``: the first street on each side of a barrier.
-- ``along_within_parks``: ``w_parks``, the parks a street is in.
-- ``barriers_along``: the barriers along every street.
-
-Edges have an ``edgeID``; barriers have a ``barrierID`` (a barrier can have several rows) and a
-``barrier_type``. Both are in one CRS, in metres.
+The edges GeoDataFrame needs an edgeID; the barriers GeoDataFrame needs a barrierID and a barrier_type.
+Several rows can share the same barrierID. Both should be projected, in metres.
 """
 
 from __future__ import annotations
@@ -24,33 +20,42 @@ import pandas as pd
 import shapely
 
 
-# Metres: how far from the water the first street can be and still be along it.
+# maximum distance between the water and a segment along it (m)
 ALONG_WATER_M = 100.0
-# The ways of OSM (``highway``) that are not a street of their own, unless they are the sidewalk of one.
+# OSM highway values that indicate a path
 PATHS = ("footway", "path", "cycleway", "steps", "track", "bridleway", "corridor")
-# Square metres: a smaller park is no barrier.
+# minimum area of a park to be considered a barrier (m2)
 PARK_MIN_M2 = 100_000.0
-# Metres: a gap or a hole of a park narrower than twice this is closed.
+# gaps and holes of a park narrower than twice this value are closed (m)
 _PARK_GAP = 10.0
-# Metres: the water's edge is looked at from a point every so often.
+# distance between the points considered along a barrier (m)
 _STEP = 5.0
-# Metres: a street is the first one when it is for at least this much of the water's edge, or for half
-# its own length if it is shorter than twice that.
+# minimum length of a barrier for which a segment has to be the first one, or half of the length of the
+# segment when this is shorter than twice the value (m)
 _FACING = 10.0
-# Metres: a street this far from the shore, over a water surface, is on a bridge or a pier.
+# distance from the shore beyond which a segment above the water is a bridge or a pier (m)
 _OFF_SHORE = 10.0
-# Metres: how far from its axis the bank of a river can be.
+# maximum distance between the bank of a river and its axis (m)
 _BANK_TO_AXIS = 300.0
-# Metres: how far along the same water's edge a stretch no axis is seen from (behind a bend, a pier)
-# takes the reach of the next one.
+# maximum distance from which a part of a bank without a visible axis takes the axis of the adjacent part (m)
 _NEXT_STRETCH = 100.0
 
 
 def park_barriers(parks_gdf: gpd.GeoDataFrame, min_area: float = PARK_MIN_M2) -> gpd.GeoDataFrame:
-    """One barrier (``barrier_type`` ``park``) for each park of at least ``min_area``: its outline.
+    """The function creates a barrier from the outline of each large park. Adjacent parks are not merged. Holes
+    wider than 20 m (e.g. ponds) are part of the outline, whereas narrower ones are closed.
 
-    ``parks_gdf`` are OSM's ``leisure=park`` features, in metres. Parks are never merged, however near. A
-    hole wider than 20 m (an enclave, a pond) is part of the outline; a narrower one is closed.
+    Parameters
+    ----------
+    parks_gdf: Polygon GeoDataFrame
+        The parks (leisure = park) from OSM.
+    min_area: float
+        Minimum area, in square metres, for a park to be considered a barrier.
+
+    Returns
+    -------
+    park_barriers: LineString GeoDataFrame
+        The park barriers GeoDataFrame.
     """
     parks = parks_gdf.geometry[parks_gdf.geometry.area >= min_area]
     closed = parks.buffer(_PARK_GAP).buffer(-_PARK_GAP)
@@ -65,16 +70,26 @@ def park_barriers(parks_gdf: gpd.GeoDataFrame, min_area: float = PARK_MIN_M2) ->
 def one_barrier_per_reach(
     barriers_gdf: gpd.GeoDataFrame, waterways_gdf: gpd.GeoDataFrame | None
 ) -> gpd.GeoDataFrame:
-    """The barriers with the two banks of each reach of a river or canal in one row.
+    """The function merges the two banks of a river, or canal, into one barrier. cityImage returns the banks as
+    separate barriers, but an agent that has reached the river does not need to reach its other bank too.
+    Rivers are divided at the confluences: with one barrier for the entire river, an agent may be directed
+    towards a point of the river behind them.
 
-    cityImage gives the banks as different barriers, often in several pieces. For who walks they are one
-    river: having reached it, one does not have to reach its other bank too. A reach goes from one
-    confluence to the next of the ``waterways_gdf`` (OSM's axes): the whole river as one barrier would
-    draw an agent to its nearest point, which may be behind them.
+    Each part of the banks is assigned to the closest axis across the water, within 300 m; when there is
+    none, to the axis of the adjacent part, within 100 m. Water bodies without an axis (lakes, sea) are not
+    modified.
 
-    Each stretch of the water's edge goes to the reach it runs on, or whose axis is nearest over water,
-    within 300 m; a stretch with none, to that of the same edge within 100 m. Water with no axis (a lake,
-    the sea) keeps its rows.
+    Parameters
+    ----------
+    barriers_gdf: LineString GeoDataFrame
+        The barriers GeoDataFrame.
+    waterways_gdf: LineString GeoDataFrame
+        The axes of rivers and canals from OSM.
+
+    Returns
+    -------
+    barriers_gdf: LineString GeoDataFrame
+        The updated barriers GeoDataFrame.
     """
     water = barriers_gdf["barrier_type"] == "water"
     axes = _reaches(waterways_gdf, barriers_gdf.crs)
@@ -87,7 +102,7 @@ def one_barrier_per_reach(
         middles, predicate="dwithin", distance=_BANK_TO_AXIS)
     to_axis = shapely.shortest_line(middles[piece_ix], axes[axis_ix])
     distance = shapely.length(to_axis)
-    # Over water: no other water's edge between the two, the axis itself being one where it is on land.
+    # the axis is reached across the water, without crossing another bank
     reached = (distance <= 1.0) | ~_crosses(to_axis, pieces)
     nearest = (
         pd.DataFrame({"piece": piece_ix, "axis": axis_ix, "distance": distance})[reached]
@@ -98,7 +113,7 @@ def one_barrier_per_reach(
     reach[nearest["piece"]] = nearest["axis"]
     reach = _with_neighbours(reach, middles, row)
 
-    # The reaches first, then what is left of each of the other rows.
+    # one row per river section, followed by the remaining rows
     keys = pd.DataFrame({"alone": reach < 0, "key": np.where(reach < 0, row, reach)})
     members = list(keys.groupby(["alone", "key"]).indices.values())
     merged = barriers_gdf[water].iloc[[row[m[0]] for m in members]].copy()
@@ -113,11 +128,26 @@ def along_water(
     limit: float = ALONG_WATER_M,
     water_surfaces: gpd.GeoSeries | None = None,
 ) -> gpd.GeoDataFrame:
-    """Add ``a_rivers``, the water barriers each street is along: those it is the first street from
-    (``first_streets``), within ``limit``, and ``bridge``, true for a street crossing water or, given the
-    ``water_surfaces`` (polygons), over it. The edges come back indexed by ``edgeID``.
+    """The function identifies the water barriers along each street segment ("a_rivers") and the segments that
+    cross the water ("bridge"). A segment is along the water when it is the first one from it (see
+    first_streets). When the first segment is a path, the first road behind it is considered too, as an
+    agent may not know the path.
 
-    Behind a path (``is_path``) the first road is along the water too: an agent may not know the path.
+    Parameters
+    ----------
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    barriers_gdf: LineString GeoDataFrame
+        The barriers GeoDataFrame.
+    limit: float
+        Maximum distance, in metres, between a segment and the water.
+    water_surfaces: Polygon GeoSeries
+        The water surfaces, used to identify the segments above the water (bridges, piers).
+
+    Returns
+    -------
+    edges_gdf: LineString GeoDataFrame
+        The updated street segments GeoDataFrame, indexed by edgeID.
     """
     edges_gdf = edges_gdf.set_index("edgeID", drop=False)
     edges_gdf.index.name = None
@@ -131,8 +161,19 @@ def along_water(
 
 
 def is_path(edges_gdf: gpd.GeoDataFrame) -> np.ndarray:
-    """Which edges are paths and no part of a road: by ``streetClass``, the class of the road for a sidewalk
-    (``street_classes``), or by ``highway``."""
+    """The function identifies the segments that are paths and not part of a road. The column "streetClass" is
+    used, where a sidewalk has the class of its road, or "highway" when "streetClass" is not available.
+
+    Parameters
+    ----------
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+
+    Returns
+    -------
+    array of bool
+        Whether each segment is a path.
+    """
     column = next((c for c in ("streetClass", "highway") if c in edges_gdf), None)
     if column is None:
         return np.zeros(len(edges_gdf), dtype=bool)
@@ -146,14 +187,31 @@ def first_streets(
     leave_out: np.ndarray | None = None,
     paths: np.ndarray | None = None,
 ) -> pd.Series:
-    """The IDs of the barriers each street is the first one from, as a Series indexed like
-    ``edges_gdf``.
+    """The function identifies the first street segment on each side of the barriers. From each point of a
+    barrier, this is the closest segment within the limit; when two segments are equally close, the more
+    parallel to the barrier is chosen.
 
-    From every point of a barrier, the first street is the nearest within ``limit`` on each side; of
-    two as near, the one more parallel to the barrier, so that a street ending on a riverside road is
-    not taken with it. Streets seen across another barrier of ``barriers_gdf`` (the opposite bank), or
-    in ``leave_out``, are not considered, nor is a street for a barrier it touches or crosses. Where the
-    first street is one of the ``paths``, the first of the others behind it counts as well.
+    The segments that touch or cross the barrier, and those visible only across another barrier (e.g. on the
+    opposite bank), are not considered.
+
+    Parameters
+    ----------
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    barriers_gdf: LineString GeoDataFrame
+        The barriers GeoDataFrame.
+    limit: float
+        Maximum distance, in metres, between a segment and a barrier.
+    leave_out: array of bool
+        The segments to be ignored.
+    paths: array of bool
+        The segments that are paths. When the first segment is a path, the first one behind it that is
+        not a path is included too.
+
+    Returns
+    -------
+    Series
+        The list of barrierIDs of each segment, indexed as edges_gdf.
     """
     result: list[list[int]] = [[] for _ in range(len(edges_gdf))]
     lines = edges_gdf.geometry.to_numpy()
@@ -168,7 +226,7 @@ def first_streets(
         middles, predicate="dwithin", distance=limit)
     street_ix = streets[street_ix]
 
-    # Without the streets that meet the barrier they are seen from.
+    # exclude the segments that touch or cross the barrier
     line_ix, met_ix = shapely.STRtree(pieces).query(lines, predicate="intersects")
     meeting = set(zip(line_ix.tolist(), ids[row[met_ix]].tolist(), strict=True))
     meets = [pair in meeting
@@ -209,10 +267,20 @@ def first_streets(
 def along_within_parks(
     edges_gdf: gpd.GeoDataFrame, barriers_gdf: gpd.GeoDataFrame
 ) -> gpd.GeoDataFrame:
-    """Add ``w_parks``: the parks whose area each street enters, not those it only touches.
+    """The function identifies the parks that each street segment enters ("w_parks"). Segments that only touch
+    the park, lie in one of its holes, or run between two parks are not within a park.
 
-    A park's area is rebuilt from its own outline, so a street in a hole of a park (an enclave, a
-    pond) is not within it, and a street between two parks is within neither.
+    Parameters
+    ----------
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    barriers_gdf: LineString GeoDataFrame
+        The barriers GeoDataFrame.
+
+    Returns
+    -------
+    edges_gdf: LineString GeoDataFrame
+        The updated street segments GeoDataFrame.
     """
     edges_gdf = edges_gdf.copy()
     edges_gdf["w_parks"] = _crossing(edges_gdf.geometry, _park_areas(barriers_gdf))
@@ -222,36 +290,44 @@ def along_within_parks(
 def barriers_along(
     edges_gdf: gpd.GeoDataFrame, barriers_gdf: gpd.GeoDataFrame, offset: float = 100
 ) -> pd.Series:
-    """The IDs of the barriers along each street, as a Series indexed like ``edges_gdf``.
+    """The function identifies the barriers along each street segment. A barrier is along a segment when it lies
+    within the offset, does not touch or cross the segment, and no other segment stands between the two. The
+    rows with the same barrierID are considered as one barrier.
 
-    A barrier is along a street when it comes within ``offset`` of it without touching or crossing
-    it, and the straight line from the street's midpoint to the nearest point of the barrier crosses
-    no other street near this one (one whose bounding box meets the street's ``offset`` buffer's). A
-    barrier of several rows is judged as one: it is left out when any row meets the street, and
-    listed once, where its first row is.
+    Parameters
+    ----------
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    barriers_gdf: LineString GeoDataFrame
+        The barriers GeoDataFrame.
+    offset: float
+        Maximum distance, in metres, between a segment and a barrier.
+
+    Returns
+    -------
+    Series
+        The list of barrierIDs of each segment, indexed as edges_gdf.
     """
     lines = edges_gdf.geometry.to_numpy()
     if barriers_gdf.empty or len(lines) == 0:
         return pd.Series([[] for _ in lines], index=edges_gdf.index, dtype=object)
 
-    # 16 segments per quarter circle, as geometry.buffer(): shapely.buffer() defaults to 8, whose
-    # coarser ends leave out a barrier a few centimetres inside the offset.
+    # quad_segs = 16 as in geometry.buffer(); shapely.buffer() uses 8 by default, less precise at the ends
     buffers = shapely.buffer(lines, offset, quad_segs=16)
     barrier_geometries = barriers_gdf.geometry.to_numpy()
     barrier_ids = barriers_gdf["barrierID"].to_numpy()
 
-    # Every (street, barrier) pair within offset, without the barriers that touch or cross the street.
+    # (segment, barrier) pairs within the offset, excluding barriers that touch or cross the segment
     line_ix, barrier_ix = barriers_gdf.sindex.query(buffers, predicate="intersects")
     meeting = shapely.intersects(lines[line_ix], barrier_geometries[barrier_ix])
     keep = _without_ids(line_ix, barrier_ix, meeting, barrier_ids)
     line_ix, barrier_ix = line_ix[keep], barrier_ix[keep]
 
-    # The sight line from the street's midpoint to the barrier's nearest point.
+    # line from the midpoint of the segment to the closest point of the barrier
     midpoints = shapely.line_interpolate_point(lines, 0.5, normalized=True)
     sight_lines = shapely.shortest_line(midpoints[line_ix], barrier_geometries[barrier_ix])
 
-    # A pair is blocked by another street crossing its sight line, among the streets whose bounding
-    # box meets that of the street's buffer.
+    # exclude the pairs with another segment in between
     pair_ix, blocker_ix = edges_gdf.sindex.query(sight_lines, predicate="intersects")
     not_itself = blocker_ix != line_ix[pair_ix]
     pair_ix, blocker_ix = pair_ix[not_itself], blocker_ix[not_itself]
@@ -271,7 +347,7 @@ def barriers_along(
 
 
 def _reaches(waterways_gdf: gpd.GeoDataFrame | None, crs: Any) -> np.ndarray:
-    """The axes above ground of ``waterways_gdf`` as lines from one confluence, or end, to the next."""
+    """The function returns the axes of rivers and canals, without tunnels, divided at the confluences."""
     if waterways_gdf is None or waterways_gdf.empty:
         return np.array([])
     axes = waterways_gdf[waterways_gdf.geom_type.isin(["LineString", "MultiLineString"])]
@@ -283,8 +359,9 @@ def _reaches(waterways_gdf: gpd.GeoDataFrame | None, crs: Any) -> np.ndarray:
 
 
 def _with_neighbours(reach: np.ndarray, middles: np.ndarray, row: np.ndarray) -> np.ndarray:
-    """``reach`` with the pieces that have none (-1) taking that of the nearest piece of their ``row``
-    within ``_NEXT_STRETCH``."""
+    """The function assigns the parts of the banks without an axis (-1) to the axis of the closest part of the
+    same row, within _NEXT_STRETCH.
+    """
     reach, has = reach.copy(), reach >= 0
     for r in np.intersect1d(row[has], row[~has]):
         known, unknown = np.flatnonzero(has & (row == r)), np.flatnonzero(~has & (row == r))
@@ -295,7 +372,9 @@ def _with_neighbours(reach: np.ndarray, middles: np.ndarray, row: np.ndarray) ->
 
 
 def _nearest_on_each_side(seen: pd.DataFrame) -> pd.DataFrame:
-    """Of the streets ``seen`` from each piece, the nearest on each side; the more parallel of two."""
+    """The function selects, for each part of the barriers, the closest segment on each side; the more parallel
+    one when two are equally close.
+    """
     nearest = seen.groupby(["piece", "left"])["distance"].transform("min")
     return (
         seen[seen["distance"] <= nearest + 0.01]
@@ -305,8 +384,9 @@ def _nearest_on_each_side(seen: pd.DataFrame) -> pd.DataFrame:
 
 
 def _over_water(lines: np.ndarray, water_surfaces: gpd.GeoSeries | None) -> np.ndarray:
-    """Which lines run over water, off the shore: at two of the points at a quarter, half and three
-    quarters of their length."""
+    """The function identifies the lines above the water: those with at least two of the points at 25%, 50% and
+    75% of their length on a water surface.
+    """
     over = np.zeros(len(lines), dtype=int)
     if water_surfaces is None or len(water_surfaces) == 0:
         return over > 1
@@ -319,7 +399,9 @@ def _over_water(lines: np.ndarray, water_surfaces: gpd.GeoSeries | None) -> np.n
 
 
 def _pieces(geometries: np.ndarray, step: float) -> tuple[np.ndarray, np.ndarray]:
-    """The lines cut at their vertices and at least every ``step``, and the geometry each comes from."""
+    """The function divides the lines at their vertices, and at least every step metres. It returns the parts and
+    the position of the geometry each part comes from.
+    """
     parts, part_of = shapely.get_parts(geometries, return_index=True)
     coordinates, line = shapely.get_coordinates(shapely.segmentize(parts, step), return_index=True)
     same = line[:-1] == line[1:]
@@ -329,10 +411,10 @@ def _pieces(geometries: np.ndarray, step: float) -> tuple[np.ndarray, np.ndarray
 
 
 def _crosses(views: np.ndarray, pieces: np.ndarray) -> np.ndarray:
-    """Which ``views``, lines leaving a piece, meet another of the ``pieces`` on their way."""
+    """The function identifies the views that cross one of the pieces, other than the one they start from."""
     ends = shapely.get_coordinates(views).reshape(-1, 2, 2)
     length = np.maximum(np.hypot(*(ends[:, 1] - ends[:, 0]).T), 1e-9)
-    # They start on a piece: from a step further on.
+    # the views start from a piece: move the first point slightly forward
     ends[:, 0] += (ends[:, 1] - ends[:, 0]) * np.minimum(0.5, 0.5 / length)[:, None]
     crossing = np.zeros(len(views), dtype=bool)
     crossing[shapely.STRtree(pieces).query(shapely.linestrings(ends), predicate="intersects")[0]] = True
@@ -340,7 +422,7 @@ def _crosses(views: np.ndarray, pieces: np.ndarray) -> np.ndarray:
 
 
 def _direction(lines: np.ndarray) -> np.ndarray:
-    """The unit vectors from the start to the end of ``lines``."""
+    """The function returns the unit vector from the start to the end of each line."""
     coordinates, line = shapely.get_coordinates(lines, return_index=True)
     first = np.searchsorted(line, np.arange(len(lines)))
     last = np.append(first[1:], len(line)) - 1
@@ -349,11 +431,8 @@ def _direction(lines: np.ndarray) -> np.ndarray:
 
 
 def _park_areas(barriers_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """The parks of a barrier layer as polygons, with their ``barrierID``.
-
-    Each park's area is built from its own outline (the rows of its ``barrierID``): an inner ring is
-    a hole of it, another park never is. An outline that is not closed (clipped by a study area)
-    bounds no area.
+    """The function converts the outlines of the parks into polygons. Inner rings are holes; an outline that is
+    not closed, as clipped by the study area, does not generate a polygon.
     """
     rings = barriers_gdf[barriers_gdf["barrier_type"] == "park"]
     ids: list[Any] = []
@@ -370,8 +449,9 @@ def _park_areas(barriers_gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def _crossing(lines: gpd.GeoSeries, barriers_gdf: gpd.GeoDataFrame) -> list[list[int]]:
-    """For each line, the barriers it intersects, without those it only touches. A barrier with any
-    row touching the line is left out, as are its other rows."""
+    """The function returns, for each line, the barriers that intersect it. A barrier that touches the line with
+    any of its rows is excluded.
+    """
     if barriers_gdf.empty or len(lines) == 0:
         return [[] for _ in range(len(lines))]
     line_geometries = lines.to_numpy()
@@ -386,8 +466,9 @@ def _crossing(lines: gpd.GeoSeries, barriers_gdf: gpd.GeoDataFrame) -> list[list
 def _without_ids(
     line_ix: np.ndarray, barrier_ix: np.ndarray, flagged: np.ndarray, barrier_ids: np.ndarray
 ) -> np.ndarray:
-    """Which (line, barrier row) pairs to keep: not those of a barrier with any pair flagged for the
-    line, so a barrier of several rows is judged as one."""
+    """The function returns which (line, barrier) pairs to keep, excluding the barriers with at least one flagged
+    row for that line.
+    """
     flagged_ids = set(zip(line_ix[flagged], barrier_ids[barrier_ix[flagged]], strict=True))
     return np.array(
         [
@@ -401,7 +482,7 @@ def _without_ids(
 def _ids_per_line(
     n_lines: int, line_ix: np.ndarray, barrier_ix: np.ndarray, barrier_ids: np.ndarray
 ) -> list[list[int]]:
-    """Barrier IDs by line, as Python ints: each ID once, in the order of its first row."""
+    """The function returns the list of barrierIDs of each line, without duplicates."""
     result: list[list[int]] = [[] for _ in range(n_lines)]
     ids = barrier_ids.tolist()
     order = np.lexsort((barrier_ix, line_ix))

@@ -1,13 +1,7 @@
-"""Turin adapter for ``parking.py``: the 5T parking feed and the Comune's limited-traffic zones.
+"""Download the input of parking.py for Turin, into inputData/<City>/parking/:
 
-Downloads, into ``inputData/<City>/parking/``:
-
-- ``parking.csv`` from 5T's ``https://opendata.5t.torino.it/get_pk`` (CC-BY): the parking
-  structures' names, positions and capacity (``Total``), as ``parking.py`` reads them (``name``,
-  ``lat``, ``lon``, ``capacity``). The feed's occupancy is a snapshot and is not kept.
-- ``ztl_geo.zip``, the ZTL perimeters, from the Comune di Torino geoportal.
-
-Then run ``parking.py`` on them, as its docstring shows.
+- parking.csv: name, lat, lon and capacity of the car parks, from 5T (https://opendata.5t.torino.it/get_pk, CC-BY);
+- ztl_geo.zip: limited traffic zones, from the geoportal of the Comune di Torino.
 
     python pipeline/activity/parking_5t_torino.py --city Torino
 """

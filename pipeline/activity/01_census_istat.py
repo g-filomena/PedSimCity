@@ -1,43 +1,22 @@
-"""Step 1: build the census layer for PedSimCity — ISTAT adapter (Italian cities).
+"""Step 1 (Italy): prepare the census layer from the ISTAT census sections.
 
-This script is **ISTAT-specific**: it reads the raw Italian census-section layer
-<city>_censusData_raw.gpkg (sezioni di censimento with the ISTAT ``P*`` population
-variables) and writes the enriched <city>_censusData.gpkg the Java side loads.
+The script reads <City>_censusData_raw.gpkg, with the ISTAT population variables (P*), and writes
+src/main/resources/<City>/<City>_censusData.gpkg. The layer is used to assign the agents a home, their sex and their
+persona. The original file is not modified.
 
-The census is **population structure only** — it drives home spawning, the absolute
-population size, the persona mix and each agent's sex. Destination
-attraction (work/leisure/night places) is *not* a census matter: it comes from the
-OSM use tags on `<City>_POIs.gpkg` and the buildings layer, both produced by
-`00_city_preparation.py`.
+Columns, the same for any national census:
+- residents: number of residents of the zone;
+- residence_pct: share of the residents of the city that live in the zone;
+- female_pct: share of women amongst the adults (15+) of the zone;
+- retiree_pct, student_pct, worker_pct: share of residents aged 65+, aged 15-24, and employed (15-64), amongst the
+  adults of the zone. They are only included when the census provides the age bands (P14-P29) and the number of
+  employed residents (P101); otherwise, the simulation uses the same shares across the city;
+- centroid_lat: latitude of the centroid of the city (WGS84).
 
-The *output* schema is country-neutral — it is the contract any national census
-adapter must produce (01_census_ons.py does for England and Wales):
-- residence_pct       share of the city's residents living in the zone
-- residents           absolute per-zone headcount
-- female_pct          share of the zone's ADULT (15+) residents who are women
-- retiree_pct         share of the zone's ADULT (15+) residents aged 65+   (optional)
-- student_pct         share of the zone's ADULT (15+) residents aged 15-24 (optional)
-- worker_pct          share of the zone's ADULT (15+) residents employed, 15-64 (optional)
-- centroid_lat        latitude (WGS84) of the city centroid, same value on every zone
+The ISTAT names of the fields are translated on the basis of <City>_census_metaData.xlsx (column EnglishFieldName),
+when available.
 
-The last three condition the activity model's persona mix on where agents live (elderly
-neighbourhoods spawn more retirees, employed neighbourhoods more workers); they are emitted
-only when the raw census carries the ISTAT age bands (P14-P29) / the employment count (P101),
-and the Java side falls back to global persona shares without them.
-
-The raw layer keeps the **original ISTAT field names** (``P*``, ``SEZ21_ID``,
-``COD_TIPO_S`` …). The ISTAT-to-friendly translation lives in the sidecar workbook
-``<City>_census_metaData.xlsx`` (both sheets carry an ``EnglishFieldName`` column): this
-adapter reads the raw by its ISTAT names and applies that mapping so the *final product*
-carries friendly names only — no ISTAT codes leak into the enriched census the Java side
-loads. The workbook is optional; a built-in fallback covers the identifier columns this
-step depends on.
-
-The raw census is read from `inputData/<City>/` (or the resources folder) and the
-enriched output is written to `src/main/resources/<City>/`; the raw file is left
-untouched, so this step is safe to re-run.
-
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
+    python pipeline/activity/01_census_istat.py --city Torino
 """
 
 from __future__ import annotations
@@ -104,14 +83,7 @@ FALLBACK_RENAMES = {
 
 
 def load_field_renames(city: str) -> dict[str, str]:
-    """ISTAT field name -> friendly name, read from ``<City>_census_metaData.xlsx``.
-
-    In both metadata sheets the first column is the ISTAT field name and the
-    ``EnglishFieldName`` column is the friendly name the model uses; identity entries
-    (unchanged name) are dropped. Falls back to :data:`FALLBACK_RENAMES` when the workbook
-    is missing, so the step still runs on a bare checkout. The identifier columns this step
-    depends on are always guaranteed present.
-    """
+    """The function reads the English names of the ISTAT fields from <City>_census_metaData.xlsx."""
     meta = paths.find_input(city, "census_metaData.xlsx")
     if meta is None:
         print("no census metadata workbook: using built-in ISTAT->friendly identifier renames")

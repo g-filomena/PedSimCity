@@ -1,12 +1,10 @@
-"""PedSimCity street-lighting pipeline.
+"""Execute the steps that prepare the street lighting of a city (02, 03 and 04).
 
-Runs step 02 — picking the adapter by the lamp inventory the city provides: the Turin
-`puntiLuce` adapter (rich per-lamp attributes) when <City>_puntiLuce.gpkg exists, the
-generic adapter (assumed physics on lamp points) when <City>_streetlights.gpkg does —
-then the shared illumination steps 03 and 04. Raw inputs are read from
-inputData/<City>/, sim-read outputs land in src/main/resources/<City>/.
+Step 02 is chosen on the basis of the lamp inventory available: 02_street_lights_torino.py for
+<City>_puntiLuce.gpkg, 02_street_lights_generic.py for <City>_streetlights.gpkg. The steps whose output already
+exists are skipped, unless --force is passed.
 
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
+    python pipeline/night/build_lighting.py --city Torino
 """
 
 from __future__ import annotations
@@ -24,7 +22,7 @@ import provenance  # noqa: E402
 
 PIPELINE_DIR = Path(__file__).resolve().parent
 
-# The constants that shape the lighting layers, recorded in the city's provenance file.
+# constants recorded in the provenance file of the city
 RECORDED_CONSTANTS = {
     "lighting.py": ("FALLOFF_LAW", "MIN_LUX", "NEGLIGIBLE_LUX"),
     "02_street_lights_torino.py": ("NO_POLE_HEIGHT_M", "DEFAULT_POWER_W", "DEFAULT_HEIGHT_M",
@@ -37,7 +35,7 @@ RECORDED_CONSTANTS = {
 
 
 def recorded_constants() -> dict:
-    """The values of RECORDED_CONSTANTS as written in the step scripts."""
+    """The function reads the values of RECORDED_CONSTANTS from the scripts."""
     values = {}
     for script, names in RECORDED_CONSTANTS.items():
         source = (PIPELINE_DIR / script).read_text(encoding="utf-8")
@@ -49,7 +47,7 @@ def recorded_constants() -> dict:
 
 
 def write_provenance(city: str, steps: dict) -> None:
-    """The ``lighting`` section of the city's provenance file."""
+    """The function writes the section "lighting" of the provenance file of the city."""
     inputs = [paths.find_input(city, suffix) for suffix in
               ("puntiLuce.gpkg", "streetlights.gpkg", "streetlights_with_radius.gpkg",
                "edges.gpkg", "buildings.gpkg", "obstructions.gpkg")]
@@ -67,7 +65,7 @@ def write_provenance(city: str, steps: dict) -> None:
     })
     print(f"provenance written to {path}")
 
-# Shared steps after the adapter: (script, primary output suffix used for the skip check).
+# steps 03 and 04: script and output, used to verify whether the step has been executed
 SHARED_STEPS = [
     ("03_street_lights.py", "edges_illuminated_continuous.gpkg"),
     ("04_directional_lighting.py", "directional_lighting_lookup.csv"),
@@ -75,7 +73,7 @@ SHARED_STEPS = [
 
 
 def pick_adapter(city: str) -> str:
-    """The step-2 adapter matching the lamp inventory the city provides."""
+    """The function returns the script for step 02, on the basis of the lamp inventory of the city."""
     if paths.find_input(city, "puntiLuce.gpkg") is not None:
         return "02_street_lights_torino.py"
     if paths.find_input(city, "streetlights.gpkg") is not None:
@@ -105,7 +103,7 @@ def main() -> None:
     city = args.city
     print(f"city: {city}")
 
-    # Step 2: adapter chosen by inventory; both write <City>_streetlights_with_radius.gpkg.
+    # step 02
     existing = paths.find_input(city, "streetlights_with_radius.gpkg")
     steps = {}
     if existing is not None and not args.force:

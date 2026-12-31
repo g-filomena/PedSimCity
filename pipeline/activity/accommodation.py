@@ -1,18 +1,15 @@
-"""Tourist accommodation and its beds, for PedSimCity.
+"""Prepare the tourist accommodation of a city.
 
-Generic: any city. Writes ``src/main/resources/<City>/<City>_accommodation.csv``: one row per
-establishment, snapped to the nearest street node (``name``, ``type``, ``beds``, ``x``, ``y`` in
-the CRS of ``<City>_nodes.gpkg``, ``snapped_node_id``, ``snap_dist_m``). The model places the
-night's tourists at these nodes in proportion to their beds.
+The script writes src/main/resources/<City>/<City>_accommodation.csv, one row per establishment, assigned to the closest
+node (name, type, beds, x, y, snapped_node_id, snap_dist_m). Tourists are assigned to these nodes in proportion to
+the number of beds.
 
-Establishments come from ``--accommodation``: a CSV with ``lat``/``lon`` (WGS84), or any vector
-file geopandas reads, with a beds column (``--beds-column``, default ``beds``) and optionally
-``name`` and ``type``. Without it they are downloaded from OpenStreetMap: ``tourism`` = hotel,
-hostel, guest_house, motel or apartment, with their ``beds`` tag, twice their ``rooms`` tag when
-that is all they carry, and otherwise ``--default-beds``.
+The establishments are read from --accommodation, a CSV file with lat and lon (WGS84) or a vector file, with the
+number of beds (--beds-column). Otherwise, they are downloaded from OSM (tourism = hotel, hostel, guest_house, motel,
+apartment); the number of beds is obtained from the tag "beds", from twice the tag "rooms", or from --default-beds.
 
-    python pipeline/activity/accommodation.py --city Torino \\
-        --accommodation inputData/Torino/accommodation/accommodation.csv \\
+    python pipeline/activity/accommodation.py --city Torino \
+        --accommodation inputData/Torino/accommodation/accommodation.csv \
         --source "Regione Piemonte register of accommodation, via Comune di Torino open data (CC-BY)"
 """
 

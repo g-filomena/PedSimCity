@@ -1,16 +1,19 @@
 #!/usr/bin/env python
-"""Point a track layer's origin and destination node IDs at a rebuilt network.
+"""Assign the origins and destinations of a layer of GPS tracks to the nodes of a rebuilt network.
 
-A layer of walked tracks (London's GPS tracks) names each track's origin and destination by the
-``nodeID`` of the network it was matched to. A rebuilt network has new IDs, so each end takes the
-node nearest to the track's first point, walking in from that end, within ``--tolerance`` of a
-node: a track that starts outside the network takes the node where it enters it. The previous IDs
-are kept as ``<column>_old``, the snap distance as ``<column>_snap_m``, and the length of track
-walked in from the end as ``<column>_outside_m``; ends with no point within tolerance anywhere
-take the nearest node and are listed.
+The tracks refer to origins and destinations by nodeID, and the nodeIDs change when a network is rebuilt.
+Each end of a track is assigned to the node closest to the first point of the track that lies within
+--tolerance of a node, moving inwards from that end. A track that starts outside the network is thus
+assigned to the node from which it enters it. When no point lies within the tolerance, the closest node is
+used and the track is listed.
 
-  python pipeline/core/remap_track_nodes.py --city London \\
-      --tracks ../PedSimCity-observed/london_gpsies/data/London_GPSIES_tracks.gpkg
+The following columns are added, for origins and destinations:
+- <column>_old: the previous nodeID;
+- <column>_snap_m: the distance from the assigned node;
+- <column>_outside_m: the length of the track outside the network.
+
+    python pipeline/core/remap_track_nodes.py --city London \
+        --tracks ../PedSimCity-observed/london_gpsies/data/London_GPSIES_tracks.gpkg
 """
 from __future__ import annotations
 

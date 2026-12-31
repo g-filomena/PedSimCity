@@ -1,32 +1,20 @@
-"""Step 3: compute continuous street illumination.
+"""Step 3: compute the illuminance along the street segments.
 
-Inputs (searched in inputData/<City>/ then the resources folder):
-- <City>_streetlights_with_radius.gpkg (step-2 output)
-- <City>_edges.gpkg
-- <City>_buildings.gpkg
+Points are generated every 2 m along each segment. The illuminance at each point is the sum of the contributions of the
+surrounding lamps, excluding those obstructed by a building. The values are then aggregated by segment:
+- min_lux, mean_lux: minimum and mean illuminance;
+- pct_unlit: percentage of points below lighting.MIN_LUX.
 
-Outputs:
-- <City>_edges_illuminated_continuous.gpkg  -> src/main/resources/<City>/ (read by the sim)
-- <City>_nodes_2m_densified_illuminated.gpkg -> inputData/<City>/ (intermediate for step 4)
+Input (from inputData/<City>/ or src/main/resources/<City>/):
+- <City>_streetlights_with_radius.gpkg, from step 2;
+- <City>_edges.gpkg;
+- <City>_buildings.gpkg.
+Output:
+- src/main/resources/<City>/<City>_edges_illuminated_continuous.gpkg;
+- inputData/<City>/<City>_nodes_2m_densified_illuminated.gpkg, for step 4.
 
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
-
-`--falloff-law` and `--variant` exist so the choice of physics can be *measured* rather than
-argued: run the alternatives over the same edges and compare the `pct_unlit` distributions this
-step prints. A `--variant` suffixes every output and diverts the edges layer to inputData/, so a
-comparison run can never overwrite the layer the simulation reads. The law also sets the flux
-normalisation, which step 2 applies - so a comparison re-runs step 2 with the same
-`--falloff-law` and `--variant` first.
-
-## Why this step is bulk-array work and not a loop
-
-It is the only expensive thing in the pipeline: ~1.08M sample points on Torino, each summing
-every lamp within the negligible-contribution radius, each of those pairs needing a line-of-sight
-test against the building footprints. Written per pair in Python - one `LineString` constructed
-and one index lookup per point-lamp pair - that is tens of millions of interpreter round trips,
-and it is why nobody re-ran this step. The work is identical here; it is just handed to shapely
-and scipy in blocks: one vectorised interpolation for the sample points, one KD-tree query per
-block of points, and one bulk `STRtree` "crosses" query per block of sight lines.
+Different falloff laws can be compared by means of --falloff-law and --variant. When --variant is passed, all the files
+are written in inputData/<City>/ with a suffix. Step 2 should be executed with the same options.
 """
 
 from __future__ import annotations
@@ -48,18 +36,11 @@ import paths  # noqa: E402
 
 SAMPLE_SPACING_M = 2.0
 
-# A lamp whose point falls inside a building footprint, but no deeper than this, is mounted on or
-# under that building - a wall bracket, or a fixture under one of Turin's arcades - and lights the
-# street in front of it. The building it is attached to therefore does not occlude it. Deeper than
-# this the lamp is inside the block (a courtyard, a gallery) and stays occluded, since its light
-# does not reach the street. On Torino, 5,873 lamps sit inside a footprint: the median is 1.6 m in,
-# 87% are within 5 m, and 316 are deeper than 10 m.
+# maximum distance from the boundary of a building for a lamp within it to be considered a wall or arcade luminaire
+# (m). In Turin, 87% of the 5,873 lamps within a footprint are closer than 5 m
 ARCADE_DEPTH_M = 5.0
 
-# Block sizes. They are memory controls, not tuning knobs: the answer does not depend on them,
-# only on how large the intermediate arrays get. A block of points produces one KD-tree query and,
-# with a hundred-odd lamps in range of each, some millions of sight lines, which are then tested a
-# block at a time so the geometry array never has to hold them all at once.
+# number of points and lines processed at once, to limit the memory needed; the results do not depend on them
 POINT_BLOCK = 10_000
 SIGHT_LINE_BLOCK = 250_000
 
@@ -70,9 +51,21 @@ def remove_existing(path: Path) -> None:
 
 
 def load_inputs(city: str, variant: str):
-    # Require the step-2 output (*_with_radius.gpkg): it carries the per-lamp physics
-    # (downward_intensity_cd) this step needs. The raw inventory is intentionally NOT accepted so
-    # that step 3 can never silently fabricate uniform lamp intensity - run step 2 first.
+    # the output of step 2 is needed: the original inventory does not include the intensity
+    """The function loads the street lamps, the street segments and the buildings, in the same CRS.
+
+    Parameters
+    ----------
+    city: str
+        The name of the city.
+    variant: str
+        The suffix of the output of step 2.
+
+    Returns
+    -------
+    punti, edges, buildings: tuple of GeoDataFrames
+        The street lamps, street segments and buildings GeoDataFrames.
+    """
     punti_path = paths.require_input(
         city,
         f"streetlights_with_radius{variant}.gpkg",
@@ -96,10 +89,7 @@ def load_inputs(city: str, variant: str):
     if edges.empty:
         raise ValueError(f"Edges layer is empty: {edges_path}")
 
-    # Mounting height, like downward_intensity_cd below, is step 2's job. Filling a missing one
-    # with 9.0 here was the same silent fabrication the intensity guard already refuses: height
-    # enters the illuminance law twice, so a wall fixture credited with a pole's height lights a
-    # street it does not light. Step 2 imputes by support type and records how in `altezza_source`.
+    # missing heights are assigned in step 2
     if "altezza_palo_m" not in punti.columns:
         raise KeyError(
             f"{punti_path} has no 'altezza_palo_m' column. Run step 2 to assign mounting heights "
@@ -120,8 +110,6 @@ def load_inputs(city: str, variant: str):
             f"({100.0 * assumed / len(punti):.1f}%)"
         )
 
-    # downward_intensity_cd is produced by step 2. Its absence means step 3 was pointed at a
-    # non-step-2 file: fail loudly rather than fabricating uniform lamp intensity.
     if "downward_intensity_cd" not in punti.columns:
         raise KeyError(
             f"{punti_path} has no 'downward_intensity_cd' column. Run step 2 "
@@ -129,9 +117,7 @@ def load_inputs(city: str, variant: str):
         )
 
     if punti["downward_intensity_cd"].isnull().any():
-        # Impute the occasional missing lamp value within an otherwise valid dataset (by technology
-        # group, then global mean). If every value is missing there is nothing to impute from, so
-        # fail rather than invent one.
+        # missing values: mean of the lamps with the same technology, otherwise mean of all the lamps
         if "tecnologia" in punti.columns:
             punti["downward_intensity_cd"] = punti.groupby("tecnologia")["downward_intensity_cd"].transform(
                 lambda x: x.fillna(x.mean() if not x.dropna().empty else np.nan)
@@ -162,17 +148,23 @@ def load_inputs(city: str, variant: str):
 
 
 def densify_edges(edges: gpd.GeoDataFrame, spacing: float) -> gpd.GeoDataFrame:
-    """Sample points every `spacing` metres along every edge, plus one at its far end.
+    """The function generates points along each street segment, at a regular distance, including its end.
 
-    The sample positions are computed per edge, because `np.arange` is what decides how many
-    points an edge gets and a closed-form count disagrees with it on any edge whose length is near
-    a multiple of the spacing. The *interpolation* is then one vectorised call for the whole city
-    rather than one `geom.interpolate` per point.
+    Parameters
+    ----------
+    edges: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    spacing: float
+        Distance between the points (m).
+
+    Returns
+    -------
+    points: Point GeoDataFrame
+        The points, with the segment they belong to and their distance from its start.
     """
     geoms = edges.geometry.to_numpy()
     index_labels = edges.index.to_numpy()
-    # Stable per-edge key for the step-4 join: the edge's own edgeID when available, else the
-    # index label. parent_edge_idx (the index label) is kept for this file's own aggregation.
+    # edgeID, when available, is used for the join in step 4; the index is used for the aggregation here
     edge_ids = edges["edgeID"].to_numpy() if "edgeID" in edges.columns else index_labels
 
     usable = np.fromiter(
@@ -223,11 +215,20 @@ def densify_edges(edges: gpd.GeoDataFrame, spacing: float) -> gpd.GeoDataFrame:
 
 
 def mounted_building_index(punti: gpd.GeoDataFrame, buildings: gpd.GeoDataFrame) -> np.ndarray:
-    """For each lamp, the positional index of the building it is mounted on, or -1.
+    """The function identifies the building on which each lamp is mounted: a lamp within a footprint, up to ARCADE_DEPTH_M from
+    its boundary, is a wall or arcade luminaire and it is not obstructed by that building.
 
-    A lamp inside a footprint is a wall or arcade fixture; that building is not an obstacle for it,
-    while every other building still is. Lamps deeper than `ARCADE_DEPTH_M` are inside the block and
-    are not treated as mounted, so they stay occluded.
+    Parameters
+    ----------
+    punti: Point GeoDataFrame
+        The street lamps GeoDataFrame.
+    buildings: Polygon GeoDataFrame
+        The buildings GeoDataFrame.
+
+    Returns
+    -------
+    mounted: array of int
+        The position of the building of each lamp, or -1.
     """
     mounted = np.full(len(punti), -1, dtype=np.int64)
     if buildings.empty:
@@ -260,12 +261,22 @@ def blocked_sight_lines(
     mounted_for_pair: np.ndarray,
     b_tree: shapely.STRtree,
 ) -> np.ndarray:
-    """Which of these (sample point, lamp) sight lines a building stands in.
+    """The function identifies the lines between points and lamps that are obstructed by a building. Lines that only touch a
+    building are not obstructed.
 
-    One bulk `STRtree` query in place of a `LineString` construction and an index lookup per pair.
-    `crosses`, not `intersects`: a sight line that grazes a corner or runs along a wall shares a
-    boundary with the footprint without passing through it. `crosses` is symmetric, so querying
-    lines against a tree of polygons asks exactly what the per-pair `polygon.crosses(line)` asked.
+    Parameters
+    ----------
+    origins, targets: array
+        Coordinates of the points and of the lamps.
+    mounted_for_pair: array of int
+        The building on which the lamp is mounted, or -1.
+    b_tree: STRtree
+        The spatial index of the buildings.
+
+    Returns
+    -------
+    blocked: array of bool
+        Whether each line is obstructed.
     """
     count = len(origins)
     coords = np.empty((2 * count, 2), dtype="float64")
@@ -274,7 +285,7 @@ def blocked_sight_lines(
     lines = shapely.linestrings(coords, indices=np.repeat(np.arange(count), 2))
 
     line_idx, bld_idx = b_tree.query(lines, predicate="crosses")
-    # A lamp's own building is not an obstacle to it; every other one is.
+    # the building on which the lamp is mounted is ignored
     obstructing = bld_idx != mounted_for_pair[line_idx]
 
     blocked = np.zeros(count, dtype=bool)
@@ -283,6 +294,22 @@ def blocked_sight_lines(
 
 
 def compute_lux(points: gpd.GeoDataFrame, punti: gpd.GeoDataFrame, buildings: gpd.GeoDataFrame) -> np.ndarray:
+    """The function computes the illuminance at each point.
+
+    Parameters
+    ----------
+    points: Point GeoDataFrame
+        The points along the street segments.
+    punti: Point GeoDataFrame
+        The street lamps GeoDataFrame.
+    buildings: Polygon GeoDataFrame
+        The buildings GeoDataFrame.
+
+    Returns
+    -------
+    lux: array
+        The illuminance at each point (lux).
+    """
     if points.empty:
         return np.array([], dtype="float64")
 
@@ -295,10 +322,6 @@ def compute_lux(points: gpd.GeoDataFrame, punti: gpd.GeoDataFrame, buildings: gp
     intensity = punti["downward_intensity_cd"].to_numpy(dtype="float64")
     heights = punti["altezza_palo_m"].to_numpy(dtype="float64")
 
-    # Derived, not chosen: the distance at which the strongest lamp in this inventory falls below
-    # lighting.NEGLIGIBLE_LUX. The flat 40 m this replaces was undocumented and happened to sit
-    # near the 0.05-0.1 lux contour of a typical 100 W lamp at 9 m - right by luck, and wrong for
-    # any city whose lamps are taller or brighter.
     search_radius = lighting.summation_radius_m(intensity, heights)
     print(f"  lamp search radius: {search_radius:.1f} m "
           f"(where the strongest lamp reaches {lighting.NEGLIGIBLE_LUX} lux)")
@@ -335,7 +358,7 @@ def compute_lux(points: gpd.GeoDataFrame, punti: gpd.GeoDataFrame, buildings: gp
 
         origins = pt_coords[pair_point]
         targets = lamp_coords[pair_lamp]
-        # d is the HORIZONTAL lamp-to-point distance; the tilt is already in the formula.
+        # horizontal distance
         d = np.hypot(targets[:, 0] - origins[:, 0], targets[:, 1] - origins[:, 1])
         contribution = lighting.illuminance_lux(intensity[pair_lamp], heights[pair_lamp], d)
 
@@ -361,7 +384,7 @@ def compute_lux(points: gpd.GeoDataFrame, punti: gpd.GeoDataFrame, buildings: gp
 
 
 def report_distribution(edges: gpd.GeoDataFrame) -> None:
-    """The numbers a falloff-law comparison is decided on, beside the law that produced them."""
+    """The function prints the distribution of the lighting measures across the street segments."""
     pct_unlit = edges["pct_unlit"].to_numpy(dtype="float64")
     mean_lux = edges["mean_lux"].to_numpy(dtype="float64")
     min_lux = edges["min_lux"].to_numpy(dtype="float64")
@@ -420,7 +443,6 @@ def main() -> None:
 
     report_distribution(edges)
 
-    # Sim-read output goes to resources; the densified nodes are an intermediate for step 4.
     if variant:
         edges_out = paths.raw_dir(city) / f"{city}_edges_illuminated_continuous{variant}.gpkg"
     else:

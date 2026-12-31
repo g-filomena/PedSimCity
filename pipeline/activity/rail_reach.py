@@ -1,27 +1,20 @@
-"""The city's railway stations, and which of them trains from each origin reach, for PedSimCity.
+"""Identify the railway stations of a city and those that can be reached from each origin by train.
 
-Generic: any city, any number of GTFS feeds. Writes two files into ``src/main/resources/<City>/``:
+The script writes two files into src/main/resources/<City>/:
+- <City>_rail_stations.csv: the stations within the network, merged when closer than --merge-metres and assigned to the
+  closest node, within --max-snap-metres (name, x, y, snapped_node_id, snap_dist_m);
+- <City>_rail_reach.csv: for each origin, the stations of the city served by the trains that depart from there, with the
+  number of trains (origin_id, station_name, snapped_node_id, trains).
 
-- ``<City>_rail_stations.csv``: the rail stops of the feeds inside the street network's extent,
-  merged when closer than ``--merge-metres`` and snapped to the nearest street node (``name``,
-  ``x``, ``y``, ``snapped_node_id``, ``snap_dist_m``). A stop further than ``--max-snap-metres``
-  from any node is left out.
-- ``<City>_rail_reach.csv``: for every origin in ``--origins`` (by default the inbound commuters,
-  ``<City>_inbound_commuters.csv``), the city stations that trains from the origin's own stations
-  call at afterwards, and how many trains do (``origin_id``, ``station_name``, ``snapped_node_id``,
-  ``trains``). An origin's stations are those within ``--home-radius`` of it, or the nearest one
-  within ``--max-home-metres`` when none is that close.
+The origins are, by default, those of the inbound commuters (--origins). The stations of an origin are those within
+--home-radius or, when there is none, the closest one within --max-home-metres. A commuter who travels by train
+arrives at the reachable station closest to their workplace.
 
-An inbound commuter who comes by train then arrives at the reachable station nearest its
-workplace: it reaches the city on its own line, not at whichever station is closest in a straight
-line.
+One or more GTFS feeds can be used (--gtfs; by default, all those in inputData/<City>/rail_gtfs/). The routes with
+route_type 2 or 100-199 are considered.
 
-The feeds are ``--gtfs`` (repeatable), by default every ``*.zip`` in ``inputData/<City>/rail_gtfs/``.
-A route is rail when its ``route_type`` is 2 or an extended railway type (100-199). Where a feed
-came from belongs in ``--source`` (repeatable, recorded in the provenance); for Torino:
-
-    python pipeline/activity/rail_reach.py --city Torino \\
-        --source "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip" \\
+    python pipeline/activity/rail_reach.py --city Torino \
+        --source "Regione Piemonte regional trains GTFS (CSI Piemonte, CC-BY 2.5), GTFS_RAIL_IT_PIE.zip" \
         --source "SFM Torino GTFS 2014-2016 (5T/GTT; Mobility Database tfs-664), sfm_2016.zip"
 """
 
@@ -57,7 +50,7 @@ def is_rail(route_type: str) -> bool:
 
 
 def feed_tables(path: Path, crs):
-    """The feed's stops (geometry in ``crs``) and the stop sequence of every rail trip."""
+    """The function returns the stops of the feed and the sequence of stops of each train."""
     with zipfile.ZipFile(path) as archive:
         stops = read(archive, "stops.txt")
         routes = read(archive, "routes.txt")

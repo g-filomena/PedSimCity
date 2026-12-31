@@ -1,20 +1,14 @@
 #!/usr/bin/env python
-"""How a city's layers were produced: ``src/main/resources/<City>/<City>_provenance.json``.
+"""Functions to document how the layers of a city were produced (src/main/resources/<City>/<City>_provenance.json).
 
-Each stage of ``00_city_preparation.py`` records, when it computes its checkpoints, what computed
-them (``inputData/<City>/prep_staging/stage_provenance.json``): stages are checkpointed and a later
-run reuses them, so a city's layers can come from different days and different cityImage versions.
-``finalize`` gathers those records with the command line, the saved options, the inputs and the
-outputs (size, sha256, feature count) into the city's provenance file. ``build_lighting.py`` adds a
-``lighting`` section to the same file, and a raw input with a ``<name>.provenance.json`` beside it
-(``os_mastermap_buildings.py`` writes one) is carried into it.
+Each stage of 00_city_preparation.py records when, and with which settings and library versions, its layers were computed,
+since a later run may reuse them. The records are saved, along with command, settings, input and output files (size,
+sha256, number of features), in the provenance file of the city. The other scripts add their own section to the same file.
+When a raw file is accompanied by <file>.provenance.json, this is included too.
 
-For layers built before this existed, the stages can be read back from the run's log:
+The stages can also be retrieved from the logs of previous runs, listed from the oldest to the most recent:
 
-  python pipeline/provenance.py --city Torino --from-log ~/runs/Pipeline/2026-10-05_city-builds/logs/prep_torino_220.log
-
-Give several logs, oldest first, when the layers came from several runs: a stage takes the record
-of the last run that wrote its checkpoints.
+    python pipeline/provenance.py --city Torino --from-log prep_torino.log
 """
 from __future__ import annotations
 
@@ -35,7 +29,7 @@ import paths
 STAGE_RECORDS = "stage_provenance.json"
 PACKAGES = ("osmnx", "geopandas", "shapely", "pyogrio", "networkx", "numpy",
             "pandas", "rasterio")
-# The libraries that build the layers, recorded with their path and git state too.
+# libraries recorded with their path and commit too
 LIBRARIES = ("cityImage", "walkscape")
 
 
@@ -44,7 +38,7 @@ def now() -> str:
 
 
 def _git(directory: Path) -> dict | None:
-    """Commit and local changes of the git checkout holding ``directory``, if any."""
+    """The function returns the commit and the local changes of the repository that contains the directory, if any."""
     try:
         commit = subprocess.run(["git", "-C", str(directory), "rev-parse", "HEAD"],
                                 capture_output=True, text=True, check=True).stdout.strip()
@@ -53,12 +47,11 @@ def _git(directory: Path) -> dict | None:
                                 capture_output=True, text=True, check=True).stdout
     except (OSError, subprocess.CalledProcessError):
         return None
-    # Each line is two status characters, a space and the path; the first may be a space.
     return {"commit": commit, "local_changes": [line[3:] for line in status.splitlines() if line]}
 
 
 def environment() -> dict:
-    """Python, the packages that shape the layers, and the code that ran them."""
+    """The function returns the versions of Python and of the libraries, and the commits of the code used."""
     packages = {}
     for name in PACKAGES:
         try:
@@ -67,7 +60,7 @@ def environment() -> dict:
             continue
     env = {"python": platform.python_version(), "host": platform.node(), "packages": packages,
            "pedsimcity": _git(Path(__file__).resolve().parent)}
-    # The version the code states: pip's is the one read when an editable install was made.
+    # pip may report an outdated version for editable installations
     for name in LIBRARIES:
         try:
             library = importlib.import_module(name)
@@ -80,7 +73,7 @@ def environment() -> dict:
 
 
 def file_info(path: Path) -> dict:
-    """Name, size, sha256 and, for a GeoPackage, the feature count of each layer."""
+    """The function returns name, size and sha256 of a file and, for a GeoPackage, the number of features by layer."""
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -102,7 +95,7 @@ def file_info(path: Path) -> dict:
 
 
 def settings(args) -> dict:
-    """The run's arguments that can be written as JSON (the query geometry is not)."""
+    """The function returns the arguments of the run that can be written as JSON."""
     keep = {}
     for key, value in vars(args).items():
         if isinstance(value, (str, int, float, bool)) or value is None:
@@ -124,7 +117,7 @@ def load_records(staging_dir: Path) -> dict:
 
 
 def record_stage(staging_dir: Path, stage: str, args, checkpoints: list[str]) -> None:
-    """Records that ``stage`` computed its checkpoints now, with this environment and arguments."""
+    """The function records the settings and the libraries with which a stage was computed."""
     records = load_records(staging_dir)
     records[stage] = {"computed": now(), "checkpoints": checkpoints,
                       "environment": environment(), "settings": settings(args)}
@@ -132,7 +125,7 @@ def record_stage(staging_dir: Path, stage: str, args, checkpoints: list[str]) ->
 
 
 def forget_stages(staging_dir: Path, stages) -> None:
-    """Drops the records of stages whose checkpoints were removed."""
+    """The function removes the records of the stages whose files were deleted."""
     records = load_records(staging_dir)
     if any(records.pop(stage, None) is not None for stage in stages):
         _records_path(staging_dir).write_text(json.dumps(records, indent=2), encoding="utf-8")
@@ -143,7 +136,7 @@ def output_path(city: str) -> Path:
 
 
 def update(city: str, section: str, content: dict) -> Path:
-    """Writes one section of the city's provenance file, keeping the others."""
+    """The function writes a section of the provenance file of the city, without modifying the others."""
     path = output_path(city)
     document = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"city": city}
     document[section] = content
@@ -154,7 +147,7 @@ def update(city: str, section: str, content: dict) -> Path:
 
 def write_preparation(args, staging_dir: Path, inputs: list[Path], outputs: list[Path],
                       this_run: set[str]) -> Path:
-    """The ``preparation`` section: what 00_city_preparation.py produced, and from what."""
+    """The function writes the section "preparation", from 00_city_preparation.py."""
     records = load_records(staging_dir)
     stages = {stage: dict(record, reused=stage not in this_run)
               for stage, record in records.items()}
@@ -177,7 +170,7 @@ _CITYIMAGE = re.compile(r"^cityImage (\S+) (\S+)")
 
 
 def _read_log(log_file: Path) -> dict:
-    """The stages one run's log says wrote checkpoints, with the options and cityImage it printed."""
+    """The function retrieves from a log the stages computed, with their settings and the version of cityImage."""
     stages, current, options, city_image = {}, None, None, None
     for line in log_file.read_text(encoding="utf-8", errors="replace").splitlines():
         if match := _CITYIMAGE.match(line):
@@ -196,8 +189,7 @@ def _read_log(log_file: Path) -> dict:
 
 
 def from_log(city: str, log_files: list[Path]) -> Path:
-    """The ``preparation`` section of layers built before stages recorded themselves, read back
-    from the logs of the runs that built them, oldest first."""
+    """The function writes the section "preparation" from the logs of the runs, from the oldest to the most recent."""
     stages = {}
     for log_file in log_files:
         stages.update(_read_log(log_file))

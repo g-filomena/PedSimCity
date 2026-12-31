@@ -1,18 +1,14 @@
-"""Walked route lengths for Melbourne's OD matrix, from the VISTA travel survey.
+"""Compute the lengths of the walking trips of Melbourne, from the VISTA travel survey.
 
-Victorian Integrated Survey of Travel and Activity (Department of Transport and Planning, CC BY 4.0),
+The script reads the "stops" tables of the Victorian Integrated Survey of Travel and Activity (Department of Transport and
+Planning, CC BY 4.0) and selects the walking stages within the City of Melbourne, on weekdays, between 07:00 and 18:59.
+Walks to and from public transport are included.
 https://opendata.transport.vic.gov.au/dataset/victorian-integrated-survey-of-travel-and-activity-vista
-The `stops` tables hold one row per trip stage, with its mode (`fullmode`) and length
-(`vistadist`, km). Kept: walking stages that start and end in the City of Melbourne, on weekdays,
-departing 07:00-18:59 - the day type, hours and area the counter targets are built on. Walks to and
-from public transport are stages of their own and are kept, because the counters see them.
 
-`vistadist` is taken as a walked (network) length. The explanatory document does not define it; the
-median implied walking speed of the kept stages, `vistadist` over the reported travel time, is about
-4.0 km/h, which a straight-line distance would put well below normal walking pace.
+The variable vistadist is considered the length along the network: the resulting median speed is about 4.0 km/h.
 
-Writes src/main/resources/Melbourne/Melbourne_walkLengths.csv (`metres,weight`, one row per stage,
-weight = `stoppoststratweight`) and a provenance file beside it.
+It writes src/main/resources/Melbourne/Melbourne_walkLengths.csv (metres, weight), one row per stage, weighted by
+stoppoststratweight, along with a provenance file.
 
     python pipeline/cityimage/vista_walk_lengths.py inputData/Melbourne/VISTA
 """

@@ -1,25 +1,19 @@
-"""Car parks and the zone where a car is left in one, for PedSimCity.
+"""Prepare the car parks of a city and the area where private cars cannot be parked elsewhere.
 
-Generic: any city. Writes two files into ``src/main/resources/<City>/``:
+The script writes two files into src/main/resources/<City>/:
+- <City>_parking.csv: car parks, with their capacity, assigned to the closest node (name, capacity, x, y,
+  snapped_node_id, snap_dist_m);
+- <City>_restricted_zone_nodes.csv: the nodes within --zone.
 
-- ``<City>_parking.csv``: parking structures with their capacity, each snapped to the nearest
-  street node (``name``, ``capacity``, ``x``, ``y`` in the CRS of ``<City>_nodes.gpkg``,
-  ``snapped_node_id``, ``snap_dist_m``).
-- ``<City>_restricted_zone_nodes.csv``: the street nodes inside ``--zone``, one ``nodeID`` per row.
+An agent that drives to a destination within the zone parks in one of the car parks, subject to their capacity, and walks
+from there. Elsewhere, the car is parked at the destination.
 
-The model reads them together: someone who drives to a destination inside the zone leaves the car
-in a structure and walks from it, within the structures' capacity; elsewhere the car is left at
-the door. A city with no zone file has no such zone.
+The car parks are read from --parking, a CSV file with lat and lon (WGS84) or a vector file, with the capacity
+(--capacity-column). Otherwise, they are downloaded from OSM (amenity = parking; parking = multi-storey or underground;
+with a capacity). The zone is a polygon layer, e.g. a limited traffic zone.
 
-Structures come from ``--parking``: a CSV with ``lat``/``lon`` (WGS84), or any vector file
-geopandas reads, with a capacity column (``--capacity-column``, default ``capacity``) and
-optionally a name column. Without ``--parking`` they are downloaded from OpenStreetMap: features
-tagged ``amenity=parking`` with ``parking=multi-storey`` or ``underground`` and a numeric
-``capacity``. The zone is any polygon layer geopandas reads (``zip://`` archives included), for
-instance a limited-traffic zone or a pedestrianised centre.
-
-    python pipeline/activity/parking.py --city Torino --parking inputData/Torino/parking/parking.csv \\
-        --zone "zip://inputData/Torino/parking/ztl_geo.zip" --source "5T get_pk (CC-BY)" \\
+    python pipeline/activity/parking.py --city Torino --parking inputData/Torino/parking/parking.csv \
+        --zone "zip://inputData/Torino/parking/ztl_geo.zip" --source "5T get_pk (CC-BY)" \
         --source "Comune di Torino geoportale, ztl_geo"
 """
 

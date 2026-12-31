@@ -1,27 +1,15 @@
-"""Employment layer for PedSimCity — ISTAT adapter (Italian cities).
+"""Prepare the employment layer of an Italian city, from the ISTAT census of industry and services.
 
-Writes ``src/main/resources/<City>/<City>_employment.gpkg``: one polygon per census section with
-the number of people working there. The activity model reads it as the WORK attraction (where
-jobs are), in place of the footprint of buildings tagged as offices or industry.
+The script writes src/main/resources/<City>/<City>_employment.gpkg, with the number of people employed in each census
+section. The number of employees is used as attraction of the workplaces:
+- zoneID: ID of the census section;
+- employees: people employed in the section;
+- employees_firms, employees_public, employees_nonprofit: the same, by legal type.
 
-Source: ISTAT, 9th Censimento dell'industria e dei servizi (2011), employees (``ADDETTI``) of the
-local units in each census section, summed over firms (``IM``), public institutions (``IP``) and
-non-profit institutions (``NP``), with the 2011 census-section boundaries. 2011 is the latest year
-ISTAT publishes at section level; the 2021 permanent census has no section-level employment.
-
-Both archives are downloaded once into ``inputData/<City>/istat_employment_2011/``:
-
-- ``dati-sce_2011.zip``: ``<RR>_AttEcon_SCE_2011.txt``, one row per section, legal type and
-  ATECO group (``TIPO_SOGGETTO;CODREG;PROCOM;NSEZ;ATECO3;NUM_UNITA;ADDETTI;...``)
-- ``R<RR>_11_WGS84.zip``: section polygons (``PRO_COM``, ``SEZ``), EPSG:32632
-
-The output schema is the contract the Java side reads, and any national adapter must produce it:
-
-- ``zoneID``     the section's identifier
-- ``employees``  people working in the section
-- ``employees_firms``, ``employees_public``, ``employees_nonprofit``  the same by legal type
-
-The layer is written in the CRS of ``<City>_edges.gpkg``.
+Source: ISTAT, 9th Censimento dell'industria e dei servizi (2011), the most recent data available by census section. The
+following files are downloaded into inputData/<City>/istat_employment_2011/:
+- dati-sce_2011.zip: employees (ADDETTI) by section, legal type and economic activity;
+- R<RR>_11_WGS84.zip: boundaries of the census sections (EPSG:32632).
 
     python pipeline/activity/employment_istat.py --city Torino --procom 1272
 """
@@ -57,7 +45,7 @@ def fetch(url: str, target) -> None:
 
 
 def member(archive: zipfile.ZipFile, name: str) -> str:
-    """The archive member whose file name is ``name``; ISTAT's zips use backslash separators."""
+    """The function returns the file of the archive with a given name; ISTAT archives use backslashes as separators."""
     for entry in archive.namelist():
         if entry.replace("\\", "/").split("/")[-1] == name:
             return entry

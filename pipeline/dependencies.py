@@ -1,16 +1,13 @@
 #!/usr/bin/env python
-"""The cityImage and walkscape the pipeline needs, and whether this environment has them.
+"""Verify that the libraries needed by the pipeline are installed.
 
-- cityImage >= 3.3: networks and their cleaning, centrality, districts, barriers, buildings, sight
-  lines and landmark scores.
-- walkscape (its OSM modules): the pedestrian network from OSM, the street each edge belongs to and
-  its class, and the street isovists.
+- cityImage >= 3.3: street network, centrality, districts, barriers, buildings, sight lines and landmarks;
+- walkscape: pedestrian network from OSM, streets and isovists.
 
-What is imported is checked, not what pip lists: an editable install keeps the version pip read
-when it was installed, whatever the checkout has become since.
+The version is read from the imported library, since pip may report an outdated one for editable installations.
 
-  python pipeline/dependencies.py                 # both; exits 1 and says what is missing
-  python pipeline/dependencies.py walkscape      # one
+    python pipeline/dependencies.py              # both libraries
+    python pipeline/dependencies.py walkscape    # only one
 """
 from __future__ import annotations
 
@@ -55,12 +52,12 @@ CHECKS = {"cityImage": _cityimage_problem, "walkscape": _walkscape_problem}
 
 
 def problems(names=tuple(CHECKS)) -> list[str]:
-    """What is missing among ``names``, one line each; empty when everything is there."""
+    """The function returns the list of missing libraries, or functions, empty when everything is available."""
     return [problem for problem in (CHECKS[name]() for name in names) if problem]
 
 
 def require(*names: str) -> None:
-    """Stops the script when one of ``names`` (all when none is given) is missing."""
+    """The function stops the script when one of the libraries is missing (all of them are verified by default)."""
     found = problems(names or tuple(CHECKS))
     if found:
         raise SystemExit("\n".join(found) + "\nSee 'City preparation' in pipeline/README.md.")

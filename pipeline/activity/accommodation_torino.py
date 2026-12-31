@@ -1,16 +1,12 @@
-"""Turin adapter for ``accommodation.py``: the Regione Piemonte register of accommodation.
+"""Prepare the input of accommodation.py for Turin, from the register of accommodation of Regione Piemonte.
 
-Downloads the register's six tables (hotels, hostels and holiday homes for groups, bed and
-breakfasts, rooms to let, holiday homes and flats, holiday lets), as published by the Comune di
-Torino's open-data portal (CC-BY, 2020 edition), into ``inputData/<City>/accommodation/register/``
-- a table already there is read rather than downloaded again - keeps the establishments in the
-comune, and writes ``inputData/<City>/accommodation/accommodation.csv`` as ``accommodation.py`` reads it
-(``name``, ``type``, ``lat``, ``lon``, ``beds``).
+The six tables of the register, published by the Comune di Torino (CC-BY, 2020), are downloaded into
+inputData/<City>/accommodation/register/. The establishments within the municipality are written in
+inputData/<City>/accommodation/accommodation.csv (name, type, lat, lon, beds).
 
-About a third of the register's beds have no coordinates. They are not dropped: each type's
-located establishments are scaled up to that type's total, so the beds keep the city total and
-take the located establishments' distribution. The register holds no short-term lets
-(``locazioni turistiche``), so their geography is not represented.
+About a third of the beds in the register belong to establishments without coordinates. Their beds are distributed
+across the other establishments of the same type, so that the total of the city is preserved. Short-term lets
+(locazioni turistiche) are not included in the register.
 
     python pipeline/activity/accommodation_torino.py --city Torino --comune TORINO
 """

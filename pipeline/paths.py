@@ -1,13 +1,9 @@
-"""Folder conventions shared by every pipeline script.
+"""Functions to handle the folders of the pipeline.
 
-The pipeline reads raw, user-supplied material from ``inputData/<City>/`` and writes
-everything the Java simulation loads to ``src/main/resources/<City>/``. Intermediates
-(step outputs consumed only by later steps, staging checkpoints, the per-city prep
-config) also live in ``inputData/<City>/``, so the resources folder holds nothing but
-simulation inputs.
+- inputData/<City>/: raw data provided by the user and intermediate files;
+- src/main/resources/<City>/: the layers read by the simulation.
 
-When resolving an input, scripts search ``inputData/<City>/`` first and the resources
-folder second — so a file produced by an earlier step is found wherever it lives.
+Input files are searched for in inputData/<City>/ first, then in src/main/resources/<City>/.
 """
 
 from __future__ import annotations
@@ -18,21 +14,21 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def raw_dir(city: str) -> Path:
-    """``inputData/<City>/`` — raw material and pipeline intermediates (created on demand)."""
+    """The function returns the folder inputData/<City>/, created when it does not exist."""
     folder = REPO_ROOT / "inputData" / city
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
 
 def resources_dir(city: str) -> Path:
-    """``src/main/resources/<City>/`` — the files the Java simulation reads (created on demand)."""
+    """The function returns the folder src/main/resources/<City>/, created when it does not exist."""
     folder = REPO_ROOT / "src" / "main" / "resources" / city
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
 
 def find_input(city: str, filename_suffix: str) -> Path | None:
-    """First existing ``<City>_<filename_suffix>``, searching inputData/ then resources/."""
+    """The function returns the path of <City>_<filename_suffix>, or None when the file does not exist."""
     for folder in (raw_dir(city), resources_dir(city)):
         candidate = folder / f"{city}_{filename_suffix}"
         if candidate.exists():
@@ -41,7 +37,7 @@ def find_input(city: str, filename_suffix: str) -> Path | None:
 
 
 def require_input(city: str, filename_suffix: str, label: str) -> Path:
-    """Like :func:`find_input`, but raises a clear error listing the searched locations."""
+    """The function returns the path of <City>_<filename_suffix> and raises an error when the file does not exist."""
     found = find_input(city, filename_suffix)
     if found is None:
         raise FileNotFoundError(

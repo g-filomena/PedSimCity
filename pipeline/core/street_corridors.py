@@ -1,23 +1,20 @@
-"""Which street each edge of a city's network belongs to.
+"""Identify the street each segment of the network belongs to.
 
-Writes ``src/main/resources/<City>/<City>_streets.csv``: one row per edge of ``<City>_edges.gpkg``,
-with the street it is part of, from walkscape's ``street_corridors``. A street in OSM is often
-several parallel edges (a corso and its controviali, a pedestrian street and its arcades, a road
-and its separately mapped sidewalks); counting volumes or lighting per street sums them.
+In OSM, a street may be represented by several parallel segments: a boulevard and its side roads, a
+pedestrian street and its arcades, a road and its sidewalks. The script assigns each segment to a street,
+by means of walkscape's street_corridors, so that volumes or lighting values can be aggregated by street.
 
-- ``edgeID``       the edge
-- ``street_id``    the street, empty for an edge in none (unnamed roads, crossings, paths)
-- ``street_name``  the street's name, also on the unnamed sidewalks that joined it
-- ``street_role``  ``carriageway``, ``side_road``, ``pedestrian_street``, ``sidewalk``,
-  ``crossing`` or ``path``
+It writes src/main/resources/<City>/<City>_streets.csv, one row per segment:
+- edgeID: the segment;
+- street_id: the street; empty when the segment is not part of any street (unnamed roads, crossings, paths);
+- street_name: the name of the street, assigned also to its unnamed sidewalks;
+- street_role: carriageway, side_road, pedestrian_street, sidewalk, crossing or path.
 
-The network itself is read, never rewritten, so its ``edgeID``s and every layer keyed on them stay
-valid. Re-run after any network rebuild.
+Side roads are identified in relation to the main road with the same name, which may not be part of the
+pedestrian network. The named roads of the area are therefore downloaded from OSM, once, into
+inputData/<City>/<City>_osm_roads.gpkg.
 
-A side road is told by the higher-class road of its name beside it, and that road may not be in a
-pedestrian network at all: Corso Regina Margherita's central carriageway is ``foot=no``. So the
-named roads of the area, walkable or not, are downloaded from OSM once into
-``inputData/<City>/<City>_osm_roads.gpkg`` and passed as ``reference_roads``.
+The network is not modified. The script should be executed again when the network is rebuilt.
 
     python pipeline/core/street_corridors.py --city Torino
 """
@@ -38,13 +35,27 @@ import paths  # noqa: E402
 import provenance  # noqa: E402
 
 
-# Road classes that can have a side road beside them.
+# road classes that can have a side road
 ROAD_CLASSES = ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified",
                 "residential"]
 
 
 def osm_roads(edges: gpd.GeoDataFrame, target) -> gpd.GeoDataFrame:
-    """The named roads over the network's extent, downloaded once and kept in ``target``."""
+    """The function loads the named roads within the extent of the network. The roads are downloaded from OSM
+    when the file does not exist.
+
+    Parameters
+    ----------
+    edges: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    target: Path
+        The path of the file where the roads are stored.
+
+    Returns
+    -------
+    roads: LineString GeoDataFrame
+        The named roads.
+    """
     if target.exists():
         return gpd.read_file(target)
     area = edges.union_all().convex_hull.buffer(100.0)
@@ -75,7 +86,7 @@ def main() -> None:
                         help="Overpass endpoint for the named roads (see 00_city_preparation.py)")
     args = parser.parse_args()
     ox.settings.overpass_url = args.overpass_url
-    # Mirrors answer OSMnx's slot check with an error page, after which it sleeps 60 s each time.
+    # the other Overpass instances do not support the slot check of OSMnx
     ox.settings.overpass_rate_limit = False
 
     source = paths.resources_dir(args.city) / f"{args.city}_edges.gpkg"

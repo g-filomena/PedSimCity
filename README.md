@@ -1,72 +1,57 @@
 # PedSimCity
 
-**An agent-based model of how people walk through cities: where they go, which streets they take,
-and what they know of the city they are walking in.**
+**An Agent-Based Model for simulating pedestrian movement in large urban areas**
 
 [![Tests](https://github.com/g-filomena/PedSimCity/actions/workflows/test.yml/badge.svg)](https://github.com/g-filomena/PedSimCity/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.en.html)
 ![Java 21](https://img.shields.io/badge/Java-21-orange.svg)
 
 ![Street lighting in Turin as the night module reads it](figures/torino_street_lighting.jpg)
-*Turin's streets coloured by measured illuminance, from the city's lamp inventory: what a
-pedestrian in the night module plans with after dark.*
+*Night module: mean illuminance along the streets of Turin, computed from the inventory of the street lamps.*
 
-PedSimCity simulates pedestrians across the full street network of a city, from a few hundred
-agents to tens of thousands. Its agents do not follow the shortest path by default. Each one
-carries a **cognitive map** - the streets, landmarks, districts and barriers it knows, after Kevin
-Lynch's *The Image of the City* - and chooses routes the way people have been observed to: by
-distance, by fewest turns, towards landmarks, through districts, along or away from barriers.
+This model simulates the movement of pedestrians across the street network of large urban areas. The novelty of the model lies in the inclusion of cognitive representations of space (cognitive maps) in the behavioural architecture of the pedestrian agents.
 
-On top of that route-choice core, the model can reproduce a whole day of a city:
+More specifically, a computational approach to Kevin Lynch's *The Image of the City* (see the related paper in [Cities](https://doi.org/10.1016/j.cities.2019.01.006)) is employed to incorporate salient urban elements - landmarks, regions and barriers - in the cognitive maps of the agents, alongside the perception of distances and angular relationships between street segments. These elements shape the route choice behaviour of the agents, that is how they formulate a route between an origin and a destination.
 
-- **A census population.** Agents are drawn per census section, with age group, occupation and
-  sex; residents are joined by inbound commuters and overnight tourists.
-- **A day of activities.** Work, study, lunch, shopping and leisure, with destinations chosen by
-  attraction against distance and habit, and departures following each persona's day.
-- **Walking as part of every mode.** A trip that is not walked can still put someone on the street,
-  between home and a transit stop or between a car park and the destination.
-- **The city after dark.** Sunrise and sunset for the date and the city's position. Streets cost
-  more the darker they are, parks and water cost more at night, and agents re-plan when a street
-  is darker than they expected. Women and men can be simulated as paired twins that differ only in
-  that respect.
-- **Learning a city.** Agents remember the streets they walk, forget them over weeks, and plan
-  with what they know.
+The route choice model can be used on its own, to compare route choice strategies, or along with the following components:
 
-Every run is reproducible: the same seed gives the same run, trip for trip, on any machine.
+* **Population**: agents are generated from census data, by zone, age, occupation and sex. Inbound commuters and tourists can be included.
+* **Daily activities**: agents work, study, have lunch, shop and spend their free time. Destinations are chosen on the basis of their attractiveness, distance and habit.
+* **Mode of transport**: trips can be walked or made by public transport, car or other modes. In the latter cases, only the walking parts are simulated, e.g. between home and the stop.
+* **Night**: after dark, agents consider street lighting, parks, water and the presence of other people in their route choice. Women and men can be compared by means of paired agents, which only differ in their vulnerability.
+* **Learning**: agents build their cognitive map while walking, and gradually forget the streets that they do not use.
+
+Runs with the same seed produce the same results.
 
 ## Quick start
 
-You need **JDK 21**, **Maven 3.9+** and **[Git LFS](https://git-lfs.com)** (the city data is
-stored there).
+The model requires **JDK 21**, **Maven 3.9+** and **[Git LFS](https://git-lfs.com)**, used to store the data of the cities.
 
 ```bash
 git clone https://github.com/g-filomena/PedSimCity.git
 cd PedSimCity
 git lfs pull
 
-# one day of Turin, night module, 0.1% of residents (~850 agents)
+# one day in Turin, night module, 0.1% of the residents (about 850 agents)
 mvn compile exec:java@night -Dexec.args="--cityName=Torino --days=1 --percentage=0.001"
 ```
 
-The run logs to the terminal and writes its results to `outputs/`. For a live view in the browser,
-use `mvn compile exec:java@night-website` instead.
+The results are saved in `outputs/`. To follow the simulation in the browser, use `mvn compile exec:java@night-website`.
 
-Every parameter of every module can be set as `--name=value`. A city can also carry its own
-defaults in `src/main/resources/<City>/<City>.properties`, which the command line overrides.
+The parameters of the modules can be set as `--name=value`. Default values for a city can be defined in `src/main/resources/<City>/<City>.properties`; the command line has priority over them.
 
 ## Modules
 
-`core` holds the engine, routing, cognitive maps and movement, and every module extends it. Each
-module has its own README.
+PedSimCity is organised in modules, which extend `core`. Each module has its own README.
 
-| Module | What it models |
+| Module | Description |
 |---|---|
-| [`core`](src/main/java/pedsim/core/README.md) | engine, route choice, cognitive maps, the REST API and dashboard |
-| [`activity`](src/main/java/pedsim/activity/README.md) | a 24-hour city: census population, daily programmes, destination and mode choice, commuters and tourists, day and night |
-| [`night`](src/main/java/pedsim/night/README.md) | extends `activity`: lighting-aware routing, vulnerability, paired A/B twins |
-| [`learning`](src/main/java/pedsim/learning/README.md) | extends `activity`: a cognitive map that grows with walking and fades with time |
-| [`cityImage`](src/main/java/pedsim/cityimage/README.md) | extends `core`: route-choice experiments with landmarks, regions and barriers |
-| [`empirical`](src/main/java/pedsim/empirical/README.md) | extends `core`: agents calibrated on a route-choice survey (Münster) |
+| [`core`](src/main/java/pedsim/core/README.md) | simulation engine, cognitive maps, route choice, movement, dashboard |
+| [`activity`](src/main/java/pedsim/activity/README.md) | population, daily activities, destination and mode choice, commuters and tourists |
+| [`night`](src/main/java/pedsim/night/README.md) | extends `activity`: walking after dark, street lighting, vulnerability |
+| [`learning`](src/main/java/pedsim/learning/README.md) | extends `activity`: formation and decay of individual cognitive maps |
+| [`cityImage`](src/main/java/pedsim/cityimage/README.md) | extends `core`: route choice experiments with landmarks, regions and barriers |
+| [`empirical`](src/main/java/pedsim/empirical/README.md) | extends `core`: agents based on empirical data on route choice behaviour (Münster) |
 
 | Module | headless | browser dashboard |
 |---|---|---|
@@ -75,12 +60,11 @@ module has its own README.
 | learning | `mvn -Plearning compile exec:java@learning` | `mvn -Plearning compile exec:java@learning-website` |
 | cityImage, empirical | `mvn -Pcityimage-empirical compile exec:java -Dexec.mainClass=...` | - |
 
-The default Maven profile builds `core`, `activity` and `night`. `mvn -Pall-modules compile` builds
-everything.
+By default, only `core`, `activity` and `night` are compiled. To compile all the modules, use `mvn -Pall-modules compile`.
 
-### Route-choice experiments (cityImage)
+### Route choice experiments (cityImage)
 
-The cityImage module reruns the experiments of the papers below. `--stringMode` selects the design:
+The cityImage module allows executing the experiments of the papers listed below. The experiment is chosen with `--stringMode`:
 
 ```bash
 mvn -Pcityimage-empirical compile exec:java \
@@ -88,59 +72,58 @@ mvn -Pcityimage-empirical compile exec:java \
   -Dexec.args="--cityName=Muenster --stringMode='Testing Urban Subdivisions'"
 ```
 
-The designs are *Testing Landmarks*, *Testing Urban Subdivisions*, *Testing Specific Route Choice
-Models* and *Empirical ABM*. `--numberTripsPerAgent` and `--jobs` override a design's own settings;
-`--testingSpecificOD=true` with `--originsTmp` and `--destinationsTmp` (comma-separated node IDs)
-routes chosen origin-destination pairs.
+The available experiments are:
+
+1. *Testing Landmarks*.
+2. *Testing Urban Subdivisions*.
+3. *Testing Specific Route Choice Models*.
+4. *Empirical ABM*.
+
+Each experiment comes with a pre-defined set of parameters; `--numberTripsPerAgent` and `--jobs` can be used to change the number of trips and runs. To run the model for specific origins and destinations, use `--testingSpecificOD=true` along with `--originsTmp` and `--destinationsTmp` (nodeIDs, separated by a comma).
 
 ## Cities
 
-| City | Ships with | Typical use |
+| City | Data | Modules or experiments |
 |---|---|---|
-| Torino | census, employment, POIs, street lighting, transit stops, car parks, tourist accommodation | activity, night, learning |
-| London | buildings with heights, landmarks, sight lines, districts, barriers, lengths of observed walks | route choice |
-| Melbourne | official building footprints, landmarks, sight lines, barriers | route choice, validation against pedestrian counters |
-| Barcelona | buildings, POIs, sight lines, barriers | learning, route choice |
-| Münster | landmarks, barriers, the groups of a route-choice survey | empirical, route choice |
-| Paris | network, districts, barriers | urban subdivisions |
-| Liverpool, Busan | prepared networks, partial data: see [`CITY_CASES_README.md`](CITY_CASES_README.md) | night, exploratory |
+| [Torino](src/main/resources/Torino/README.md) | census, employment, POIs, street lighting, transit stops, car parks, tourist accommodation | activity, night, learning |
+| [London](src/main/resources/London/README.md) | districts, barriers, POIs, lengths of observed walks; the buildings cannot be distributed | route choice, without landmarks |
+| [Melbourne](src/main/resources/Melbourne/README.md) | official building footprints, landmarks, sight lines, barriers | route choice |
+| [Barcelona](src/main/resources/Barcelona/README.md) | buildings, POIs, sight lines, barriers | learning, route choice |
+| [Münster](src/main/resources/Muenster/README.md) | landmarks, barriers, the groups of a route-choice survey | empirical, route choice |
+| [Paris](src/main/resources/Paris/README.md) | network, districts, barriers | urban subdivisions |
+| [Liverpool](src/main/resources/Liverpool/README.md), [Busan](src/main/resources/Busan/README.md) | street network, partial data | night (exploratory) |
 
-### Your own city
+The sources of the data are described in the README of each city.
 
-The layers are built from OpenStreetMap (and from official data where you have it) by a Python
-pipeline on [cityImage](https://github.com/g-filomena/cityImage) and
-[walkscape](https://github.com/g-filomena/walkscape):
+### Other cities
+
+The data for other cities can be prepared from OpenStreetMap and, when available, official data, by means of a set of Python scripts based on [cityImage](https://github.com/g-filomena/cityImage) and [walkscape](https://github.com/g-filomena/walkscape):
 
 ```bash
-conda env create -f environment-prep.yml
+conda env create -f pipeline/environment-prep.yml
 conda activate pedsimcity-prep
 pip install -U "cityImage>=3.3,<4" "walkscape[streets]>=0.7,<0.8"
 python pipeline/00_city_preparation.py --city Bologna --place "Bologna, Italy"
 ```
 
-Raw inputs go in `inputData/<City>/`; what the simulation reads is written to
-`src/main/resources/<City>/`, and `--cityName=<City>` runs it. Census, lighting and transit layers
-have their own steps. See [`pipeline/README.md`](pipeline/README.md).
+Raw data should be placed in `inputData/<City>/`. The resulting layers are saved in `src/main/resources/<City>/` and used by passing `--cityName=<City>`. Census, street lighting and public transport require additional steps, see [`pipeline/README.md`](pipeline/README.md).
 
 ## Outputs
 
-Every run writes under `outputs/`: pedestrian volumes per street and hour, trips and their routes,
-cognitive maps, and a per-trip diagnostic file. Volumes and routes are GeoPackages and CSVs keyed on
-the network's `edgeID`, so they join straight back onto the street layer.
+Each run saves in `outputs/` the pedestrian volumes by street segment and hour, the trips with their routes, the cognitive maps and a set of diagnostics by trip. Volumes and routes are saved as GeoPackage and CSV files and can be joined to the street network by `edgeID`.
 
-Large runs should pass `--exportHtmlDashboard=false`, since the HTML dashboard embeds every trip, and
-`--exportRoutes=false` when the trips' route geometries are not needed.
+For runs with many agents, `--exportHtmlDashboard=false` is recommended; `--exportRoutes=false` excludes the geometries of the routes.
 
 ### REST API
 
-The `-website` launchers start a REST server on `http://localhost:8081` and open `dashboard.html`.
+The commands ending in `-website` start a server on `http://localhost:8081` and open the dashboard.
 
 | Endpoint | Description |
 |---|---|
-| `GET /api/state` | live simulation state: agents, statistics, module |
-| `GET /api/roads` | the street network as GeoJSON |
-| `GET /api/modules` | runnable modules and their parameters |
-| `POST /api/start` | start a run, e.g. `{"module":"night","cityName":"Torino","days":1}` |
+| `GET /api/state` | current state of the simulation: agents, statistics, module |
+| `GET /api/roads` | street network (GeoJSON) |
+| `GET /api/modules` | available modules and their parameters |
+| `POST /api/start` | start a simulation, e.g. `{"module":"night","cityName":"Torino","days":1}` |
 
 ## Studies built with PedSimCity
 
@@ -153,20 +136,16 @@ The `-website` launchers start a REST server on `http://localhost:8081` and open
 - **Empirical ABM** (Münster): *Empirical characterisation of agents' spatial behaviour in
   pedestrian movement simulation*, [Journal of Environmental Psychology](https://doi.org/10.1016/j.jenvp.2022.101807) (2022).
   Code: tag `jenv-2022`. Simulation outputs and analysis: [Zenodo](https://doi.org/10.5281/zenodo.6574818).
-- **Turin after dark**: walking at night, street lighting and the gap between women and men -
+- **Night** (Turin): *walking after dark, street lighting and differences between women and men*,
   [pedsimcity.inclusivestreets.org](https://pedsimcity.inclusivestreets.org).
 
-The outputs and analysis of the first three studies were kept in
-[PedSimCity-Evaluation](https://github.com/g-filomena/PedSimCity-Evaluation), now archived; Zenodo
-holds a copy of each of its releases.
+The outputs and the analysis of the first three studies are also available in [PedSimCity-Evaluation](https://github.com/g-filomena/PedSimCity-Evaluation) (archived).
 
-The model is described following the ODD protocol in [`docs/odd/`](docs/odd/): a complete ODD for
-the core and a delta-ODD for each module, as Markdown and PDF.
+The model is documented following the ODD protocol, see [`docs/odd/`](docs/odd/).
 
 ## Citing
 
-If you use PedSimCity, please cite the software (GitHub's *Cite this repository* button reads
-[`CITATION.cff`](CITATION.cff)) and the paper for the part of the model you used.
+If you use PedSimCity, please cite the software (see [`CITATION.cff`](CITATION.cff)) and the paper related to the part of the model that you used.
 
 ## Development
 
@@ -174,18 +153,15 @@ If you use PedSimCity, please cite the software (GitHub's *Cite this repository*
 |---|---|
 | `src/main/java/pedsim/<module>/` | Java source, one folder per module |
 | `src/test/java/` | JUnit 5 tests |
-| `src/main/resources/<City>/` | the layers the simulation reads, `<City>_<layer>.gpkg` |
-| `inputData/<City>/` | raw material for the pipeline |
-| `pipeline/` | the Python data pipeline, one folder per module |
-| `analysis/` | notebooks and scripts for analysing runs |
-| `scripts/` | launchers for the pipeline and the dashboard |
+| `src/main/resources/<City>/` | layers read by the simulation, `<City>_<layer>.gpkg` |
+| `inputData/<City>/` | raw data |
+| `pipeline/` | Python scripts for preparing the data, one folder per module |
+| `analysis/` | notebooks and scripts for analysing the results |
+| `scripts/` | launchers |
 
-`mvn test` runs the unit tests in about a second. Tests that need a city are tagged `slow`:
-`mvn test -Pslow-tests -Pall-modules` runs them (about a minute).
+The unit tests can be executed with `mvn test`; those that use the data of a city with `mvn test -Pslow-tests -Pall-modules`.
 
-Java is formatted with [Spotless](https://github.com/diffplug/spotless) and google-java-format.
-The git hooks in `.githooks/` apply it on commit and check it on push; install them once per clone
-(see [`.githooks/README.md`](.githooks/README.md)), or run `mvn spotless:apply` by hand.
+The Java code is formatted with [Spotless](https://github.com/diffplug/spotless) (google-java-format), either through the git hooks (see [`.githooks/README.md`](.githooks/README.md)) or with `mvn spotless:apply`.
 
 PedSimCity is built on [MASON](https://cs.gmu.edu/~eclab/projects/mason/),
 [GeoMason-light](https://github.com/g-filomena/GeoMason-light) and

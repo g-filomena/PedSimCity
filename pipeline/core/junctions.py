@@ -1,16 +1,9 @@
-"""The junctions of a network that draws the sidewalks, where one junction is several nodes.
+"""Functions to identify the junctions of a network that includes the sidewalks.
 
-With a sidewalk on each side of the road, the corners of a junction and the ends of its crossings are
-nodes of their own, a few metres apart. What is counted by junction would count such a junction once
-per node: the buildings seen from it, the shortest paths through it. The network itself is left as it
-is; the nodes only learn which junction they belong to.
-
-- ``junctions``: the junction of every node.
-- ``junction_centrality``: the betweenness of the junctions, on every node.
-- ``one_line_per_junction``: one sight line per junction and building, for the visibility scores.
-- ``seen_from_junction``: the buildings seen from a junction, on every node of it.
-
-On a network with one line per street almost every junction is one node, and nothing changes.
+When the sidewalks are mapped on both sides of the road, a single junction is represented by several
+nodes (the corners and the ends of the crossings), a few metres apart. Measures computed by node would
+then consider the same junction more than once. The functions assign each node to a junction, without
+modifying the network, and compute by junction the betweenness centrality and the visible buildings.
 """
 
 from __future__ import annotations
@@ -19,15 +12,31 @@ import cityImage as ci
 import geopandas as gpd
 import pandas as pd
 
-# Metres: the largest distance between two nodes of one junction.
+# maximum distance between two nodes of the same junction (m)
 JUNCTION_M = 15.0
 
 
 def junctions(
     nodes_gdf: gpd.GeoDataFrame, edges_gdf: gpd.GeoDataFrame, tolerance: float = JUNCTION_M
 ) -> pd.Series:
-    """The junction of each node, as integers indexed by ``nodeID``: nodes joined by streets and all
-    within ``tolerance`` of each other. With a ``tolerance`` of 0 each node is its own junction."""
+    """The function assigns each node to a junction. Nodes belong to the same junction when they are
+    connected by street segments and lie within the tolerance from each other.
+
+    Parameters
+    ----------
+    nodes_gdf: Point GeoDataFrame
+        The nodes (junctions) GeoDataFrame.
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    tolerance: float
+        Maximum distance, in metres, between two nodes of the same junction. When 0, each node is
+        considered a junction.
+
+    Returns
+    -------
+    junction: Series
+        The junction ID (integer) of each node, indexed by nodeID.
+    """
     if tolerance <= 0 or nodes_gdf.empty:
         ids = nodes_gdf["nodeID"].to_numpy()
         return pd.Series(range(len(ids)), index=ids, name="junctionID", dtype="int64")
@@ -37,9 +46,23 @@ def junctions(
 def junction_centrality(
     nodes_gdf: gpd.GeoDataFrame, edges_gdf: gpd.GeoDataFrame, tolerance: float = JUNCTION_M
 ) -> pd.Series:
-    """The betweenness of each node's junction, indexed by ``nodeID``: computed, by length, on the
-    network with one node per junction, so that the paths through a junction are not shared out among
-    its corners. The nodes of a junction have the same value."""
+    """The function computes the betweenness centrality of each junction, on the network obtained by
+    merging the nodes of each junction into one. The nodes of a junction are assigned the same value.
+
+    Parameters
+    ----------
+    nodes_gdf: Point GeoDataFrame
+        The nodes (junctions) GeoDataFrame.
+    edges_gdf: LineString GeoDataFrame
+        The street segments GeoDataFrame.
+    tolerance: float
+        Maximum distance, in metres, between two nodes of the same junction.
+
+    Returns
+    -------
+    centrality: Series
+        The betweenness centrality, weighted by length, indexed by nodeID.
+    """
     if tolerance <= 0:
         graph = ci.graph_from_gdf(nodes_gdf, edges_gdf)
         centrality = ci.calculate_centrality(graph, measure="betweenness", weight="length")
@@ -53,8 +76,21 @@ def junction_centrality(
 def one_line_per_junction(
     sight_lines_gdf: gpd.GeoDataFrame, junction: pd.Series
 ) -> gpd.GeoDataFrame:
-    """``sight_lines_gdf`` with one line per junction and building, the longest: a building is seen
-    from a junction once, however many nodes the junction has."""
+    """The function keeps one sight line per junction and building, the longest, so that a building visible
+    from a junction is counted once, regardless of the number of nodes of the junction.
+
+    Parameters
+    ----------
+    sight_lines_gdf: LineString GeoDataFrame
+        The Sight Lines GeoDataFrame.
+    junction: Series
+        The junction ID of each node, indexed by nodeID.
+
+    Returns
+    -------
+    sight_lines_gdf: LineString GeoDataFrame
+        The selected sight lines.
+    """
     if sight_lines_gdf.empty:
         return sight_lines_gdf
     keys = pd.DataFrame({
@@ -71,11 +107,22 @@ def one_line_per_junction(
 def seen_from_junction(
     sight_lines_gdf: gpd.GeoDataFrame, junction: pd.Series
 ) -> gpd.GeoDataFrame:
-    """The sight lines with every node seeing what any node of its junction sees: who stands at a
-    junction crosses it, and does not lose a landmark to the corner they stand on.
+    """The function extends the sight lines of each node to the buildings visible from the other nodes of
+    its junction. A node keeps its own sight lines; for the buildings visible only from another node of
+    the junction, it is assigned the longest sight line of that node. The geometry of the sight line is
+    not modified, therefore it starts from the original node.
 
-    A node keeps its own lines; for a building only another corner sees, it gets that corner's
-    longest line, with its own ``nodeID`` (the geometry starts at the corner).
+    Parameters
+    ----------
+    sight_lines_gdf: LineString GeoDataFrame
+        The Sight Lines GeoDataFrame.
+    junction: Series
+        The junction ID of each node, indexed by nodeID.
+
+    Returns
+    -------
+    sight_lines_gdf: LineString GeoDataFrame
+        The updated Sight Lines GeoDataFrame.
     """
     if sight_lines_gdf.empty:
         return sight_lines_gdf
@@ -93,7 +140,7 @@ def seen_from_junction(
 
 
 def _membership(merged_nodes: gpd.GeoDataFrame) -> pd.Series:
-    """The merged node of each original one, from cityImage's lists of merged nodes."""
+    """The function returns the merged node of each original node, indexed by the original nodeID."""
     pairs = merged_nodes[["old_nodeID", "nodeID"]].explode("old_nodeID")
     return pd.Series(pairs["nodeID"].astype("int64").to_numpy(),
                      index=pairs["old_nodeID"].astype("int64").to_numpy(), name="junctionID")

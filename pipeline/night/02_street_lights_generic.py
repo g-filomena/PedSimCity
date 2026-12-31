@@ -1,20 +1,17 @@
-"""Step 2 (generic adapter): lamp points with few or no technical attributes.
+"""Step 2 (generic): assign the technical attributes to the street lamps of an inventory that only includes their location.
 
-Every lamp gets the assumed physics below, except what the inventory gives lamp by lamp:
+Default values are assigned to each lamp, unless the inventory provides the following columns:
+- power_w: power (W);
+- height_m: mounting height (m).
+Columns named power_w_assumed and height_m_assumed are used in the same way, but their values are counted as assumed.
 
-- ``power_w``   rated power, watts
-- ``height_m``  mounting height, metres
+Lamps farther than MARGIN_M from the extent of the network are excluded; a regional or national inventory can thus be
+provided.
 
-Either name can end in ``_assumed`` (``height_m_assumed``) for values the inventory's author assumed
-and did not measure; they are used the same way and counted as assumed. A lamp without a value takes
-the constant. Lamps further than ``MARGIN_M`` from the network's bounding box are left out, so a
-regional or national inventory can be given as it is.
-
-Reads <City>_streetlights.gpkg (from inputData/<City>/ or the resources folder) and
-writes the intermediate <City>_streetlights_with_radius.gpkg to inputData/<City>/
-(the single step-2 output name step 3 consumes, whichever adapter produced it).
-
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
+Input:
+- <City>_streetlights.gpkg, from inputData/<City>/ or src/main/resources/<City>/.
+Output:
+- inputData/<City>/<City>_streetlights_with_radius.gpkg.
 """
 
 from __future__ import annotations
@@ -31,20 +28,33 @@ import lighting  # noqa: E402
 import paths  # noqa: E402
 
 
-# Assumed lamp physics, for every lamp the inventory gives no value of its own.
+# values assigned to the lamps without attributes
 ASSUMED_POWER_W = 100.0
 ASSUMED_HEIGHT_M = 9.0
 ASSUMED_EFFICACY_LM_W = 70.0
-# Downward light output ratio, not a utilisation factor - see pipeline/night/lighting.py. 0.80 is the rung
-# the Turin adapter gives a road fixture whose technology its inventory does not determine, which is
-# the same state of knowledge a bare lamp point leaves you in.
+# downward light output ratio; as for the road luminaires of unknown technology in 02_street_lights_torino.py
 ASSUMED_DLOR = 0.80
-# Beyond the reach of any street lamp.
+# distance from the extent of the network beyond which the lamps are excluded (m)
 MARGIN_M = 500.0
 
 
 def lamp_values(lamps: gpd.GeoDataFrame, column: str, default: float) -> tuple[pd.Series, pd.Series]:
-    """The value of each lamp, and whether it is a measured one."""
+    """The function returns the value of an attribute for each lamp, and whether it was measured.
+
+    Parameters
+    ----------
+    lamps: Point GeoDataFrame
+        The street lamps GeoDataFrame.
+    column: str
+        The name of the attribute.
+    default: float
+        The value assigned when the attribute is missing.
+
+    Returns
+    -------
+    values, measured: tuple of Series
+        The values and whether they were measured.
+    """
     values = pd.Series(float("nan"), index=lamps.index)
     if column in lamps:
         values = pd.to_numeric(lamps[column], errors="coerce")
@@ -57,7 +67,7 @@ def lamp_values(lamps: gpd.GeoDataFrame, column: str, default: float) -> tuple[p
 
 
 def to_points(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Reduce any input geometry to points (centroids for non-points), dropping empties."""
+    """The function converts the geometries into points (centroids), excluding the empty ones."""
     gdf = gdf[gdf.geometry.notnull() & ~gdf.geometry.is_empty].copy()
     non_point = gdf.geometry.type != "Point"
     if non_point.any():
@@ -108,8 +118,7 @@ def main() -> None:
 
     lamps["potenza_w_max"], power = lamp_values(lamps, "power_w", ASSUMED_POWER_W)
     lamps["altezza_palo_m"], height = lamp_values(lamps, "height_m", ASSUMED_HEIGHT_M)
-    # The Turin adapter distinguishes measured from imputed heights too: step 3 reads this column to
-    # say how much of a city's lighting rests on an assumption.
+    # used in step 3 to report the share of assumed heights
     lamps["altezza_source"] = height.map({True: "measured", False: "assumed"})
     print(
         f"{len(lamps)} lamps near the network, of {given}: power measured for {power.sum()}, height "
@@ -118,9 +127,6 @@ def main() -> None:
     lamps["luminous_efficacy"] = ASSUMED_EFFICACY_LM_W
     lamps["dlor"] = ASSUMED_DLOR
     lamps["total_lumens"] = lamps["potenza_w_max"] * lamps["luminous_efficacy"]
-    # The only per-lamp quantity step 3 reads, along with the pole height. The radius columns this
-    # step used to emit were read by nothing: step 3 sums illuminance and so needs a negligible-
-    # contribution cutoff, not a per-lamp service-level reach. See pipeline/night/lighting.py.
     print(f"  {lighting.describe_law()}")
     lamps["downward_intensity_cd"] = lighting.downward_intensity_cd(
         lamps["potenza_w_max"], lamps["luminous_efficacy"], lamps["dlor"]

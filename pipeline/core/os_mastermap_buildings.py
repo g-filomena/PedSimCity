@@ -1,36 +1,29 @@
 #!/usr/bin/env python
-"""Turn a Digimap OS MasterMap order into ``<City>_officialBuildings.gpkg``.
+"""Prepare the official buildings of a city in Great Britain from a Digimap order of OS MasterMap.
 
-The order is OS MasterMap Topography Layer (GeoPackage, Buildings) plus OS MasterMap Building
-Height Attribute (CSV tiles). Footprints are the ``Topographicarea`` polygons whose
-``descriptivegroup`` names a building; heights join on the OS TOID (``fid`` in the topography,
-``OS_TOPO_TOID`` in the heights).
+The script combines the building footprints of the Topography Layer (GeoPackage) with the Building Height
+Attribute (CSV), on the basis of the OS TOID, and writes <City>_officialBuildings.gpkg.
 
-Structures that span a street (``descriptiveterm`` Archway, Footbridge, Bridge) are left out: the
-pipeline extrudes every footprint from the ground to its roof, and a solid block where one can see
-underneath would cut every sight line along that street.
+Archways, footbridges and bridges are excluded: buildings are extruded from the ground when computing the
+sight lines, and these structures would obstruct the view along the street below them.
 
-Where OS supplies no height, and ``<City>_DSM.tif`` (first-return surface) and ``<City>_DTM.tif``
-(terrain) cover the footprint, the height is the 90th percentile of the surface inside it minus the
-median terrain under it. On London that reproduces RelHMax, where OS has one, to a median of -1.0 m
-(10th-90th percentile -3.0 to +0.8 m, 400 buildings over 200 m2).
+When OS does not provide the height of a building, this is derived from <City>_DSM.tif and <City>_DTM.tif,
+if available: 90th percentile of the surface within the footprint minus the median of the terrain. In
+London, the resulting values differ from the OS ones by a median of -1.0 m (10th-90th percentile: -3.0 to
++0.8 m; 400 buildings larger than 200 m2).
 
-Written columns, as ``00_city_preparation.py`` reads an official layer:
+Columns:
+- toid: OS TOID;
+- height: RelHMax, height of the roof top above the ground (m), or the value derived from the rasters;
+- height_source: os_bha, lidar_dsm or empty;
+- base: empty by default, so that it is obtained from <City>_DTM.tif as the elevation of the nodes.
+  "--base zero" assigns 0 (cities without a DTM); "--base absolute" assigns AbsHMin;
+- rel_h2: RelH2, height of the roof base above the ground (m);
+- abs_hmin: AbsHMin, ground elevation above Ordnance Datum (m);
+- bha_conf: BHA_Conf, OS confidence code.
 
-  toid       OS TOID
-  height     RelHMax, roof top above ground (m); from the LiDAR where OS supplies none and the
-             rasters cover the footprint; empty otherwise
-  height_source  ``os_bha``, ``lidar_dsm`` or empty
-  base       empty by default, so the pipeline samples it from ``<City>_DTM.tif``, the raster
-             that also gives the nodes their z; ``--base zero`` writes 0 for a city with no DTM
-             (flat, matching nodes at z 0); ``--base absolute`` writes AbsHMin
-  rel_h2     RelH2, roof base / eaves above ground (m)
-  abs_hmin   AbsHMin, ground level above Ordnance Datum (m)
-  bha_conf   BHA_Conf, OS confidence code
-
-Usage:
-  python pipeline/core/os_mastermap_buildings.py --city London \\
-      --order inputData/London/Download_London_pedsimcity_buildings_BHA_3015943
+    python pipeline/core/os_mastermap_buildings.py --city London \
+        --order inputData/London/Download_London_pedsimcity_buildings_BHA_3015943
 """
 from __future__ import annotations
 

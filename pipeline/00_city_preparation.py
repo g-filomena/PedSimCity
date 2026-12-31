@@ -1,77 +1,48 @@
 #!/usr/bin/env python
-"""PedSimCity city preparation: build the base simulation layers for a city from OSM.
+"""Prepare the layers of a city for PedSimCity, from OpenStreetMap and, when available, official data.
 
-One parameterised, resumable pipeline built on the cityImage API (>= 3.3), with
-the pedestrian network from walkscape (see pipeline/dependencies.py).
+The script is based on cityImage (>= 3.3) and walkscape. Raw data are read from inputData/<City>/; the resulting layers are
+written in src/main/resources/<City>/.
 
-Folders (see pipeline/paths.py): raw inputs are read from ``inputData/<City>/``, the
-final layers the Java simulation loads are written to ``src/main/resources/<City>/``,
-and intermediates (``prep_staging/`` checkpoints, ``prep_config.json``) stay in
-``inputData/<City>/`` so the resources folder holds nothing but simulation inputs.
+The preparation is divided into the following stages. The output of each stage is saved in inputData/<City>/prep_staging/ and
+reused in the following runs, unless --force is passed:
 
-Stages (each checkpointed under ``inputData/<City>/prep_staging/``; re-runs skip
-completed stages unless ``--force``):
+- buildings: footprints, heights and land uses. Two layers are created: the obstructions (all the buildings) and the buildings
+  to be analysed (within the study area or --analysis-radius);
+- network: pedestrian network from OSM, clipped to the area of the buildings, cleaned, with junctions and betweenness
+  centrality; dual graph;
+- districts: regions identified on the drive network (Louvain), district and gateway of each pedestrian node;
+- elevation: elevation of the nodes from <City>_DTM.tif;
+- barriers: rivers, parks, railways and main roads, and the barriers along each street segment;
+- pois: points of interest for the activity module;
+- sightlines: 3D sight lines from the nodes to the buildings;
+- landmarks: global and local landmarkness of the buildings.
 
-  buildings   built first (needs no network): two layers. 'obstructions' = the full context set
-              (official <City>_officialBuildings.gpkg when supplied, otherwise OSM footprints);
-              'buildings' = the analysed subset (see 'studyArea' / --analysis-radius below).
-              Heights/base cascade (OSM height tags are NOT used): official layer's own
-              height/base -> <City>_buildingHeights.gpkg (overlap join) -> DEM/DSM + DTM rasters,
-              with terrain 'base' from the DTM. Land use / DMA always derive from OSM (raw -> OSM
-              groups -> DMA) on the whole obstructions set; official footprints borrow them from
-              OSM by largest overlap. The obstructions extent drives the network clip below.
-  network     pedestrian network from OSM, clipped to the study area (or the obstructions' convex
-              hull) + a fixed margin (--network-clip-buffer, default 300 m) -> clean (dead ends are
-              kept, nodes are not merged) -> the junction of each node (junctionID,
-              core/junctions.py) and its betweenness centrality (Bc_Rd) -> the class of the
-              street each edge belongs to (streetClass) -> dual graph
-  districts   drive network -> dual graph -> Louvain regions (angular) -> district
-              polygons -> district + gateway per pedestrian node (pipeline/cityimage/districts.py)
-  elevation   node z from an optional <City>_DTM raster (skipped when absent; z stays 0)
-  barriers    road/water/railway/park barriers from OSM, both banks of a river's reach being one ->
-              integration into edges (a_rivers, w_parks, p_barr, n_barr; cityimage/barriers.py)
-  pois        activity POIs from OSM (amenity/shop/leisure/tourism/sport/office tags,
-              the vocabulary pedsim.activity.agents.ActivityPurpose classifies)
-  sightlines  3D sight lines nodes -> analysed buildings, occluded by the obstructions
-              (requires building heights; skipped when unavailable). Capped at
-              --max-sightline-distance metres; occlusion is computed analytically. In the output
-              every node sees what any node of its junction sees
-  landmarks   structural (against the full obstructions) + visibility + cultural (historic OSM
-              elements) + pragmatic components -> global & local landmarkness scores
+Optional input, in the CRS of the city:
 
-Optional raw inputs in inputData/<City>/ (also found in the resources folder),
-projected in the city CRS: <City>_extent.gpkg (a polygon; when present every OSM download
-is confined to it instead of the named place), <City>_officialBuildings.gpkg (official footprints, legacy
-name <City>_detailedBuildings.gpkg; its own height/base are used, but when the layer
-carries absolute volume elevations Z_MAX_VOL/Z_MIN_VOL the above-ground height is derived
-as Z_MAX_VOL - Z_MIN_VOL and base = Z_MIN_VOL, so height means height above ground),
-<City>_studyArea.gpkg (polygon delimiting the analysed buildings; without it, use
---analysis-radius or analyse the whole place), <City>_buildingHeights.gpkg (height
-polygons joined to footprints by overlap; needs a 'height' field, 'base' optional),
-<City>_DTM.tif (terrain) and <City>_DEM.tif / <City>_DSM.tif (surface). DTM alone
-gives node z and building base; surface + terrain additionally give building heights
-(top - ground). OSM height/building:levels tags are never used for heights.
+- <City>_extent.gpkg: polygon used for the OSM downloads instead of --place;
+- <City>_studyArea.gpkg: polygon that delimits the buildings to be analysed;
+- <City>_officialBuildings.gpkg: official footprints, with height and base when available;
+- <City>_buildingHeights.gpkg: polygons with the heights to be assigned to the footprints;
+- <City>_DTM.tif: terrain, for the elevation of nodes and buildings;
+- <City>_DSM.tif or <City>_DEM.tif: surface, for the height of the buildings along with the DTM.
 
-Final outputs, written to ``src/main/resources/<City>/`` with the names the Java
-simulation reads (see ``pedsim.core.engine.Import`` / ``Environment``):
+The OSM tags height and building:levels are never used.
 
-  <City>_nodes.gpkg           nodeID, junctionID, Bc_Rd, district, gateway, z
-  <City>_edges.gpkg           edgeID, u, v, highway, streetClass, lit, a_rivers, w_parks, p_barr,
-                              n_barr
-  <City>_nodesDual.gpkg       edgeID (dual centroids)
-  <City>_edgesDual.gpkg       u, v, deg (deflection angle)
-  <City>_barriers.gpkg        barrierID, type (road|secondary_road|railway|water|park)
-  <City>_buildings.gpkg       buildingID, height, base, land_use, DMA, gScore_sc, lScore_sc
-                              (the analysed buildings; landmarks are the runtime subset whose
-                              scores pass the thresholds)
-  <City>_obstructions.gpkg    buildingID, height, base, land_use, DMA (the full context set
-                              used as occluders / neighbours for the scores)
-  <City>_POIs.gpkg            poiID + OSM use tags (amenity, shop, leisure, tourism, sport,
-                              office) as point features for the activity module
-  <City>_sight_lines2D.gpkg   buildingID, nodeID (2D geometry)
+Output, with the main columns:
 
-Example:
-  python pipeline/00_city_preparation.py --city Torino --place "Torino, Italy" --epsg 3003
+- <City>_nodes.gpkg: nodeID, junctionID, Bc_Rd, district, gateway, z;
+- <City>_edges.gpkg: edgeID, u, v, highway, streetClass, lit, a_rivers, w_parks, p_barr, n_barr;
+- <City>_nodesDual.gpkg: edgeID; <City>_edgesDual.gpkg: u, v, deg;
+- <City>_barriers.gpkg: barrierID, type;
+- <City>_buildings.gpkg: buildingID, height, base, land_use, DMA, gScore_sc, lScore_sc;
+- <City>_obstructions.gpkg: buildingID, height, base, land_use, DMA;
+- <City>_POIs.gpkg: poiID and OSM tags;
+- <City>_sight_lines2D.gpkg: buildingID, nodeID.
+
+See pipeline/README.md for more details.
+
+    python pipeline/00_city_preparation.py --city Torino --place "Torino, Italy" --epsg 3003
 """
 
 from __future__ import annotations
@@ -108,8 +79,6 @@ import provenance  # noqa: E402
 logging.basicConfig(level=logging.INFO, format="%(asctime)s  %(levelname)s  %(message)s")
 log = logging.getLogger("city_preparation")
 
-# Silence the per-file "Created N records" / driver chatter from the GIS I/O stack so the
-# pipeline's own progress stays readable.
 for _noisy in ("fiona", "fiona.ogrext", "fiona._env", "pyogrio", "pyogrio._io", "rasterio"):
     logging.getLogger(_noisy).setLevel(logging.WARNING)
 
@@ -118,10 +87,8 @@ STAGES = (
     "sightlines", "landmarks",
 )
 
-# The checkpoints each stage writes, and the stages that read them. When a stage is recomputed,
-# every checkpoint downstream of it is from the previous run: finalize would otherwise ship, say,
-# the new network's edges with the old network's nodes (nodes_districts) or sight lines
-# referencing nodeIDs that no longer exist.
+# output of each stage, and stages that depend on it. When a stage is computed again, the output of the
+# stages that depend on it is deleted, since it refers to the previous nodeIDs and edgeIDs
 STAGE_CHECKPOINTS = {
     "buildings": ("obstructions", "buildings_analysed"),
     "network": ("nodes_network", "edges_network", "nodesDual", "edgesDual"),
@@ -142,20 +109,18 @@ STAGE_DOWNSTREAM = {
     "sightlines": ("landmarks",),
     "landmarks": (),
 }
-# Shipped files written only from a stage's checkpoint, so an invalidated stage would leave them
-# behind from the previous run.
+# final layers to be deleted along with the output of a stage
 STAGE_RESOURCES = {"sightlines": ("_sight_lines2D.gpkg",)}
 
 RASTER_SUFFIXES = (".tif", ".tiff", ".asc", ".vrt")
 
-# OSM downloads go through Overpass, which drops connections intermittently. A failed connection
-# is retried after OSM_RETRY_WAIT_S, doubling each time; an empty answer is not a failure.
+# number of attempts when the connection to Overpass fails, and seconds before the first one (doubled each time)
 OSM_ATTEMPTS = 4
 OSM_RETRY_WAIT_S = 60
 
 
 def _from_osm(stage: str, download, *args, **kwargs):
-    """Call an OSM download, retrying when the connection to Overpass fails."""
+    """The function executes a download from OSM, and repeats it when the connection to Overpass fails."""
     for attempt in range(1, OSM_ATTEMPTS + 1):
         try:
             return download(*args, **kwargs)
@@ -168,7 +133,7 @@ def _from_osm(stage: str, download, *args, **kwargs):
             time.sleep(wait)
 
 
-# Columns that hold Python lists in memory and strings on disk.
+# columns that contain lists, saved as strings
 LIST_COLUMNS = (
     "a_rivers", "w_parks", "p_barr", "n_barr",
     "land_uses", "land_uses_overlap", "intersecting",
@@ -208,7 +173,7 @@ def _parse_list_columns(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 class Stager:
-    """Saves/loads per-stage GeoPackage checkpoints under prep_staging/."""
+    """The class saves and loads the output of each stage (prep_staging/)."""
 
     def __init__(self, staging_dir: Path, force: bool):
         self.dir = staging_dir
@@ -234,12 +199,12 @@ class Stager:
 # ----------------------------------------------------------------------------
 
 def _find_raw(args, filename_suffix: str) -> Path | None:
-    """First existing ``<City>_<filename_suffix>`` (inputData/ first, then resources)."""
+    """The function returns the path of <City>_<filename_suffix>, or None when the file does not exist."""
     return paths.find_input(args.city_name, filename_suffix)
 
 
 def _find_raster(args, kind: str) -> Path | None:
-    """Locate an optional <City>_<kind> raster (e.g. Torino_DTM.tif)."""
+    """The function returns the path of the raster <City>_<kind>, or None when the file does not exist."""
     for suffix in RASTER_SUFFIXES:
         candidate = _find_raw(args, f"{kind}{suffix}")
         if candidate is not None:
@@ -248,16 +213,28 @@ def _find_raster(args, kind: str) -> Path | None:
 
 
 def _column_unset(gdf: gpd.GeoDataFrame, column: str) -> bool:
-    """True when the column is absent or entirely missing/NaN."""
+    """The function verifies whether a column is missing or does not contain any value."""
     return column not in gdf.columns or pd.to_numeric(gdf[column], errors="coerce").isna().all()
 
 
 def _assign_by_largest_overlap(target, source, columns, crs):
-    """Copy ``columns`` onto each target polygon from the source polygon it overlaps
-    most (by intersection area).
+    """The function assigns to each polygon the attributes of the polygon with which it overlaps the most.
 
-    Used to carry OSM-derived land use / DMA onto official footprints. Target polygons
-    with no overlapping source get NaN in ``columns``.
+    Parameters
+    ----------
+    target: Polygon GeoDataFrame
+        The polygons to which the attributes are assigned.
+    source: Polygon GeoDataFrame
+        The polygons with the attributes.
+    columns: list of str
+        The attributes to assign.
+    crs: str
+        The CRS of both GeoDataFrames.
+
+    Returns
+    -------
+    target: Polygon GeoDataFrame
+        The updated GeoDataFrame; NaN where there is no overlap.
     """
     if (target.crs != crs) or (source.crs != crs):
         raise ValueError(
@@ -285,10 +262,8 @@ def _assign_by_largest_overlap(target, source, columns, crs):
 
 
 def _with_z(nodes: gpd.GeoDataFrame, stager: Stager) -> gpd.GeoDataFrame:
-    """Join the DTM-sampled node elevations (elevation stage) onto a nodes frame.
-
-    A node the DTM has no value for keeps no elevation: at 0 it would stand at sea level under
-    buildings whose base the DTM gave. cityImage leaves it out of the sight lines' observers.
+    """The function assigns the elevation to the nodes. The nodes without a value in the DTM are left without elevation, and are not
+    considered when computing the sight lines.
     """
     if not stager.path("nodes_z").exists():
         return nodes
@@ -306,12 +281,8 @@ def _with_z(nodes: gpd.GeoDataFrame, stager: Stager) -> gpd.GeoDataFrame:
 # ----------------------------------------------------------------------------
 
 def _clip_network_to_boundary(args, stager, nodes, edges):
-    """Confine the raw network to the study area (or, absent it, the obstructions' convex hull),
-    buffered by a fixed margin (``--network-clip-buffer`` metres, default 300), so the network
-    never extends far beyond the analysed area. Nodes outside are dropped and only edges between
-    surviving nodes are kept;
-    clean_network's island removal then keeps the connected remainder. No-op when neither boundary
-    is available or the expected id columns are missing.
+    """The function clips the network to the study area or, when not available, to the convex hull of the obstructions, plus
+    --network-clip-buffer metres. Only the segments between two nodes within this area are kept.
     """
     if "nodeID" not in nodes.columns or {"u", "v"} - set(edges.columns):
         log.warning("network: cannot clip (missing nodeID/u/v columns); keeping the full place")
@@ -322,8 +293,6 @@ def _clip_network_to_boundary(args, stager, nodes, edges):
         poly = gpd.read_file(study_path).to_crs(args.crs).geometry.union_all()
         source = study_path.name
     elif stager.path("obstructions").exists():
-        # Convex hull of the building representative points (cheap on large sets; the buffer
-        # absorbs the small gap to the footprint hull).
         poly = stager.load("obstructions").geometry.representative_point().union_all().convex_hull
         source = "obstructions convex hull"
     else:
@@ -343,12 +312,12 @@ def _clip_network_to_boundary(args, stager, nodes, edges):
     return nodes, edges
 
 
-# OSM 'lit' values that say a street is lit.
+# values of the OSM tag "lit" for lit streets
 LIT_VALUES = ("yes", "true", "1", "24/7", "automatic")
 
 
 def _lit_flag(lit: pd.Series) -> pd.Series:
-    """OSM's ``lit`` as 1.0 (lit), 0.0 (any other value) or NaN (no tag)."""
+    """The function converts the OSM tag "lit" into 1.0 (lit), 0.0 (any other value) or NaN (no tag)."""
     text = lit.astype("string").str.strip().str.lower()
     return text.isin(LIT_VALUES).astype(float).where(text.notna().to_numpy())
 
@@ -365,19 +334,14 @@ def stage_network(args, stager: Stager) -> None:
     )
     log.info("network: sidewalk policy %s; %s", args.sidewalk_policy,
              edges.attrs.get("sidewalk_report") or "no report")
-    # A dict in attrs is compared and copied at every pandas operation; it is logged, not needed.
     edges.attrs.clear()
-    # clean_network joins the 'lit' texts of the segments it merges ("yes; no"), but gives a merged
-    # edge the value covering most of its length in any other column: so the flag is read here, and
-    # carried through the cleaning in a column of its own.
+    # clean_network concatenates the values of "lit" when merging segments; the flag is instead assigned by length
     edges["lit_flag"] = _lit_flag(edges["lit"]) if "lit" in edges.columns else np.nan
 
     nodes, edges = _clip_network_to_boundary(args, stager, nodes, edges)
 
     log.info("network: cleaning (%d nodes, %d edges)", len(nodes), len(edges))
-    # fix_topology nodes an edge only where another edge meets one of its existing internal
-    # vertices (a missing junction); it is vertex-restricted, so grade-separated bridge/tunnel
-    # crossings — which share no coordinate with the way below — are left intact.
+    # fix_topology only adds nodes at shared vertices: bridges and tunnels are not connected to the streets they cross
     nodes, edges = ci.clean_network(
         nodes, edges,
         dead_ends=False, remove_islands=True,
@@ -391,29 +355,23 @@ def stage_network(args, stager: Stager) -> None:
     nodes["Bc_Rd"] = nodes.nodeID.map(
         junctions.junction_centrality(nodes, edges, args.junction_tolerance))
 
-    # Observer elevation for the sight lines; missing/negative -> ground level.
+    # elevation of the nodes; 0 when missing or negative
     if "z" not in nodes.columns:
         nodes["z"] = 0.0
     nodes["z"] = pd.to_numeric(nodes["z"], errors="coerce").fillna(0.0).clip(lower=0.0)
 
-    # The class of the street an edge belongs to: a sidewalk has that of its road, which may not be in
-    # the network. Every highway of the area, the same request as the network's, so from OSMnx's cache.
+    # class of the street each segment belongs to: a sidewalk is assigned the class of its road, even when the road
+    # is not part of the network
     highways = _from_osm(
         "network", highways_from_osm, args.query, crs=args.crs, download_method=args.query_method)
     edges["streetClass"] = street_corridors(edges, reference_roads=highways)["street_class"]
     log.info("network: %d edges have the class of their street and not their own",
              int((edges["streetClass"] != edges["highway"]).sum()))
 
-    # The simulation reads 'lit' from the edges (street-lighting flag from OSM).
     edges["lit"] = edges["lit_flag"].fillna(0).astype(int)
     edges = edges.drop(columns="lit_flag")
 
-    # Re-declare the CRS before saving. The dual graph is handed args.crs explicitly because
-    # ci.dual_gdf takes it, but the primal frames pass through clean_network
-    # and inherit whatever those preserve. Torino's shipped network was written with srs_id 99999
-    # ("Undefined SRS") while its dual carried 3003, and an undeclared CRS makes the GeoPackage
-    # unreadable to the simulation: the graph import fails and the run dies on an empty graph.
-    # Asserting it here costs nothing and does not depend on the library's behaviour.
+    # the simulation cannot read a layer without a CRS
     nodes = nodes.set_crs(args.crs, allow_override=True)
     edges = edges.set_crs(args.crs, allow_override=True)
 
@@ -434,14 +392,10 @@ def stage_districts(args, stager: Stager) -> None:
 
     nodes = stager.load("nodes_network")
     edges = stager.load("edges_network")
-    # The region-membership helpers (amend_nodes_membership) look nodes up by nodeID via .loc, so
-    # index by nodeID: the checkpoint reload gives a plain RangeIndex, which KeyErrors as soon as a
-    # small/disconnected district needs amending.
     nodes = nodes.set_index("nodeID", drop=False)
     nodes.index.name = None
 
-    # Regions are a property of the city's whole drive network, so they may be identified over a
-    # wider place (--districts-place) than the pedestrian network they are assigned to.
+    # the districts can be identified on a larger area than the pedestrian network
     if args.districts_place:
         query, method, label = args.districts_place, "OSMplace", repr(args.districts_place)
     else:
@@ -469,18 +423,16 @@ def stage_districts(args, stager: Stager) -> None:
     to_ignore = {label for label, count in counts.items() if count <= args.district_min_size}
     kept = districts[~(districts[column].isin(to_ignore) | (districts[column] == 999999))].copy()
 
-    # The districts tile the hull of the pedestrian nodes: every point of it is in the district of
-    # the nearest drive street, so every node lies in one.
+    # polygons that cover the convex hull of the pedestrian nodes
     partitions = ci.district_polygons(kept, column, nodes.union_all().convex_hull)
 
     log.info("districts: assigning %d partitions to the pedestrian nodes", len(partitions))
-    # The pedestrian nodes take their districts here (pipeline/cityimage/districts.py), not in cityImage.
     nodes = pedestrian_districts.districts_to_nodes_from_polygons(nodes, partitions, column)
     nodes[column] = nodes[column].astype(int)
     nodes = pedestrian_districts.amend_nodes_membership(nodes, edges, column, args.district_min_size)
     nodes = pedestrian_districts.find_gateways(nodes, edges, column)
 
-    # Java contract: integer 'district' + 0/1 'gateway' on the nodes.
+    # columns read by the simulation
     nodes["district"] = nodes[column].astype(int)
     if "gateway" in nodes.columns:
         nodes["gateway"] = nodes["gateway"].fillna(0).astype(int)
@@ -512,16 +464,13 @@ def stage_elevation(args, stager: Stager) -> None:
     stager.save("nodes_z", nodes[["nodeID", "z", "geometry"]])
 
 
-# Per-edge barrier columns, those of older builds (c_barr, sep_barr) included: they are dropped from a
-# shipped layer before the barriers stage writes its own.
+# barrier columns to be replaced in an existing layer
 BARRIER_EDGE_COLUMNS = ["a_rivers", "w_parks", "p_barr", "n_barr", "c_barr", "sep_barr"]
 
 
 def _edges_for_barriers(args, stager: Stager) -> gpd.GeoDataFrame:
-    """The network the barriers are integrated into.
-
-    The staged network when there is one; otherwise the city's shipped ``<City>_edges.gpkg``,
-    so a built city can re-run this stage alone and keep its ``edgeID``s.
+    """The function loads the street segments to which the barriers are assigned: the output of the network stage or, when not available,
+    the existing <City>_edges.gpkg, whose edgeIDs are preserved.
     """
     if stager.path("edges_network").exists():
         return stager.load("edges_network")
@@ -551,13 +500,13 @@ def stage_barriers(args, stager: Stager) -> None:
         download_method=args.query_method, crs=args.crs,
     ))
     barriers = pd.concat([barriers, parks], ignore_index=True)
-    # The axes of the rivers and canals, which tell what banks go together, and the water surfaces.
+    # axes of rivers and canals, and water surfaces
     water = _from_osm(
         "barriers", ci.features_from_osm, args.query,
         {"waterway": ["river", "canal"], "natural": "water"},
         download_method=args.query_method, crs=args.crs,
     )
-    # OSM gives a river whole, far beyond the study area: only its water's edge here is looked at.
+    # rivers extend beyond the study area
     envelope = edges.union_all().envelope.buffer(50)
     is_water = barriers["barrier_type"] == "water"
     barriers = pd.concat(
@@ -570,11 +519,10 @@ def stage_barriers(args, stager: Stager) -> None:
     surfaces = water.geometry[water.geom_type.isin(["Polygon", "MultiPolygon"])]
     barriers = barriers.reset_index(drop=True)
     barriers["barrierID"] = barriers.index.astype(int)
-    # Java (Environment.generateBarriersMap) reads the barrier kind from a 'type' column, cityImage
-    # from 'barrier_type'.
+    # column read by the simulation
     barriers["type"] = barriers["barrier_type"]
 
-    # Clip to the study area (+ margin) so barrier-edge integration stays local.
+    # clip to the study area
     whole = barriers.geometry
     barriers = gpd.clip(barriers, envelope)
     whole = whole.loc[barriers.index].values
@@ -584,10 +532,9 @@ def stage_barriers(args, stager: Stager) -> None:
     log.info("barriers: integrating %d barriers into the edges", len(barriers))
     barriers_within = barriers[barriers.intersects(envelope)]
 
-    # The streets take their barriers here (pipeline/cityimage/barriers.py), not in cityImage.
     edges = street_barriers.along_water(
         edges, barriers_within, limit=args.along_water_limit, water_surfaces=surfaces)
-    # Park membership polygonises each outline, and a ring the clip cut open yields no polygon.
+    # the entire outline of the parks is needed to obtain their polygons
     whole_within = barriers_within.set_geometry(
         gpd.GeoSeries(whole, index=barriers.index, crs=barriers.crs).loc[barriers_within.index])
     edges = street_barriers.along_within_parks(edges, whole_within)
@@ -601,10 +548,7 @@ def stage_barriers(args, stager: Stager) -> None:
     stager.save("edges_barriers", edges)
 
 
-# OSM tags matching the vocabulary the Java activity module classifies into purposes
-# (pedsim.activity.agents.ActivityPurpose): presence-only keys shop/leisure/tourism/
-# sport/office plus value-bearing amenity. Keep the tag *columns* under these exact
-# names — PoiClassifier reads them as-is.
+# OSM tags that the activity module classifies into purposes (ActivityPurpose, PoiClassifier)
 ACTIVITY_POI_TAGS = {
     "amenity": True, "shop": True, "leisure": True,
     "tourism": True, "sport": True, "office": True,
@@ -628,14 +572,11 @@ def stage_pois(args, stager: Stager) -> None:
         return
 
     pois = pois[pois.geometry.notna() & ~pois.geometry.is_empty].copy()
-    # One point per POI: the Java side snaps each feature to its nearest network node,
-    # so a representative point is enough and keeps the layer small.
     pois["geometry"] = pois.geometry.representative_point()
 
     keep = [c for c in POI_TAG_COLUMNS if c in pois.columns]
     extra = [c for c in ("name",) if c in pois.columns]
     pois = pois[keep + extra + ["geometry"]].reset_index(drop=True)
-    # Drop features carrying none of the recognised tags (they cannot classify).
     pois = pois[pois[keep].notna().any(axis=1)].reset_index(drop=True)
     pois["poiID"] = pois.index.astype(int)
 
@@ -644,23 +585,13 @@ def stage_pois(args, stager: Stager) -> None:
 
 
 def _find_official(args) -> Path | None:
-    """Official footprints layer: <City>_officialBuildings.gpkg (legacy: detailedBuildings)."""
+    """The function returns the path of the official footprints (officialBuildings or detailedBuildings)."""
     return _find_raw(args, "officialBuildings.gpkg") or _find_raw(args, "detailedBuildings.gpkg")
 
 
 def _normalise_official_heights(buildings):
-    """Convert an official layer's absolute volume elevations to cityImage's convention.
-
-    Some official 3D building layers store *absolute* elevations: ``Z_MAX_VOL`` = roof
-    elevation above sea level and ``Z_MIN_VOL`` = ground elevation above sea level (often
-    also copied into 'height'/'base'). cityImage instead expects 'height' = the above-ground
-    height and 'base' = the ground elevation, and places the roof at ``height + base``.
-    Passing the absolute roof elevation as 'height' models a building at roughly its
-    roof-elevation *height* (e.g. a 22 m building on 25 m ground becomes a ~47 m tower on the
-    ground), which massively over-occludes the 3D sight lines. When the absolute extents are
-    present, derive the above-ground height from them. Idempotent: recomputing from the
-    (retained) Z_MAX_VOL/Z_MIN_VOL columns always yields the same result, so it also repairs
-    caches written before this fix.
+    """The function converts the absolute elevations of some official datasets (Z_MAX_VOL and Z_MIN_VOL, above the sea level) into the
+    height above the ground and the base elevation used by cityImage. Layers without these columns are not modified.
     """
     cols = {c.lower(): c for c in buildings.columns}
     zmax, zmin = cols.get("z_max_vol"), cols.get("z_min_vol")
@@ -678,19 +609,17 @@ def _normalise_official_heights(buildings):
 
 
 def _assign_building_heights(buildings, args, heights_path, dtm_path, surface_path):
-    """Height / base cascade (OSM height tags are NOT used): existing height/base ->
-    <City>_buildingHeights.gpkg (overlap) -> DEM/DSM + DTM rasters. The DTM (terrain)
-    supplies the ground 'base'; the surface model (DSM, often shipped as "DEM") supplies
-    above-ground heights."""
+    """The function assigns height and base to the buildings. In order: the columns of the layer, <City>_buildingHeights.gpkg, the
+    rasters (DSM/DEM and DTM).
+    """
     if heights_path is not None and _column_unset(buildings, "height"):
         log.info("buildings: assigning heights from %s (overlap join)", heights_path.name)
         heights = gpd.read_file(heights_path).to_crs(args.crs)
-        # 'base' is optional in the layer: without it the bases are NaN, left for the DTM.
         buildings = ci.assign_building_heights_from_other_gdf(
             buildings, heights, args.crs, min_overlap=0.30
         )
 
-    # Non-destructive: footprints outside the raster extent keep their rows with NaN.
+    # buildings outside the extent of the rasters are kept, with NaN
     want_height = _column_unset(buildings, "height") and surface_path is not None
     want_base = _column_unset(buildings, "base")
     if dtm_path and (want_height or want_base):
@@ -716,13 +645,9 @@ def _assign_building_heights(buildings, args, heights_path, dtm_path, surface_pa
 
 
 def _select_analysis_buildings(obstructions, args):
-    """The subset of obstructions actually analysed and shipped as <City>_buildings.gpkg.
-
-    A building belongs to the analysis when its representative point falls inside the
-    user-supplied <City>_studyArea.gpkg, or, absent that, within --analysis-radius of the
-    obstructions' union centroid. With neither, every obstruction is analysed (the scores
-    then degenerate to the whole-place behaviour). buildingID is inherited from the
-    obstructions, so a building keeps the same ID in both layers.
+    """The function selects the buildings to be analysed amongst the obstructions: those within <City>_studyArea.gpkg or, when not
+    available, within --analysis-radius from the centroid. Otherwise, all the obstructions are analysed. The buildingIDs are the
+    same in the two layers.
     """
     points = obstructions.geometry.representative_point()
 
@@ -750,8 +675,7 @@ def _select_analysis_buildings(obstructions, args):
 
 
 def _drop_small_buildings(buildings, args):
-    """Analysed buildings at least --min-building-area square metres in footprint. The rest stay
-    in the obstructions, where they still occlude; they are only not scored or targeted."""
+    """The function excludes the buildings smaller than --min-building-area from the analysis. They are still considered obstructions."""
     if not args.min_building_area:
         return buildings
     kept = buildings[buildings.geometry.area >= args.min_building_area].copy()
@@ -761,18 +685,13 @@ def _drop_small_buildings(buildings, args):
 
 
 def _load_or_build_obstructions(args):
-    """Obstructions = the full context set (occluders + neighbourhood the scores sample).
-
-    Reused from ``inputData/<City>/<City>_obstructions.gpkg`` when already present, so later
-    runs skip the OSM/official regeneration; otherwise built from the official footprints
-    (<City>_officialBuildings.gpkg) or OSM, given land use / DMA and the height / base
-    cascade, then written there as a durable, reusable input.
+    """The function loads the obstructions from inputData/<City>/<City>_obstructions.gpkg or, when the file does not exist, creates
+    them from the official footprints or from OSM, with land use, DMA, height and base.
     """
     obs_path = args.raw_dir / f"{args.city_name}_obstructions.gpkg"
     if obs_path.exists():
         log.info("buildings: reusing obstructions from %s (skipping regeneration)", obs_path.name)
         obstructions = _parse_list_columns(gpd.read_file(obs_path).to_crs(args.crs))
-        # Repair caches whose 'height' is an absolute roof elevation (see the helper).
         obstructions = _normalise_official_heights(obstructions)
         if "buildingID" not in obstructions.columns:
             obstructions = obstructions.reset_index(drop=True)
@@ -786,9 +705,7 @@ def _load_or_build_obstructions(args):
     official_path = _find_official(args)
     heights_path = _find_raw(args, "buildingHeights.gpkg")
 
-    # OSM buildings are always the land-use / DMA donor over the whole obstruction extent:
-    # cityImage's classifier is OSM-vocabulary-specific, so DMA is derived here whether
-    # or not official footprints are supplied.
+    # land use and DMA are always derived from OSM, even when official footprints are available
     log.info("buildings: downloading OSM buildings for %s", args.query_label)
     osm = _from_osm(
         "buildings", ci.buildings_from_osm, args.query, download_method=args.query_method,
@@ -796,16 +713,12 @@ def _load_or_build_obstructions(args):
     )
     osm = ci.multipolygons_to_polygons(osm)
     log.info("buildings: deriving land uses (raw -> OSM groups -> DMA)")
-    # A building whose tags say nothing about its use is residential: most homes in OSM are a bare
-    # building=yes, and the simulation finds where people live from the DMA class 'live'.
+    # buildings without land use tags (building = yes) are considered residential
     osm = ci.raw_land_uses_from_osm(osm, default="residential")
     osm = ci.classify_raw_land_uses_into_osm_groups(osm)
     osm = ci.classify_land_uses_into_dmas(osm)
 
     if official_path is not None:
-        # Official dataset: its geometries are the authoritative footprints and its own
-        # 'height'/'base' columns (when present) are kept. Land use / DMA are borrowed
-        # from the OSM buildings by largest overlap.
         log.info("buildings: using official footprints from %s as obstructions",
                  official_path.name)
         obstructions = gpd.read_file(official_path).to_crs(args.crs)
@@ -816,19 +729,16 @@ def _load_or_build_obstructions(args):
         obstructions = _assign_by_largest_overlap(obstructions, osm, ["land_uses", "DMA"], args.crs)
         obstructions = _normalise_official_heights(obstructions)
     else:
-        # OSM footprints carry their land use / DMA directly. OSM height tags are
-        # intentionally discarded: heights come only from a heights layer or rasters.
+        # OSM heights are not used
         obstructions = osm.drop(columns=[c for c in ("height", "base") if c in osm.columns])
 
     obstructions = obstructions.reset_index(drop=True)
     obstructions["buildingID"] = obstructions.index.astype(int)
     obstructions["area"] = obstructions.geometry.area
 
-    # Heights on the whole obstructions set: the analysed subset inherits them, and the
-    # occluders need heights for the 3D sight lines.
     obstructions = _assign_building_heights(obstructions, args, heights_path, dtm_path, surface_path)
 
-    # Durable, reusable copy in inputData so later runs skip regeneration.
+    # saved to be reused in the following runs
     _stringify_list_columns(obstructions).to_file(obs_path, driver="GPKG")
     log.info("buildings: obstructions written to %s (%d features)", obs_path.name, len(obstructions))
     return obstructions
@@ -839,25 +749,20 @@ def stage_buildings(args, stager: Stager) -> None:
         log.info("buildings: checkpoints present, skipping")
         return
 
-    # This stage needs no network, so it runs first: its obstructions define the extent the
-    # network stage clips to. The structural score (which needs the edges) is deferred to the
-    # landmarks stage.
     obstructions = _load_or_build_obstructions(args)
 
-    # Analysed buildings: the subset (study area / radius) whose landmark scores are later
-    # computed against the full obstructions, so boundary buildings keep a complete neighbourhood.
     buildings = _select_analysis_buildings(obstructions, args)
 
     stager.save("obstructions", obstructions)
     stager.save("buildings_analysed", buildings)
 
 
-# The lowest building a sight line targets, in metres above ground.
+# minimum height of the buildings considered for the sight lines (m)
 MIN_TARGET_HEIGHT_M = 3.0
 
 
 def _node_junctions(args, stager: Stager) -> pd.Series:
-    """The junction of each node of the staged network, by ``nodeID``."""
+    """The function returns the junction of each node, indexed by nodeID."""
     nodes = stager.load("nodes_network")
     if "junctionID" in nodes.columns:
         return nodes.set_index("nodeID")["junctionID"]
@@ -883,31 +788,25 @@ def stage_sightlines(args, stager: Stager) -> None:
     buildings["height"] = buildings["height"].astype(float)
     targets = buildings[buildings["height"] >= MIN_TARGET_HEIGHT_M]
 
-    # Occluders: the full obstructions set (with heights) so sight lines to boundary
-    # targets are not spuriously unobstructed. Rows without a height cannot occlude in 3D.
+    # all the buildings with a height are considered as obstructions
     obstructions = stager.load("obstructions")
     obstructions = obstructions[
         pd.to_numeric(obstructions["height"], errors="coerce").notna()
     ].copy()
     obstructions["height"] = obstructions["height"].astype(float)
 
-    # A distance cap (0 disables it) bounds candidate pairs: sight lines longer than this
-    # are dominated by rare, mostly-obstructed lines that account for most of the runtime.
     max_distance = args.max_sightline_distance if args.max_sightline_distance > 0 else None
     log.info("sightlines: computing 3D sight lines (%d nodes x %d targets, %d occluders, "
              "max distance %s) — this can take a while",
              len(nodes), len(targets), len(obstructions),
              f"{max_distance:.0f} m" if max_distance else "uncapped")
-    # All our height sources (OSM tags, official layer, DEM-DTM) are above-ground heights;
-    # 'base' (when the DTM provided it) carries the terrain elevation under the footprint.
-    # compute_3d_sight_lines treats height as above-ground and adds it to base internally.
+    # heights are above the ground; compute_3d_sight_lines adds them to the base
     start = time.perf_counter()
     sight_lines = ci.compute_3d_sight_lines(
         nodes, targets, obstructions,
         distance_along=200, min_observer_target_distance=300,
         max_observer_target_distance=max_distance,
-        # cityImage drops targets under its own min_target_height (5 m by default) whatever the
-        # caller selected; pass ours so the 3-5 m buildings selected above stay targets.
+        # 5 m by default in cityImage
         min_target_height=MIN_TARGET_HEIGHT_M,
         num_workers=args.workers,
         verbose=True,
@@ -919,9 +818,7 @@ def stage_sightlines(args, stager: Stager) -> None:
         log.warning("sightlines: no visible sight lines found")
     stager.save("sight_lines", sight_lines)
 
-    # Persist a small completion record next to the checkpoint. The per-run console log is
-    # truncated each launch, so this is what proves - after the fact - that compute_3d_sight_lines
-    # returned and the merge/save completed (its presence + counts, not just the .gpkg existing).
+    # summary of the computation, saved along with the sight lines
     meta = {
         "created": datetime.now().astimezone().isoformat(timespec="seconds"),
         "wall_time_s": round(elapsed, 1),
@@ -952,11 +849,7 @@ def stage_landmarks(args, stager: Stager) -> None:
     obstructions = stager.load("obstructions")
     edges = stager.load("edges_network")
 
-    # Structural component: computed here (not in the buildings stage) because it needs the edges.
-    # The analysed buildings are scored against the full obstructions, so the 2d visibility /
-    # neighbour terms are not truncated at the study-area boundary.
-    # The 2D advance-visibility isovist is CPU-bound and per-building; run it across most of
-    # the cores (it is the slow part of this stage) — the result is worker-count independent.
+    # structural component, considering all the obstructions
     import multiprocessing
     struct_workers = max(1, multiprocessing.cpu_count() - 1)
     log.info("landmarks: structural component (%d analysed vs %d obstructions, %d workers)",
@@ -971,7 +864,7 @@ def stage_landmarks(args, stager: Stager) -> None:
 
     sight_lines = None
     if stager.path("sight_lines").exists():
-        # A building seen from a junction counts once, not once per corner.
+        # one sight line per junction and building
         every_line = stager.load("sight_lines")
         sight_lines = junctions.one_line_per_junction(every_line, _node_junctions(args, stager))
         log.info("landmarks: visibility component (%d sight lines, one per junction and building, "
@@ -982,8 +875,6 @@ def stage_landmarks(args, stager: Stager) -> None:
                                     edges_gdf=edges)
 
     log.info("landmarks: cultural component (historic elements from OSM)")
-    # A place with no historic features comes back empty and scores 0; a failed download raises
-    # once the retries are spent, rather than silently scoring every building 0.
     historic = _from_osm(
         "landmarks", ci.features_from_osm, args.query, {"historic": True},
         download_method=args.query_method, crs=args.crs,
@@ -993,9 +884,7 @@ def stage_landmarks(args, stager: Stager) -> None:
         historic = None
     buildings = ci.cultural_score(buildings, historic_elements_gdf=historic)
 
-    # Pragmatic = land-use entropy in a search radius. Computed over the full obstructions
-    # (which carry land_uses) so a boundary building still sees all its neighbours, then the
-    # 'prag' value is mapped back onto the analysed buildings by buildingID.
+    # pragmatic component, computed on all the obstructions and assigned to the analysed buildings
     log.info("landmarks: pragmatic component (entropy over the obstructions)")
     obstructions = ci.pragmatic_score(obstructions, search_radius=200)
     buildings["prag"] = buildings["buildingID"].map(
@@ -1003,7 +892,7 @@ def stage_landmarks(args, stager: Stager) -> None:
     )
 
     log.info("landmarks: global and local scores")
-    # PedSimCity-specific weights; they deliberately differ from the cityImage defaults.
+    # weights used in PedSimCity, different from the default ones of cityImage
     global_index_weights = {
         "3dvis": 0.50, "fac": 0.30, "height": 0.20,
         "area": 0.30, "2dvis": 0.30, "neigh": 0.20, "road": 0.20,
@@ -1013,7 +902,7 @@ def stage_landmarks(args, stager: Stager) -> None:
         "3dvis": 0.50, "fac": 0.30, "height": 0.20,
         "area": 0.40, "2dvis": 0.00, "neigh": 0.30, "road": 0.30,
     }
-    # No visual component at the local level (as in the notebooks' local weighting).
+    # the visual component is not considered at the local level
     local_component_weights = {"vScore": 0.00, "sScore": 0.45, "cScore": 0.10, "pScore": 0.45}
 
     buildings = ci.score_buildings_global(
@@ -1028,7 +917,7 @@ def stage_landmarks(args, stager: Stager) -> None:
         rescaling_radius=args.local_radius,
     )
 
-    # Java contract: a scalar 'land_use' string per building.
+    # column read by the simulation
     if "land_use" not in buildings.columns and "land_uses" in buildings.columns:
         buildings["land_use"] = buildings["land_uses"].apply(
             lambda uses: uses[0] if isinstance(uses, (list, tuple)) and uses else "unclassified"
@@ -1042,18 +931,15 @@ def stage_landmarks(args, stager: Stager) -> None:
 # ----------------------------------------------------------------------------
 
 def _write_output(gdf: gpd.GeoDataFrame, path) -> None:
-    """Write ``gdf`` as the only layer of the GeoPackage at ``path``.
-
-    Writing a GeoPackage replaces the layer of the same name and keeps any other layer in the
-    file, and the Java importer reads every layer of a file into one. A resource shipped under a
-    different layer name would survive a rebuild beside the new one, so the file is removed first.
+    """The function writes a GeoPackage with one layer. An existing file is deleted first: the simulation reads all the layers of a
+    file, and a layer with a different name would not be replaced.
     """
     Path(path).unlink(missing_ok=True)
     gdf.to_file(path, driver="GPKG")
     WRITTEN.append(Path(path))
 
 
-# The outputs this run wrote, for the provenance file.
+# layers written, for the provenance file
 WRITTEN: list[Path] = []
 
 
@@ -1061,11 +947,7 @@ def finalize(args, stager: Stager) -> None:
     out = args.resources_dir
     prefix = out / args.city_name
 
-    # Every output below is written from its own checkpoint, so a run that staged a single
-    # stage writes that one layer and leaves the rest of the city untouched. Only the network
-    # block needs its checkpoint present; without it the city keeps the network files it
-    # already has. Returning early here instead made adding one layer to an already-built
-    # city impossible without re-running (and overwriting) the network.
+    # only the layers of the stages that have been computed are written
     if stager.path("nodes_network").exists():
         nodes = stager.load("nodes_districts") if stager.path("nodes_districts").exists() \
             else stager.load("nodes_network")
@@ -1094,14 +976,11 @@ def finalize(args, stager: Stager) -> None:
         stager.load("barriers").pipe(_stringify_list_columns) \
             .pipe(_write_output, f"{prefix}_barriers.gpkg")
 
-    # The landmarks checkpoint is the full buildings layer with landmark scores; the
-    # Java reader expects it as <City>_buildings.gpkg.
     if stager.path("landmarks").exists():
         stager.load("landmarks").pipe(_stringify_list_columns) \
             .pipe(_write_output, f"{prefix}_buildings.gpkg")
     elif stager.path("buildings_analysed").exists():
-        # No landmark stage yet: still ship the analysed buildings (DMA, use tags);
-        # the sim runs with landmark navigation disabled.
+        # buildings without landmark scores
         stager.load("buildings_analysed").pipe(_stringify_list_columns) \
             .pipe(_write_output, f"{prefix}_buildings.gpkg")
 
@@ -1155,7 +1034,7 @@ def _load_config(raw_dir: Path) -> dict:
 
 
 def _save_config(args) -> None:
-    """Persist the city's identity so stage re-runs don't re-ask (and can't mismatch)."""
+    """The function saves the settings of the city, so that the following runs use the same ones."""
     config_path = args.raw_dir / CONFIG_NAME
     config = {
         "place": args.place,
@@ -1169,9 +1048,7 @@ def _save_config(args) -> None:
     config_path.write_text(json.dumps(config, indent=2), encoding="utf-8")
 
 
-# How the network and the analysed buildings are shaped, part of a city's identity like its place:
-# a rebuild that silently fell back to a default here would change every node, edge or landmark.
-# CLI wins, then prep_config.json, then these defaults.
+# settings saved in prep_config.json, with their default values. The command line has priority over the saved values
 SAVED_OPTIONS = {
     "network_clip_buffer": 300.0,
     "min_building_area": 0.0,
@@ -1250,7 +1127,7 @@ def parse_args(argv=None):
     args.raw_dir = paths.raw_dir(args.city_name)
     args.resources_dir = paths.resources_dir(args.city_name)
 
-    # City identity: CLI wins, then the saved per-city config; saved back for stage re-runs.
+    # command line first, then saved settings
     config = _load_config(args.raw_dir)
     args.place = args.place or config.get("place")
     args.epsg = args.epsg or config.get("epsg")
@@ -1260,7 +1137,6 @@ def parse_args(argv=None):
         if getattr(args, option) is None:
             setattr(args, option, config.get(option, default))
     if args.sidewalk_policy not in SIDEWALK_POLICIES:
-        # keep_both, the sidewalks beside the centreline, is no longer a network we build.
         log.warning("sidewalk_policy %s is not offered any more: using %s",
                     args.sidewalk_policy, SAVED_OPTIONS["sidewalk_policy"])
         args.sidewalk_policy = SAVED_OPTIONS["sidewalk_policy"]
@@ -1305,7 +1181,7 @@ def parse_args(argv=None):
 
 
 def _downstream(stage: str) -> list[str]:
-    """Every stage that reads, directly or not, what ``stage`` writes."""
+    """The function returns the stages that depend, directly or not, on a stage."""
     found = []
     for child in STAGE_DOWNSTREAM[stage]:
         for name in (child, *_downstream(child)):
@@ -1315,7 +1191,7 @@ def _downstream(stage: str) -> list[str]:
 
 
 def _checkpoint_times(stager: Stager, stage: str) -> tuple:
-    """Modification times of a stage's checkpoints (None where absent)."""
+    """The function returns the modification times of the output of a stage (None when missing)."""
     return tuple(
         path.stat().st_mtime_ns if path.exists() else None
         for path in (stager.path(name) for name in STAGE_CHECKPOINTS[stage])
@@ -1323,10 +1199,7 @@ def _checkpoint_times(stager: Stager, stage: str) -> tuple:
 
 
 def _invalidate_downstream(args, stager: Stager, stage: str) -> None:
-    """Delete the checkpoints (and checkpoint-only shipped files) of the stages downstream of a
-    stage that has just written new checkpoints. A downstream stage later in this run recomputes
-    from the fresh input; one not in this run is left missing, and finalize ships what is
-    consistent."""
+    """The function deletes the output of the stages that depend on a stage that has been computed again."""
     for child in _downstream(stage):
         stale = [stager.path(name) for name in STAGE_CHECKPOINTS[child]]
         if child == "sightlines":

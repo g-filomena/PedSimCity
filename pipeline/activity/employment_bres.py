@@ -1,18 +1,15 @@
-"""Employment layer for PedSimCity: BRES adapter (cities of England and Wales).
+"""Prepare the employment layer of a city in England and Wales, from the Business Register and Employment Survey.
 
-Writes ``src/main/resources/<City>/<City>_employment.gpkg``, the same schema as the ISTAT adapter
-(``employment_istat.py``): the people working in each zone, which the activity model reads as the WORK
-attraction.
+The script writes src/main/resources/<City>/<City>_employment.gpkg, with the same structure as employment_istat.py. The
+number of employees is used as attraction of the workplaces:
+- zoneID, zoneName: code and name of the 2011 Middle layer Super Output Area (MSOA);
+- employees: people employed in the zone, full and part time.
 
-- ``zoneID``     the zone's code (2011 Middle layer Super Output Area, MSOA)
-- ``zoneName``   its name
-- ``employees``  employees working in the zone, full and part time
+Source: ONS, Business Register and Employment Survey (Nomis, NM_189_1; Open Government Licence). The values are
+rounded and do not include working proprietors and farm agriculture. Within a MSOA, about 7,000 residents, employees
+are uniformly distributed.
 
-Source: ONS, Business Register and Employment Survey, open access (Nomis dataset NM_189_1; Open
-Government Licence). Counts are by workplace and rounded; working proprietors and farm agriculture are
-not counted. An MSOA holds some 7,000 residents: within one, the model shares the employees out evenly.
-
-    python pipeline/activity/employment_bres.py --city Liverpool \\
+    python pipeline/activity/employment_bres.py --city Liverpool \
         --authorities "Halton,Knowsley,Liverpool,Sefton,St. Helens,Wirral"
 """
 
@@ -40,7 +37,7 @@ CODES_PER_REQUEST = 100
 
 
 def employees(codes: list[str], year: int) -> pd.Series:
-    """Employees by workplace zone, all industries."""
+    """The function returns the number of employees of each zone, across all the industries."""
     parts = []
     for start in range(0, len(codes), CODES_PER_REQUEST):
         query = {"geography": ",".join(codes[start:start + CODES_PER_REQUEST]), "date": year,

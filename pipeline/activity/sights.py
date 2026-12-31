@@ -1,18 +1,13 @@
-"""The sights tourists visit, weighted by how many visit them, for PedSimCity.
+"""Prepare the tourist attractions of a city, with their number of visitors.
 
-Generic: any city. Writes ``src/main/resources/<City>/<City>_sights.csv``: one row per sight,
-snapped to the nearest street node (``name``, ``visitors``, ``x``, ``y`` in the CRS of
-``<City>_nodes.gpkg``, ``snapped_node_id``, ``snap_dist_m``). The model reads ``visitors`` as the
-sight's attraction for sightseeing.
+The script writes src/main/resources/<City>/<City>_sights.csv, one row per attraction, assigned to the closest node (name,
+visitors, x, y, snapped_node_id, snap_dist_m). The number of visitors is used as attraction for sightseeing.
 
-The sights are the city's POIs (``<City>_POIs.gpkg``) whose ``tourism`` tag is one of
-``--tourism-values``. Where ``--visitors`` gives a site's yearly visitors (a CSV with ``name``,
-``lat``, ``lon``, ``visitors``), that site replaces every POI within ``--merge-metres`` of it, so a
-museum mapped as a building, an entrance and a viewpoint counts once, with its own figure. Every
-other POI counts ``--default-visitors``: a figure for a sight nobody counts, which no source sets,
-and which decides how much the uncounted sights draw against the counted ones.
+The attractions are the points of interest (<City>_POIs.gpkg) with one of the --tourism-values. When the number of yearly
+visitors of a site is available (--visitors, a CSV file with name, lat, lon, visitors), the site replaces the points of
+interest within --merge-metres. The others are assigned --default-visitors, an assumed value.
 
-    python pipeline/activity/sights.py --city Torino --visitors inputData/Torino/sights/visitors.csv \\
+    python pipeline/activity/sights.py --city Torino --visitors inputData/Torino/sights/visitors.csv \
         --source "Osservatorio Culturale del Piemonte, Relazione annuale 2023-2024"
 """
 

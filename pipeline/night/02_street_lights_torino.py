@@ -1,15 +1,15 @@
-"""Step 2 (Turin `puntiLuce` adapter): per-lamp physics from a rich lamp inventory.
+"""Step 2 (Turin): assign the technical attributes to the street lamps of Turin.
 
-For inventories following the Turin open-data "Punti Luce" schema (`potenza_w_max`,
-`altezza_palo_m`, `braccio_l_m_max`, `tecnologia`, `uso_ottica`, …). Real attributes
-drive the physics; missing values are filled by the median of the lamp's technology /
-optics group, then sensible defaults.
+The script uses the attributes of the open data inventory "Punti Luce" (potenza_w_max, altezza_palo_m, tecnologia,
+uso_ottica, tipo_supporto) and can be used with inventories that have the same structure. Missing values are assigned as
+follows:
+- power: median of the lamps with the same technology;
+- mounting height: on the basis of the support type (see impute_mounting_height).
 
-Reads <City>_puntiLuce.gpkg (from inputData/<City>/ or the resources folder) and
-writes the intermediate <City>_streetlights_with_radius.gpkg to inputData/<City>/
-(the single step-2 output name step 3 consumes, whichever adapter produced it).
-
-`--city` is the city name (folder under inputData/ and resources/, and file prefix).
+Input:
+- <City>_puntiLuce.gpkg, from inputData/<City>/ or src/main/resources/<City>/.
+Output:
+- inputData/<City>/<City>_streetlights_with_radius.gpkg.
 """
 
 from __future__ import annotations
@@ -27,30 +27,14 @@ import lighting  # noqa: E402
 import paths  # noqa: E402
 
 
-# Defaults for lamps whose group medians cannot be computed.
+# values assigned when the medians cannot be computed
 DEFAULT_POWER_W = 100.0
 DEFAULT_HEIGHT_M = 9.0
 DEFAULT_EFFICACY_LM_W = 70.0
 
-# Mounting height where the inventory gives none, and the support type says there is no pole to
-# give one. An ASSUMPTION, not a measurement: a wall bracket or one of Turin's arcade fixtures
-# hangs at roughly this height. It is stated here rather than inherited from the pole median
-# because height enters the illuminance law twice - once in the numerator and once inside the
-# slant distance - so putting a wall fixture nine metres up is not a small error.
-#
-# **It still wants a source, and this is what was checked on 16 September 2026 so nobody checks it
-# twice.** EN 13201 and UNI 11248 classify roads and set maintained illuminance; neither prescribes
-# a mounting height. CEI 64-8/7 section 714 (replacing CEI 64-7) gives a floor rather than a value:
-# a luminaire whose lamp is reachable without a tool must be above 2.8 m. Regione Piemonte
-# L.R. 31/2000 Allegato A punto 1(d) constrains the spacing-to-height RATIO (> 3.7 for new
-# installations) and so says nothing about either term alone. Turin's own PRIC publishes a
-# 79.9 MB "fascicolo completo apparecchi" that plausibly settles it and has not been read. The
-# inventory cannot answer it either: every one of the three support types with no measured height
-# has NO measured height at all, so there is nothing to impute from.
-#
-# What there is instead is a bound. `--no-pole-height` re-runs the pipeline at another value, and
-# the 16 September sweep over Torino is reported in pipeline/README.md: it says how much of the
-# city's darkness rests on this number.
+# mounting height of the lamps without a pole, such as wall and arcade luminaires (m). It is an assumption: the
+# standards do not prescribe a height, apart from a minimum of 2.8 m (CEI 64-8/7, section 714). The effect of
+# other values is reported in pipeline/README.md.
 NO_POLE_HEIGHT_M = 4.0
 
 LUMINOUS_EFFICACY_MAP = {
@@ -58,22 +42,9 @@ LUMINOUS_EFFICACY_MAP = {
     "scarica / HID-CDM-HQL": 90,
     "non determinata": 70,
 }
-# Downward light output ratio: the share of LAMP lumens the luminaire emits downward. See
-# pipeline/night/lighting.py for why the intensity formula wants DLOR and not the utilisation factor that
-# used to sit here, and for the two facts that bound it - Regione Piemonte L.R. 31/2000 Allegato A
-# punto 1(a) holding ULOR to ~0, and a LED luminaire's rated efficacy already being the luminaire's
-# rather than a bare source's, which makes its LOR 1.0 by convention.
-#
-# Keyed on technology first, because that is what decides whether `luminous_efficacy` above is a
-# luminaire figure or a lamp figure, then on whether the fixture is a decorative lantern, whose
-# optical control is much worse than a road reflector's. In this inventory the two axes are nearly
-# the same fact - 33,124 of 33,175 `stradale` lamps are LED, 8,550 of 8,921 `storico/decorativo` are
-# discharge - but they are different properties and a retrofitted city will separate them.
-#
-# THE FOUR VALUES ARE ENGINEERING JUDGEMENT, not measurements. What a per-luminaire IES/LDT
-# photometric file would give is the real DLOR, and the same file would settle the falloff law; both
-# are waiting on the same thing. What has changed is that these are judgements about a quantity
-# EN 13032-1 defines and Piemonte law bounds on one side, rather than numbers attached to a label.
+# downward light output ratio by technology and optic. The efficacy of a LED refers to the luminaire, therefore its
+# ratio is 1.0; that of a discharge lamp refers to the lamp alone. The values are assumptions (see
+# pipeline/README.md).
 DLOR_BY_CLASS = {
     ("led", "road"): 1.00,
     ("led", "decorative"): 0.85,
@@ -88,18 +59,25 @@ def remove_existing(path: Path) -> None:
 
 
 def text_column(frame: gpd.GeoDataFrame, column: str) -> pd.Series:
-    """A lower-cased, never-null view of a free-text column; empty strings where it is absent."""
+    """The function returns a text column in lower case, with empty strings when values, or the column, are missing."""
     if column not in frame.columns:
         return pd.Series("", index=frame.index, dtype="object")
     return frame[column].astype("object").fillna("").astype(str).str.strip().str.lower()
 
 
 def downward_light_output_ratios(punti: gpd.GeoDataFrame) -> pd.Series:
-    """DLOR per lamp, from its technology and whether its optic is a decorative lantern.
+    """The function assigns the downward light output ratio to each lamp, on the basis of its technology and of its optic (road
+    or decorative). Lamps of unknown technology are considered discharge lamps, as the older part of the inventory.
 
-    A technology this inventory does not determine is treated as discharge: it is the older half of
-    Turin's stock, and crediting an unknown fixture with a LED luminaire's LOR would raise the lux
-    of exactly the lamps least likely to deserve it.
+    Parameters
+    ----------
+    punti: Point GeoDataFrame
+        The street lamps GeoDataFrame.
+
+    Returns
+    -------
+    dlor: Series
+        The downward light output ratio of each lamp.
     """
     technology = np.where(text_column(punti, "tecnologia").str.contains("led"), "led", "discharge")
     optic = np.where(
@@ -126,39 +104,27 @@ def numeric_column(frame: gpd.GeoDataFrame, column: str, default: float) -> pd.S
 
 
 def impute_mounting_height(punti: gpd.GeoDataFrame, no_pole_height: float) -> None:
-    """Fill a missing `altezza_palo_m` from the lamp's SUPPORT type, and record how.
+    """The function assigns the missing mounting heights and stores their origin in the column "altezza_source":
+    - measured: the height is available in the inventory;
+    - support_median: median of the lamps with the same support type;
+    - no_pole_assumed: no_pole_height, when none of the lamps with the same support type has a height (e.g. luminaires
+      without a pole);
+    - global_median: median of all the lamps, when the support type is not available;
+    - default: DEFAULT_HEIGHT_M, when the inventory does not include any height.
 
-    The inventory splits cleanly by `tipo_supporto` and not at all by `uso_ottica`, which is what
-    this used to group on. On Turin, height is missing for every lamp whose support is
-    `solo apparecchio in distinta` (a fixture with no pole of its own) and every `non determinato`,
-    against 11.7% of the lamps that do stand on a pole - 45% of the inventory running on an imputed
-    height. Grouping by optics mixed those two populations and handed the pole-less ones a pole's
-    height.
-
-    The rule is derived from the data rather than from a list of Italian labels, so it carries to
-    another city's inventory:
-
-    - a support type that has SOME measured heights takes that type's median (`support_median`);
-    - a support type with NO measured height at all has no pole to measure, so it takes the stated
-      `NO_POLE_HEIGHT_M` assumption (`no_pole_assumed`);
-    - with no `tipo_supporto` column there is nothing to group on, so the global median of the
-      measured heights stands in (`global_median`), and with nothing measured anywhere either,
-      `DEFAULT_HEIGHT_M` (`default`).
-
-    **The last resort fills rather than fails, deliberately.** A pipeline that refuses to run on a
-    thin inventory produces no lighting layer at all, which is worse than a declared assumption: the
-    9 m is the same figure the generic point-only adapter applies to every lamp, and it is reported
-    here the same way. What made the old behaviour a defect was not the number but that it was
-    invisible and applied to 45% of Turin's lamps through the wrong grouping. Both halves of that
-    are closed above, and `altezza_source` counts whatever is left, so a run that leans on this says
-    so in its own output — and step 3 prints the imputed share again before it computes anything.
+    Parameters
+    ----------
+    punti: Point GeoDataFrame
+        The street lamps GeoDataFrame, modified in place.
+    no_pole_height: float
+        Height assigned to the lamps without a pole (m).
     """
     measured = punti["altezza_palo_m"].copy()
     punti["altezza_source"] = np.where(measured.notna(), "measured", None)
 
     if "tipo_supporto" in punti.columns:
         support = punti["tipo_supporto"].astype("object").fillna("").astype(str).str.strip().str.lower()
-        # Medians come from the measured values only, so an imputed height can never seed another.
+        # medians are computed on the measured heights only
         group_median = measured.groupby(support).transform("median")
 
         from_group = measured.isna() & group_median.notna()
@@ -258,7 +224,6 @@ def main() -> None:
 
     print(f"Calculating physics: lumens and downward intensity ({lighting.describe_law()})...")
     punti["total_lumens"] = punti["potenza_w_max"] * punti["luminous_efficacy"]
-    # See the generic adapter: intensity and pole height are all step 3 reads.
     punti["downward_intensity_cd"] = lighting.downward_intensity_cd(
         punti["potenza_w_max"], punti["luminous_efficacy"], punti["dlor"]
     )
