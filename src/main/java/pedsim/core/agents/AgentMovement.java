@@ -172,7 +172,7 @@ public class AgentMovement {
 
     // update the counter for where the index on the directedEdgesSequence is
     indexOnSequence += 1;
-    currentEdge.decrementAgentCount(); // Leave current edge
+    state.crowdness.leave(currentEdge);
 
     // check to make sure the Agent has not reached the end of the
     // directedEdgesSequence already
@@ -243,7 +243,7 @@ public class AgentMovement {
   protected void updateCounts() {
     edgesWalkedSoFar.add(currentDirectedEdge);
     scenariosAtEntry.add(agent.getSimulationScenario());
-    currentEdge.incrementAgentCount();
+    state.crowdness.enter(currentEdge);
     agent.metersWalkedTot += currentEdge.getLength();
     agent.metersWalkedDay += currentEdge.getLength();
   }

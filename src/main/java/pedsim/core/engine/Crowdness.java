@@ -1,93 +1,66 @@
 package pedsim.core.engine;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.HashMap;
+import java.util.Map;
 import sim.graph.EdgeGraph;
 
+/**
+ * This class counts how many agents of a simulation are on each street, and tells which streets are
+ * crowded. Each simulation has its own, so that jobs at the same time do not count each other's
+ * agents.
+ */
 public class Crowdness {
 
   static final double DEFAULT_CROWDEDNESS_PERCENTILE = 80.0;
 
-  private static final ThreadLocal<CrowdnessCache> CACHE =
-      ThreadLocal.withInitial(CrowdnessCache::new);
+  private final PedSimCity state;
+  // Streets with at least one agent.
+  private final Map<EdgeGraph, Integer> agentsByStreet = new HashMap<>();
+  private long thresholdStep = -1;
+  private int threshold;
 
-  private static final class CrowdnessCache {
-    private PedSimCity state = null;
-    private long step = -1;
-    private double threshold = Double.MAX_VALUE;
+  /**
+   * @param state the simulation the agents belong to.
+   */
+  Crowdness(PedSimCity state) {
+    this.state = state;
+  }
+
+  /** Counts an agent that starts to walk along a street. */
+  public void enter(EdgeGraph street) {
+    agentsByStreet.merge(street, 1, Integer::sum);
+  }
+
+  /** Stops counting an agent that leaves a street. */
+  public void leave(EdgeGraph street) {
+    agentsByStreet.computeIfPresent(street, (key, agents) -> agents > 1 ? agents - 1 : null);
   }
 
   /**
-   * Checks whether the edge is overcrowded based on the agent count.
+   * Checks whether a street is crowded: whether it has as many agents as the street at the
+   * percentile {@link PedSimCity#getCrowdednessPercentile()} of the streets with someone on them. The
+   * percentile is computed once per step. A street with nobody is never crowded.
    *
-   * @param edge the edge to check.
-   * @return true if the edge is overcrowded, false otherwise.
+   * @param street the street to check.
+   * @return true if the street is crowded, false otherwise.
    */
-  public static boolean isEdgeCrowded(EdgeGraph edge) {
-    if (edge == null) {
+  public boolean isCrowded(EdgeGraph street) {
+    int agents = agentsByStreet.getOrDefault(street, 0);
+    if (agents == 0) {
       return false;
     }
-
-    PedSimCity state = PedSimCity.currentForThread();
-
-    long currentStep = 0;
-    if (state != null && state.schedule != null) {
-      currentStep = state.schedule.getSteps();
+    long step = state.schedule.getSteps();
+    if (step != thresholdStep) {
+      threshold = percentile(state.getCrowdednessPercentile());
+      thresholdStep = step;
     }
-
-    CrowdnessCache cache = CACHE.get();
-
-    if (cache.state != state || cache.step != currentStep) {
-      double percentile =
-          state != null ? state.getCrowdednessPercentile() : DEFAULT_CROWDEDNESS_PERCENTILE;
-
-      cache.threshold = validThreshold(calculateVolumesPercentile(percentile));
-      cache.step = currentStep;
-      cache.state = state;
-    }
-
-    return edge.getAgentCount() >= cache.threshold;
+    return agents >= threshold;
   }
 
-  /**
-   * Ensures the threshold remains usable as a minimum positive crowdness value.
-   *
-   * @param threshold the calculated threshold.
-   * @return a valid threshold.
-   */
-  private static double validThreshold(double threshold) {
-    if (threshold <= 0) {
-      return 1;
-    }
-
-    return threshold;
-  }
-
-  /**
-   * Calculates the volume percentile for a given percentile.
-   *
-   * @param percentile the percentile to calculate, e.g. 80.0 means top 20%.
-   * @return the volume at the given percentile.
-   */
-  protected static double calculateVolumesPercentile(double percentile) {
-    if (PedSimCity.edges == null || PedSimCity.edges.isEmpty()) {
-      return Double.MAX_VALUE;
-    }
-
-    List<Integer> volumes =
-        PedSimCity.edges.stream()
-            .map(EdgeGraph::getAgentCount)
-            .filter(count -> count > 0)
-            .sorted()
-            .collect(Collectors.toList());
-
-    if (volumes.isEmpty()) {
-      return Double.MAX_VALUE;
-    }
-
-    int index = (int) Math.ceil((percentile / 100.0) * volumes.size()) - 1;
-    index = Math.max(0, Math.min(index, volumes.size() - 1));
-
-    return volumes.get(index);
+  /** The number of agents at a percentile of the streets that have some; at least 1. */
+  private int percentile(double percentile) {
+    int[] agents = agentsByStreet.values().stream().mapToInt(Integer::intValue).sorted().toArray();
+    int index = (int) Math.ceil(percentile / 100.0 * agents.length) - 1;
+    return agents[Math.max(0, Math.min(index, agents.length - 1))];
   }
 }

@@ -61,6 +61,7 @@ public class RegionLandmarkNavigation extends LandmarkNavigation {
       inRegionSequence = new ArrayList<>();
       // works also for nodeBasedNavigation only:
       inRegionSequence = onRouteMarksInRegion(exitGateway);
+      sequence.addAll(inRegionSequence);
       getOnRouteMarks().addAll(inRegionSequence);
       currentNode = exitGateway;
     }
@@ -102,7 +103,7 @@ public class RegionLandmarkNavigation extends LandmarkNavigation {
 
       wayfindingEasiness =
           complexity.wayfindingEasinessRegion(
-              bestNode, originNode, destinationNode, exitGateway, agent);
+              bestNode, exitGateway, originNode, destinationNode, agent);
       searchDistance = GraphUtils.nodesDistance(bestNode, exitGateway) * wayfindingEasiness;
       currentNode = bestNode;
       bestNode = null;

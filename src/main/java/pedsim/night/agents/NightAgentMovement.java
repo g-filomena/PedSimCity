@@ -3,7 +3,6 @@ package pedsim.night.agents;
 import java.util.List;
 import org.locationtech.jts.geom.Coordinate;
 import org.locationtech.jts.planargraph.DirectedEdge;
-import pedsim.core.engine.Crowdness;
 import pedsim.core.engine.PedSimCity;
 import pedsim.night.engine.NightLighting;
 import pedsim.night.engine.PedSimCityNight;
@@ -86,7 +85,7 @@ public class NightAgentMovement extends pedsim.core.agents.AgentMovement {
       while (lookAhead()) {
         // the route changed; look at its first edge
       }
-      increaseSpeedAtNight = !Crowdness.isEdgeCrowded(currentEdge) && !readsAsLit(currentEdge);
+      increaseSpeedAtNight = !state.crowdness.isCrowded(currentEdge) && !readsAsLit(currentEdge);
     }
 
     recordLightingMetric(currentEdge);
@@ -119,7 +118,7 @@ public class NightAgentMovement extends pedsim.core.agents.AgentMovement {
             nightAgent,
             edge,
             NightRouteCost.seenDarkness(nightAgent, edge),
-            Crowdness.isEdgeCrowded(edge));
+            state.crowdness.isCrowded(edge));
     if (seen <= assumed) {
       return false;
     }

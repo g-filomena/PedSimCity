@@ -62,7 +62,7 @@ public abstract class LandmarkNavigation implements NavigationElement {
    */
   protected boolean checkCriteria(NodeGraph candidateNode, double searchDistance) {
 
-    return !sequence.contains(candidateNode)
+    return !onRouteMarks.contains(candidateNode)
         && !candidateNode.equals(originNode)
         && network.getEdgeBetween(candidateNode, currentNode) == null
         && network.getEdgeBetween(candidateNode, originNode) == null

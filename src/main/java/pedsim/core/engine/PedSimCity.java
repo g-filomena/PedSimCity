@@ -4,7 +4,6 @@ import ec.util.MersenneTwisterFast;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,7 +59,6 @@ public class PedSimCity extends SimState {
   public static Map<Integer, Gateway> gatewaysMap = new HashMap<>();
   public static Map<Integer, NodeGraph> nodesMap = new HashMap<>();
   public static Map<Integer, EdgeGraph> edgesMap = new HashMap<>();
-  public static Set<EdgeGraph> edges = new HashSet<>();
 
   // OD related variables
   public static List<MasonGeometry> startingNodes = new ArrayList<>();
@@ -81,16 +79,8 @@ public class PedSimCity extends SimState {
   /** Completed trips belonging exclusively to this job. */
   public final TripRouteRecorder tripRecorder = new TripRouteRecorder();
 
-  /**
-   * Per-thread state reference, set in the constructor.
-   * Simulation threads each get their own job's state via {@link #currentForThread()}.
-   */
-  private static final ThreadLocal<PedSimCity> THREAD_STATE = new ThreadLocal<>();
-
-  /** Returns the {@link PedSimCity} instance belonging to the calling simulation thread. */
-  public static PedSimCity currentForThread() {
-    return THREAD_STATE.get();
-  }
+  /** Which streets are crowded at the step under way. */
+  public final Crowdness crowdness = new Crowdness(this);
 
   /**
    * Constructs a new instance of the PedSimCity simulation environment.
@@ -106,7 +96,6 @@ public class PedSimCity extends SimState {
     this.agents = new VectorLayer();
     this.appName = this.getClass().getSimpleName();
     this.flowHandler = new FlowHandler(job, this, appName);
-    THREAD_STATE.set(this);
   }
 
   /**
@@ -329,7 +318,6 @@ public class PedSimCity extends SimState {
     nodesMap.clear();
     SharedCognitiveMap.clearStaticData();
     edgesMap.clear();
-    edges.clear();
     startingNodes.clear();
 
     indexedEdgeCache.clear();

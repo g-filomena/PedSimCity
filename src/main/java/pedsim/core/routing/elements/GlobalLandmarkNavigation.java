@@ -36,37 +36,30 @@ public class GlobalLandmarkNavigation extends LandmarkNavigation {
   @Override
   public List<NodeGraph> computeSequence() {
 
-    sequence = new ArrayList<>();
+    currentNode = originNode;
     findSalientJunctions(originNode);
-
-    if (salientNodes.isEmpty()) return sequence;
 
     // compute wayfinding easiness and the resulting research space
     double wayfindingEasiness = complexity.wayfindingEasiness(originNode, destinationNode, agent);
     double searchDistance =
         GraphUtils.nodesDistance(originNode, destinationNode) * wayfindingEasiness;
-    currentNode = originNode;
 
     // while the wayfindingEasiness is lower than the threshold the agent looks for
-    // intermediate-points.
-    while (wayfindingEasiness
-        < agent
-            .getCognitiveMap()
-            .getWayfindingEasinessThreshold(currentNode, destinationNode, false)) {
+    // intermediate-points, as long as there are salient junctions ahead.
+    while (!salientNodes.isEmpty()
+        && wayfindingEasiness
+            < agent
+                .getCognitiveMap()
+                .getWayfindingEasinessThreshold(currentNode, destinationNode, false)) {
       NodeGraph bestNode = findOnRouteMark(salientNodes, searchDistance);
-      if (bestNode == null || bestNode.equals(currentNode)) {
+      if (bestNode == null || bestNode.equals(destinationNode)) {
         break;
       }
       getOnRouteMarks().add(bestNode);
+      currentNode = bestNode;
       findSalientJunctions(bestNode);
-      if (salientNodes.isEmpty()) {
-        return sequence;
-      }
-
       wayfindingEasiness = complexity.wayfindingEasiness(bestNode, destinationNode, agent);
       searchDistance = GraphUtils.nodesDistance(bestNode, destinationNode) * wayfindingEasiness;
-      currentNode = bestNode;
-      bestNode = null;
     }
     sequence = new ArrayList<>(getOnRouteMarks());
     sequence.add(0, originNode);
@@ -92,12 +85,10 @@ public class GlobalLandmarkNavigation extends LandmarkNavigation {
     // If no salient junctions are found, the tolerance increases till the 0.50
     // percentile;
     // if still no salient junctions are found, the agent continues without
-    // landmarks
+    // further landmarks
     while (salientNodes.isEmpty()) {
       percentile -= 0.05;
       if (percentile < 0.50) {
-        sequence.add(0, originNode);
-        sequence.add(destinationNode);
         break;
       }
       salientNodes =

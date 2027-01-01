@@ -5,27 +5,40 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.javatuples.Pair;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.locationtech.jts.planargraph.DirectedEdge;
 import pedsim.cityimage.engine.CityImageEngine;
 import pedsim.cityimage.engine.PedSimCityImage;
 import pedsim.cityimage.parameters.TestPars;
 import pedsim.cityimage.utilities.StringEnum.Scenario;
 import pedsim.core.agents.Agent;
+import pedsim.core.agents.AgentMovement;
+import pedsim.core.cognition.cognitivemap.CognitiveMap;
+import pedsim.core.cognition.metrics.Complexity;
 import pedsim.core.engine.PedSimCity;
 import pedsim.core.engine.ScenarioConfig;
 import pedsim.core.parameters.Pars;
 import pedsim.core.parameters.RouteChoicePars;
+import pedsim.core.routing.elements.GlobalLandmarkNavigation;
+import pedsim.core.routing.elements.LandmarkNavigation;
+import pedsim.core.routing.elements.RegionBasedNavigation;
+import pedsim.core.routing.elements.RegionLandmarkNavigation;
 import sim.graph.Building;
+import sim.graph.EdgeGraph;
 import sim.graph.NodeGraph;
 import sim.routing.Route;
 
@@ -315,6 +328,145 @@ class RouteChoiceOnACityTest {
     assertTrue(atHigh > atDefault, "routes as long at strength 4 as at 1: it reaches no route");
   }
 
+  /**
+   * The on-route marks are in the sequence the route passes through, in the order they were chosen,
+   * and each of them once: also for an agent who looks for marks until there are no more.
+   */
+  @ParameterizedTest
+  @ValueSource(doubles = {0.0, 1.0})
+  void theMarksBetweenOriginAndDestinationAreInTheSequence(double threshold) {
+    CityImageAgent agent = agents.get(Scenario.LOCAL_LANDMARKS_DISTANCE);
+    double ofTheModel = RouteChoicePars.wayfindingEasinessThresholdCommunity;
+    int marks = 0;
+    try {
+      RouteChoicePars.wayfindingEasinessThresholdCommunity = Math.max(threshold, ofTheModel);
+      for (Pair<NodeGraph, NodeGraph> od : odPairs) {
+        LandmarkNavigation navigation =
+            new GlobalLandmarkNavigation(od.getValue0(), od.getValue1(), agent);
+        List<NodeGraph> sequence = navigation.computeSequence();
+        List<NodeGraph> expected = new ArrayList<>(navigation.getOnRouteMarks());
+        marks += expected.size();
+        assertEquals(expected.size(), new HashSet<>(expected).size(), "a mark was chosen twice");
+        expected.add(0, od.getValue0());
+        expected.add(od.getValue1());
+        assertEquals(expected, sequence);
+      }
+    } finally {
+      RouteChoicePars.wayfindingEasinessThresholdCommunity = ofTheModel;
+    }
+    assertTrue(marks > 0, "no route has a mark, so this tests nothing");
+  }
+
+  /** An agent who knows one junction only keeps it as a mark, although there are no others. */
+  @Test
+  void aMarkIsKeptWhenTheAgentKnowsNoOtherJunctionAhead() throws Exception {
+    CityImageAgent agent = agents.get(Scenario.LOCAL_LANDMARKS_DISTANCE);
+    Field known = CognitiveMap.class.getDeclaredField("agentKnownNodes");
+    known.setAccessible(true);
+    Object before = known.get(agent.getCognitiveMap());
+    double ofTheModel = RouteChoicePars.wayfindingEasinessThresholdCommunity;
+    int kept = 0;
+    try {
+      RouteChoicePars.wayfindingEasinessThresholdCommunity = 1.0;
+      for (Pair<NodeGraph, NodeGraph> od : odPairs) {
+        known.set(agent.getCognitiveMap(), new HashSet<Integer>());
+        LandmarkNavigation everywhere =
+            new GlobalLandmarkNavigation(od.getValue0(), od.getValue1(), agent);
+        everywhere.computeSequence();
+        if (everywhere.getOnRouteMarks().isEmpty()) {
+          continue;
+        }
+        NodeGraph only = everywhere.getOnRouteMarks().get(0);
+        known.set(agent.getCognitiveMap(), new HashSet<>(List.of(only.getID())));
+        LandmarkNavigation navigation =
+            new GlobalLandmarkNavigation(od.getValue0(), od.getValue1(), agent);
+        List<NodeGraph> sequence = navigation.computeSequence();
+        if (!navigation.getOnRouteMarks().isEmpty()) {
+          kept++;
+          assertEquals(List.of(od.getValue0(), only, od.getValue1()), sequence);
+        }
+      }
+    } finally {
+      known.set(agent.getCognitiveMap(), before);
+      RouteChoicePars.wayfindingEasinessThresholdCommunity = ofTheModel;
+    }
+    assertTrue(kept > 0, "the junction known is never a mark, so this tests nothing");
+  }
+
+  /**
+   * With regions, the marks are between the gateways of the region they are in. A mark is followed
+   * by another only when the way to the exit of the region, from the mark, is still not easy.
+   */
+  @Test
+  void theMarksWithinARegionAreInTheSequence() {
+    CityImageAgent agent = agents.get(Scenario.LOCAL_LANDMARKS_DISTANCE);
+    Complexity complexity = new Complexity();
+    int marks = 0;
+    int followed = 0;
+    for (Pair<NodeGraph, NodeGraph> od : odPairs) {
+      NodeGraph origin = od.getValue0();
+      NodeGraph destination = od.getValue1();
+      if (origin.getRegionID() == destination.getRegionID()) {
+        continue;
+      }
+      List<NodeGraph> gateways =
+          new RegionBasedNavigation(origin, destination, agent).computeSequence();
+      LandmarkNavigation navigation =
+          new RegionLandmarkNavigation(origin, destination, agent, gateways);
+      List<NodeGraph> sequence = navigation.computeSequence();
+      List<NodeGraph> chosen = navigation.getOnRouteMarks();
+      marks += chosen.size();
+      assertTrue(sequence.containsAll(chosen), "a mark is not in the sequence");
+
+      for (int i = 0; i < sequence.size() - 1; i++) {
+        NodeGraph mark = sequence.get(i);
+        if (!chosen.contains(mark) || !chosen.contains(sequence.get(i + 1))) {
+          continue;
+        }
+        int exit = i + 1;
+        while (chosen.contains(sequence.get(exit))) {
+          exit++;
+        }
+        followed++;
+        double easiness =
+            complexity.wayfindingEasinessRegion(
+                mark, sequence.get(exit), origin, destination, agent);
+        assertTrue(
+            easiness < RouteChoicePars.wayfindingEasinessThresholdRegionsCommunity,
+            "the agent looked for another mark although the way was easy: " + easiness);
+      }
+    }
+    assertTrue(marks > 0, "no region has a mark, so this tests nothing");
+    assertTrue(followed > 0, "no mark is followed by another, so the easiness is not tested");
+  }
+
+  /** The street an agent is on counts it, from when the agent enters it to when it leaves it. */
+  @Test
+  void anAgentIsCountedOnTheStreetItWalksAlong() {
+    CityImageAgent agent = agents.get(Scenario.ROAD_DISTANCE);
+    List<DirectedEdge> route = new ArrayList<>(routeFor(agent, 0).directedEdgesSequence);
+    EdgeGraph first = (EdgeGraph) route.get(0).getEdge();
+    EdgeGraph last = (EdgeGraph) route.get(route.size() - 1).getEdge();
+    assertFalse(city.crowdness.isCrowded(first));
+
+    AtomicBoolean arrived = new AtomicBoolean(false);
+    AgentMovement movement =
+        new AgentMovement(agent) {
+          @Override
+          public void updateData() {
+            arrived.set(true);
+          }
+        };
+    movement.initialisePath(agent.getRoute());
+    assertTrue(city.crowdness.isCrowded(first), "the agent is not counted on its first street");
+    for (int step = 0; step < 100_000 && !arrived.get(); step++) {
+      movement.keepWalking();
+    }
+    assertTrue(arrived.get(), "the agent never arrived");
+    assertFalse(city.crowdness.isCrowded(first), "the agent is still counted on its first street");
+    assertFalse(city.crowdness.isCrowded(last), "the agent is still counted on its last street");
+  }
+
   /** Why this city cannot exercise a scenario, or null when it can. */
   private static String whatThisCityLacksFor(Scenario scenario) {
     String name = scenario.name();
@@ -349,7 +501,7 @@ class RouteChoiceOnACityTest {
       return ids;
     }
     for (DirectedEdge directedEdge : route.directedEdgesSequence) {
-      ids.add(((sim.graph.EdgeGraph) directedEdge.getEdge()).getID());
+      ids.add(((EdgeGraph) directedEdge.getEdge()).getID());
     }
     return ids;
   }
