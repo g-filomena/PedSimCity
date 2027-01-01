@@ -11,7 +11,7 @@
 
 	<name>${project.groupId}:${project.artifactId}</name>
     <description>
-		PedSimCity is an Agent-Based Model for simulating pedestrian movement in large urban areas. It incoporates simplified cognitive maps of the urban environment in the behavioural architecture of the agents. 
+		PedSimCity is an Agent-Based Model for simulating pedestrian movement in large urban areas. It incorporates simplified cognitive maps of the urban environment in the behavioural architecture of the agents. 
 		Runs are launched from the command line; per-city parameters are read from src/main/resources/&lt;City&gt;/&lt;City&gt;.properties, and a browser dashboard is available with --website.
 		Bundled case studies include London (UK), Paris (FR), Muenster (DE), Torino (IT) and Melbourne (AU).
     </description>
@@ -33,6 +33,8 @@
 		<test.groups></test.groups>
         <maven.compiler.source>21</maven.compiler.source>
         <maven.compiler.target>21</maven.compiler.target>
+        <!-- What exec:java runs without an id; -Dexec.mainClass replaces it. -->
+        <exec.mainClass>pedsim.core.launcher.CoreLauncher</exec.mainClass>
     </properties>
 	
 	<distributionManagement>
@@ -327,7 +329,7 @@
                             <goal>java</goal>
                         </goals>
                         <configuration>
-                            <mainClass>pedsim.core.launcher.CoreLauncher</mainClass>
+                            <mainClass>${exec.mainClass}</mainClass>
                             <additionalClasspathElements>
                                 <additionalClasspathElement>${project.build.outputDirectory}</additionalClasspathElement>
                             </additionalClasspathElements>
