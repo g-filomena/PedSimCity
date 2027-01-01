@@ -220,16 +220,22 @@ public class ActivityEnvironment extends Environment {
   }
 
   /**
-   * Like {@link #zoneValue}, but returns {@code NaN} when the column is absent or non-numeric —
-   * for optional columns where "not provided" must stay distinguishable from a genuine zero.
+   * Like {@link #zoneValue}, but returns {@code NaN} when the city does not provide the column or
+   * the zone has no value, which must stay distinguishable from a genuine zero.
+   *
+   * @throws IllegalArgumentException if there is a value and it is not a number: the persona would
+   *     silently follow the shares of the whole city.
    */
-  protected static double zoneValueOrNaN(MasonGeometry geom, String key) {
+  static double zoneValueOrNaN(MasonGeometry geom, String key) {
     AttributeValue value = geom.getAttributes().get(key);
-    if (value == null) return Double.NaN;
+    if (value == null || value.getValue() == null) return Double.NaN;
+    String written = value.getValue().toString().trim();
     try {
-      return value.getDouble();
-    } catch (Exception e) {
-      return Double.NaN;
+      return Double.parseDouble(written);
+    } catch (NumberFormatException e) {
+      throw new IllegalArgumentException(
+          "the column " + key + " of the census layer has a value that is not a number: " + written,
+          e);
     }
   }
 }

@@ -116,6 +116,28 @@ def load_field_renames(city: str) -> dict[str, str]:
     return renames
 
 
+def share_of_adults(people: pd.Series, adults: pd.Series) -> pd.Series:
+    """
+    The function computes the share of the adults of each zone who belong to a group.
+
+    The result is always of type float: a column of type object would be written as text in the GeoPackage.
+
+    Parameters
+    ----------
+    people: pd.Series
+        The number of people of the group in each zone.
+    adults: pd.Series
+        The number of adults in each zone.
+
+    Returns
+    -------
+    shares: pd.Series
+        The shares, between 0 and 1; 0 in the zones without adults.
+    """
+    shares = people.astype(float) / adults.astype(float).where(adults > 0)
+    return shares.fillna(0.0).clip(0.0, 1.0)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Build the unified census layer for PedSimCity from raw ISTAT "
@@ -174,11 +196,7 @@ def main() -> None:
     male_under_15 = _col_sum(["P30", "P31", "P32"])
     women_15_plus = _col_sum(["P3"]) - (under_15 - male_under_15)
     adults = (pop - under_15).clip(lower=0.0)
-    gdf["female_pct"] = (
-        (women_15_plus.clip(lower=0.0) / adults.replace(0, pd.NA))
-        .fillna(0.0)
-        .clip(0.0, 1.0)
-    )
+    gdf["female_pct"] = share_of_adults(women_15_plus, adults)
 
     # Optional persona shares from the age bands: share of the zone's ADULT (15+) residents
     # who are 65+ (retirees) or 15-24 (student age). Children are excluded from the
@@ -192,13 +210,8 @@ def main() -> None:
             )
 
         adults = (pop - _col_sum(ISTAT_UNDER15_COLS)).clip(lower=0.0)
-        adults_safe = adults.replace(0, pd.NA)
-        gdf["retiree_pct"] = (
-            (_col_sum(ISTAT_RETIREE_AGE_COLS) / adults_safe).fillna(0.0).clip(0.0, 1.0)
-        )
-        gdf["student_pct"] = (
-            (_col_sum(ISTAT_STUDENT_AGE_COLS) / adults_safe).fillna(0.0).clip(0.0, 1.0)
-        )
+        gdf["retiree_pct"] = share_of_adults(_col_sum(ISTAT_RETIREE_AGE_COLS), adults)
+        gdf["student_pct"] = share_of_adults(_col_sum(ISTAT_STUDENT_AGE_COLS), adults)
         print("age structure found (P14-P29): per-zone retiree_pct / student_pct emitted")
 
         # Workers from the census rather than from a residual: the share of the zone's adults who
@@ -206,7 +219,7 @@ def main() -> None:
         # scale and flex is what is left over.
         if ISTAT_EMPLOYED_COL in gdf.columns:
             employed = pd.to_numeric(gdf[ISTAT_EMPLOYED_COL], errors="coerce").fillna(0.0)
-            gdf["worker_pct"] = (employed / adults_safe).fillna(0.0).clip(0.0, 1.0)
+            gdf["worker_pct"] = share_of_adults(employed, adults)
             print(f"employment found ({ISTAT_EMPLOYED_COL}): per-zone worker_pct emitted")
         else:
             print(
